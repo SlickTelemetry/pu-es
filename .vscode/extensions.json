@@ -1,0 +1,19 @@
+{
+  "recommendations": [
+    "aaron-bond.better-comments",
+    "ms-python.black-formatter",
+    "ms-azuretools.vscode-docker",
+    "tamasfe.even-better-toml",
+    "kisstkondoros.vscode-gutter-preview",
+    "ms-python.isort",
+    "yzhang.markdown-all-in-one",
+    "ms-python.mypy-type-checker",
+    "christian-kohler.path-intellisense",
+    "esbenp.prettier-vscode",
+    "ms-python.vscode-pylance",
+    "ms-python.pylint",
+    "ms-python.python",
+    "ms-python.debugpy",
+    "Gruntfuggly.todo-tree"
+  ]
+}
