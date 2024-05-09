@@ -1,3 +1,98 @@
 # pu-es <!-- omit from toc -->
 
 Slick Telemetry Database Ingestor written in python.
+
+Table of Contents:
+
+- [Setting up the project](#setting-up-the-project)
+  - [What you'll need](#what-youll-need)
+- [Development](#development)
+  - [Python virtual environment](#python-virtual-environment)
+    - [Installing dependencies](#installing-dependencies)
+    - [Virtual environment sanity check](#virtual-environment-sanity-check)
+    - [Poe the Poet](#poe-the-poet)
+    - [Installing git hooks](#installing-git-hooks)
+  - [Contribution Guidelines](#contribution-guidelines)
+
+
+## Setting up the project
+
+### What you'll need
+
+- [VSCode](https://code.visualstudio.com/) / [Pycharm](https://www.jetbrains.com/pycharm/)
+- [Python 3.12](https://www.python.org/) (Please check [`.tool-versions`](./.tool-versions) OR [`.python-version`](./.python-version) for the latest supported python version)
+- [Poetry](https://python-poetry.org/docs/#installing-with-the-official-installer) for dependency management
+
+## Development
+
+### Python virtual environment
+
+#### Installing dependencies
+
+```sh
+# poetry install --sync --no-root --with dev,lint,test # no test dependencies yet
+poetry install --sync --no-root --with dev,lint
+```
+
+**Note**: Ensure that the python interpreter in your IDE is set to the newly created virtual environment by poetry. If you have not modified poetry configuration, you can find the virtual environment location as stated [here](https://python-poetry.org/docs/configuration/#cache-directory).
+
+#### Virtual environment sanity check
+
+- Your IDE should activate the virtual environment for you automatically.
+- If it doesn't, you can follow either of these steps:
+  - Check the path of poetry env - `poetry env info`.
+  -  Set poetry [python interpreter path in VS Code](https://code.visualstudio.com/docs/python/environments#_working-with-python-interpreters) <u> ***OR*** </u>
+  -  Run `poetry shell` <u> ***OR*** </u>
+  -  Execute the `/Scripts/Activate` script from the virtual environment located [here](https://python-poetry.org/docs/configuration/#cache-directory).
+
+#### Poe the Poet
+
+https://github.com/nat-n/poethepoet
+
+1. Check available tasks:
+   ```sh
+   poetry run poe
+   ```
+2. Execute a task:
+   ```sh
+   poetry run poe <task-name>
+   ```
+    For example, running the project formatters:
+    ```sh
+    poetry run poe formatters
+    ```
+
+#### Installing git hooks
+
+```sh
+poetry run poe git-hooks-setup
+```
+
+### Contribution Guidelines
+
+- <u> ***NEVER MERGE YOUR OWN CODE; ALWAYS RAISE A PR AGAINST `main`!*** </u>
+- Follow [conventional commit format](https://www.conventionalcommits.org/en/v1.0.0/) when authoring commit messages.
+- **Always pull latest changes**
+  - There are several developers working on this project. Always pull/pull-rebase the latest, as necessary, from the branch you intend to commit your changes to.
+  - If there are local staged/unstaged changes, please stash or discard them as appropriate and then use `git pull --rebase`.
+  - If you don't want to use git CLI, to simplify these operations and have a visual representation of the git tree, we suggest to use a git GUI -
+    - [Github Desktop](https://desktop.github.com/) (free)
+    - [GitKraken](https://www.gitkraken.com/) (paid)
+    - [Fork](https://git-fork.com/) (paid)
+    - [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) (freemium)
+    - [Git Graph](https://marketplace.visualstudio.com/items?itemName=mhutchie.git-graph) (free)
+- **Branches**:
+  - `main` is the production mainline (***default branch***).
+- **PR merge strategy on Github**
+  - Code should flow in the following direction through branches:
+    ```
+    feature/bug fix -> main
+    ```
+  - We'll be keeping a linear commit history by using the `Rebase and merge` merge strategy.
+    - Use `Rebase and merge` as ***default*** to ensure all commits from the branch to be merged are brought in individually to the target branch.
+  - [More information on git rebase](https://www.atlassian.com/git/tutorials/rewriting-history/git-rebase).
+  - [More information on PR merge strategies](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github).
+- **Jira issue linking**
+  - Commits and PRs ***must*** be linked to a Jira issue.
+  - To do so, include the Jira issue key in the PR title and/or the commit message after the conventional commit type.
+  - [More information on Jira smart commits](https://support.atlassian.com/jira-software-cloud/docs/process-issues-with-smart-commits/).
