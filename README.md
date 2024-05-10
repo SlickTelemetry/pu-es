@@ -11,8 +11,9 @@ Table of Contents:
     - [Installing dependencies](#installing-dependencies)
     - [Virtual environment sanity check](#virtual-environment-sanity-check)
     - [Poe the Poet](#poe-the-poet)
-    - [Installing git hooks](#installing-git-hooks)
-  - [Contribution Guidelines](#contribution-guidelines)
+  - [Installing git hooks](#installing-git-hooks)
+  - [Docker](#docker)
+- [Contribution Guidelines](#contribution-guidelines)
 
 
 ## Setting up the project
@@ -22,6 +23,7 @@ Table of Contents:
 - [VSCode](https://code.visualstudio.com/) / [Pycharm](https://www.jetbrains.com/pycharm/)
 - [Python 3.12](https://www.python.org/) (Please check [`.tool-versions`](./.tool-versions) OR [`.python-version`](./.python-version) for the latest supported python version)
 - [Poetry](https://python-poetry.org/docs/#installing-with-the-official-installer) for dependency management
+- [Docker](https://www.docker.com/)
 
 ## Development
 
@@ -62,13 +64,26 @@ https://github.com/nat-n/poethepoet
     poetry run poe formatters
     ```
 
-#### Installing git hooks
+### Installing git hooks
 
 ```sh
 poetry run poe git-hooks-setup
 ```
 
-### Contribution Guidelines
+### Docker
+
+- Copy .env.example into .env
+  ```sh
+  cp .env.example .env
+  ```
+- Bring up the services
+  ```sh
+  docker compose --file compose.dev.yaml up --build --detach
+  ```
+- Open Supabase Dashboard - [http://localhost:3000](http://localhost:3000)
+- Open Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
+
+## Contribution Guidelines
 
 - <u> ***NEVER MERGE YOUR OWN CODE; ALWAYS RAISE A PR AGAINST `main`!*** </u>
 - Follow [conventional commit format](https://www.conventionalcommits.org/en/v1.0.0/) when authoring commit messages.
