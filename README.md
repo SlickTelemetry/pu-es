@@ -72,6 +72,7 @@ poetry run poe git-hooks-setup
 
 ### Docker
 
+- cd into `/docker`
 - Copy .env.example into .env
   ```sh
   cp .env.example .env
@@ -80,7 +81,8 @@ poetry run poe git-hooks-setup
   ```sh
   docker compose --file compose.dev.yaml up --build --detach
   ```
-- Open Supabase Dashboard - [http://localhost:3000](http://localhost:3000)
+- Open Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
+  - See more details [here](https://supabase.com/docs/guides/self-hosting/docker#accessing-supabase-dashboard)
 - Open Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
 
 ## Contribution Guidelines
