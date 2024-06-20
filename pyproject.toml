@@ -14,9 +14,9 @@ readme = "README.md"
 #-->> Dependencies <<--------------------------------------
 # Main dependencies (required by application)
 [tool.poetry.dependencies]
-fastf1 = "^3.3.6"
-python = "3.12.3"
-supabase = "^2.4.5"
+fastf1 = "^3.3.8"
+python = "3.12.4"
+supabase = "^2.5.1"
 
 # Development (common) dependencies
 [tool.poetry.group.dev.dependencies]
