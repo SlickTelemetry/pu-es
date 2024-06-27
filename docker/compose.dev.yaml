@@ -1,4 +1,6 @@
 services:
+# https://github.com/supabase/supabase/tree/master/docker
+
   studio:
     container_name: supabase-studio
     image: supabase/studio:20240422-5cf8f30
@@ -28,6 +30,7 @@ services:
       SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
 
       LOGFLARE_API_KEY: ${LOGFLARE_API_KEY}
       LOGFLARE_URL: http://analytics:4000
@@ -124,6 +127,7 @@ services:
 
       GOTRUE_EXTERNAL_PHONE_ENABLED: ${ENABLE_PHONE_SIGNUP}
       GOTRUE_SMS_AUTOCONFIRM: ${ENABLE_PHONE_AUTOCONFIRM}
+
       # Uncomment to enable custom access token hook. You'll need to create a public.custom_access_token_hook function and grant necessary permissions.
       # See: https://supabase.com/docs/guides/auth/auth-hooks#hook-custom-access-token for details
       # GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED="true"
@@ -201,7 +205,6 @@ services:
     command: >
       sh -c "/app/bin/migrate && /app/bin/realtime eval 'Realtime.Release.seeds(Realtime.Repo)' && /app/bin/server"
 
-  # To use S3 backed storage: docker compose -f docker-compose.yml -f docker-compose.s3.yml up
   storage:
     container_name: supabase-storage
     image: supabase/storage-api:v1.0.6
@@ -281,7 +284,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.45.2
+    image: supabase/edge-runtime:v1.54.2
     restart: unless-stopped
     depends_on:
       analytics:
@@ -343,10 +346,9 @@ services:
     ports:
       - 4000:4000
 
-  # Comment out everything below this point if you are using an external Postgres database
   db:
     container_name: supabase-db
-    image: supabase/postgres:15.1.1.41
+    image: supabase/postgres:15.1.1.61
     healthcheck:
       test: pg_isready -U postgres -h localhost
       interval: 5s
@@ -388,7 +390,7 @@ services:
       # Changes required for Analytics support
       - ./volumes/db/logs.sql:/docker-entrypoint-initdb.d/migrations/99-logs.sql:Z
       # Use named volume to persist pgsodium decryption key between restarts
-      - db-config:/etc/postgresql-custom
+      - db_data:/etc/postgresql-custom
 
   vector:
     container_name: supabase-vector
@@ -414,9 +416,11 @@ services:
       LOGFLARE_API_KEY: ${LOGFLARE_API_KEY}
     command: [ "--config", "etc/vector/vector.yml" ]
 
+# https://raw.githubusercontent.com/hasura/graphql-engine/stable/install-manifests/docker-compose/docker-compose.yaml
+
   graphql-engine:
     container_name: hasura
-    image: hasura/graphql-engine:v2.38.0
+    image: hasura/graphql-engine:v2.40.0
     ports:
       - "8080:8080"
     restart: always
@@ -442,7 +446,7 @@ services:
         condition: service_healthy
 
   data-connector-agent:
-    image: hasura/graphql-data-connector:v2.38.0
+    image: hasura/graphql-data-connector:v2.40.0
     restart: always
     ports:
       - 8081:8081
@@ -465,9 +469,9 @@ services:
       start_period: 5s
 
 volumes:
-  db-config:
+  db_data:
 
 
 networks:
   default:
-    name: my-network
+    name: slick-network
