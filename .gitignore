@@ -165,3 +165,6 @@ docker/volumes/storage
 
 # New Relic
 newrelic.ini
+
+# FastF1 cache
+cache/
