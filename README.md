@@ -13,6 +13,7 @@ Table of Contents:
     - [Poe the Poet](#poe-the-poet)
   - [Installing git hooks](#installing-git-hooks)
   - [Docker](#docker)
+  - [Run the app](#run-the-app)
 - [Contribution Guidelines](#contribution-guidelines)
 
 
@@ -84,6 +85,12 @@ poetry run poe git-hooks-setup
 - Open Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
   - See more details [here](https://supabase.com/docs/guides/self-hosting/docker#accessing-supabase-dashboard)
 - Open Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
+
+### Run the app
+
+```sh
+python main.py
+```
 
 ## Contribution Guidelines
 
