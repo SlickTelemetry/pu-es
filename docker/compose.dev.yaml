@@ -4,7 +4,7 @@ services:
 
   studio:
     container_name: supabase-studio
-    image: supabase/studio:20240729-ce42139
+    image: supabase/studio:20240923-2e3e90c
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "node", "-e", "require('http').get('http://localhost:3000/api/profile', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})" ]
@@ -258,7 +258,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.58.2
+    image: supabase/edge-runtime:v1.58.3
     restart: unless-stopped
     depends_on:
       analytics:
@@ -320,7 +320,6 @@ services:
     ports:
       - 4000:4000
 
-  # Comment out everything below this point if you are using an external Postgres database
   db:
     container_name: supabase-db
     image: supabase/postgres:15.1.1.78

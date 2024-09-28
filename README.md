@@ -14,6 +14,7 @@ Table of Contents:
   - [Installing git hooks](#installing-git-hooks)
   - [Docker](#docker)
   - [Run the app](#run-the-app)
+  - [Docker clean slate](#docker-clean-slate)
 - [Contribution Guidelines](#contribution-guidelines)
 
 
@@ -91,6 +92,22 @@ poetry run poe git-hooks-setup
 ```sh
 python main.py
 ```
+
+### Docker clean slate
+If you find yourself in need of starting from scratch or just need a clean slate when working with Docker. You can leverage any of the options below.
+
+1. Dropping tables and enums (soft reset)
+   1. Open SQL editor from Supabase Studio (http://localhost:8000).
+   2. Run the [clean slate.sql](/scripts/clean%20slate.sql) script.
+   3. Then run the [PU ES.sql](/scripts/PU%20ES.sql) script.
+2. Deleting docker data volume
+    ```sh
+    rm -rf docker/volumes/db/data # sh
+    ```
+    ```pwsh
+    Remove-Item -Recurse -Force .\docker\volumes\db\data # pwsh
+    rmdir /s /q docker\volumes\db\data # cmd
+    ```
 
 ## Contribution Guidelines
 
