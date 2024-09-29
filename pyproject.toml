@@ -16,7 +16,7 @@ readme = "README.md"
 [tool.poetry.dependencies]
 fastf1 = "^3.4.0"
 python = "3.12.4"
-supabase = "^2.7.4"
+supabase = "^2.8.0"
 
 # Development (common) dependencies
 [tool.poetry.group.dev.dependencies]
