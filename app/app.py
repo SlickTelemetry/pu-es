@@ -51,7 +51,7 @@ def convert_to_milliseconds(time_str):
     return int(time_obj.total_seconds() * 1000)
 
 
-def validate_number(text, key):
+def validate_float(text, key):
     value = text.get(key, None)
     if value is None or (isinstance(value, float) and math.isnan(value)):
         value = None
@@ -65,7 +65,7 @@ def insert_into_table(table_name, data):
         if hasattr(response, "error") and response.error:
             logging.error(f"Error inserting into {table_name}: {response.error}")
         else:
-            logging.debug(f"Inserted data into {table_name}: {response.data}")
+            logging.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
     except Exception as e:
         logging.error(f"Exception when inserting into {table_name}: {e}")
         raise e
@@ -143,6 +143,7 @@ def insert_session_data(session, event_id, circuit_id):
         circuit_id=circuit_id,
     )
     insert_into_table("sessions", session_data.model_dump())
+
     return session_id
 
 
@@ -190,6 +191,8 @@ def insert_drivers_and_sessions(session, session_id):
 def insert_constructors(session):
     constructors = session.results["TeamName"].unique()
     constructor_map = {}  # Map constructor name to constructor ID
+    constructor_data_list = []
+
     for constructor_name in constructors:
         constructor_id = str(uuid.uuid4())
         constructor_map[constructor_name] = constructor_id
@@ -209,7 +212,10 @@ def insert_constructors(session):
             engine=None,  # If available
             nationality=None,  # If available
         )
-        insert_into_table("constructors", constructor_data.model_dump())
+        constructor_data_list.append(constructor_data.model_dump())
+
+    # bulk insert
+    insert_into_table("constructors", constructor_data_list)
 
     return constructor_map
 
@@ -242,6 +248,7 @@ def insert_results(session, driver_session_map):
         logging.warning("No results data available.")
         return
 
+    results_list = []
     for _, result in session.results.iterrows():
         result_id = str(uuid.uuid4())
         driver_session_id = driver_session_map.get(result["DriverNumber"])
@@ -250,16 +257,19 @@ def insert_results(session, driver_session_map):
             id=result_id,
             finishing_position=result.get("FinishingPosition"),
             classified_position=result["ClassifiedPosition"],
-            grid_position=validate_number(result, "GridPosition"),
+            grid_position=validate_float(result, "GridPosition"),
             q1_time=convert_to_milliseconds(result.get("Q1Time")),
             q2_time=convert_to_milliseconds(result.get("Q2Time")),
             q3_time=convert_to_milliseconds(result.get("Q3Time")),
             total_race_time=convert_to_milliseconds(result.get("TotalRaceTime")),
             status=result["Status"],
-            points=validate_number(result, "Points"),
+            points=validate_float(result, "Points"),
             driver_session_id=driver_session_id,
         )
-        insert_into_table("results", result_data.model_dump())
+        results_list.append(result_data.model_dump())
+
+    # bulk insert
+    insert_into_table("results", results_list)
 
 
 def insert_laps_data(session, driver_map, driver_session_map):
@@ -268,6 +278,8 @@ def insert_laps_data(session, driver_map, driver_session_map):
         logging.warning("No lap data available.")
         return
     laps = laps.reset_index(drop=True)
+
+    lap_data_list = []
     for _, lap in laps.iterrows():
         lap_id = str(uuid.uuid4())
         driver_number = lap["DriverNumber"]
@@ -298,16 +310,20 @@ def insert_laps_data(session, driver_map, driver_session_map):
             is_accurate=bool(lap["IsAccurate"]),
             driver_session_id=driver_session_id,
         )
-        insert_into_table("laps", lap_data.model_dump())
+        lap_data_list.append(lap_data.model_dump())
+
+    # bulk insert
+    insert_into_table("laps", lap_data_list)
 
 
 def insert_weather_data(session, session_id):
-    if session.weather_data.empty:
+    weather = session.weather_data
+    if weather.empty:
         logging.warning("No weather data available.")
         return
-
-    weather = session.weather_data
     weather = weather.reset_index(drop=True)
+
+    weather_data_list = []
     for _, row in weather.iterrows():
         weather_data_id = str(uuid.uuid4())
         weather_data = Weather(
@@ -322,10 +338,16 @@ def insert_weather_data(session, session_id):
             wind_speed=float(row["WindSpeed"]),
             session_id=session_id,
         )
-        insert_into_table("weather_data", weather_data.model_dump())
+        weather_data_list.append(weather_data.model_dump())
+
+    # bulk insert
+    insert_into_table("weather_data", weather_data_list)
 
 
 def insert_telemetry_data(session, driver_map, driver_session_map):
+    BATCH_SIZE = 10000
+    telemetry_data_list = []
+
     for drv in session.drivers:
         driver_session_id = driver_session_map[drv]
 
@@ -361,13 +383,24 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
                 brake=bool(row["Brake"]),
                 driver_session_id=driver_session_id,
             )
-            insert_into_table("telemetry", telemetry_data.model_dump())
+            telemetry_data_list.append(telemetry_data.model_dump())
+
+            # Insert in batches of batch_size
+            if len(telemetry_data_list) >= BATCH_SIZE:
+                insert_into_table("telemetry", telemetry_data_list)
+                telemetry_data_list = []
+
+    # Insert any remaining data
+    if telemetry_data_list:
+        insert_into_table("telemetry", telemetry_data_list)
 
 
 def insert_track_status(session, session_id):
     if session.track_status.empty:
         logging.warning("No track status data available.")
         return
+
+    track_status_list = []
     for _, status in session.track_status.iterrows():
         track_status_id = str(uuid.uuid4())
         track_status_data = TrackStatus(
@@ -377,13 +410,18 @@ def insert_track_status(session, session_id):
             message=status["Message"],
             session_id=session_id,
         )
-        insert_into_table("track_status", track_status_data.model_dump())
+        track_status_list.append(track_status_data.model_dump())
+
+    # bulk insert
+    insert_into_table("track_status", track_status_list)
 
 
 def insert_race_control_messages(session, session_id):
     if session.race_control_messages.empty:
         logging.warning("No race control messages available.")
         return
+
+    race_control_messages_list = []
     for _, message in session.race_control_messages.iterrows():
         race_control_message_id = str(uuid.uuid4())
         race_control_message = RaceControlMessage(
@@ -394,11 +432,14 @@ def insert_race_control_messages(session, session_id):
             status=message.get("Status", None),
             flag=message.get("Flag", None),
             scope=message.get("Scope", None),
-            sector=validate_number(message, "Sector"),
+            sector=validate_float(message, "Sector"),
             racing_number=message.get("RacingNumber", None),
             session_id=session_id,
         )
-        insert_into_table("race_control_messages", race_control_message.model_dump())
+        race_control_messages_list.append(race_control_message.model_dump())
+
+    # bulk insert
+    insert_into_table("race_control_messages", race_control_messages_list)
 
 
 def main():
@@ -449,5 +490,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-# TODO!: bulk insert laps and telemertry data
