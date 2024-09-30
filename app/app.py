@@ -2,6 +2,7 @@
 import datetime
 import logging
 import math
+import time
 import uuid
 
 # External
@@ -445,8 +446,11 @@ def insert_race_control_messages(session, session_id):
 def main():
     # Parameters
     year = 2023
-    grand_prix = 1  # First event of the season
-    session_number = 1  # Practice 1
+    grand_prix = 1
+    session_number = 5
+
+    # Start timing
+    start_time = time.time()
 
     # Load session data
     session = load_session_data(year, grand_prix, session_number)
@@ -485,7 +489,12 @@ def main():
     # Insert race control messages
     insert_race_control_messages(session, session_id)
 
-    logging.info("Data population complete.")
+    # End timing
+    end_time = time.time()
+
+    # Calculate duration
+    duration = end_time - start_time
+    logging.info(f"Data population complete. Duration: {duration:.2f} seconds.")
 
 
 if __name__ == "__main__":

@@ -43,12 +43,16 @@ class RaceControlMessagesCategories(str, Enum):
     flag = "Flag"
     drs = "Drs"
     car_event = "CarEvent"
+    safety_car = "SafetyCar"
 
 
 class RaceControlMessagesFlags(str, Enum):
     green = "GREEN"
     red = "RED"
     yellow = "YELLOW"
+    blue = "BLUE"
+    black_and_white = "BLACK AND WHITE"
+    double_yellow = "DOUBLE YELLOW"
     clear = "CLEAR"
     chequered = "CHEQUERED"
 

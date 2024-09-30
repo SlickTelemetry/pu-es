@@ -38,13 +38,17 @@ CREATE TYPE "race_control_messages_categories" AS ENUM (
   'Other',
   'Flag',
   'Drs',
-  'CarEvent'
+  'CarEvent',
+  'SafetyCar'
 );
 
 CREATE TYPE "race_control_messages_flags" AS ENUM (
   'GREEN',
   'RED',
   'YELLOW',
+  'BLUE',
+  'BLACK AND WHITE',
+  'DOUBLE YELLOW',
   'CLEAR',
   'CHEQUERED'
 );
