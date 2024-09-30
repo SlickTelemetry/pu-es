@@ -89,9 +89,19 @@ poetry run poe git-hooks-setup
 
 ### Run the app
 
+**Create db tables**
+- Open Supabase Dashboard and navigate to the [SQL Editor](http://localhost:8000/project/default/sql/1)
+  - Copy and paste the content of `scripts/PU ES.sql` into the editor and run the command
+
+**Data Cache**
+- In the root directory create a `cache` folder for fastf1 to cache data
+- Alternatively comment out `fastf1.Cache.enable_cache("cache")` from `app.py` and use the default cache location
+
+**Populate db**
 ```sh
 python main.py
 ```
+
 
 ### Docker clean slate
 If you find yourself in need of starting from scratch or just need a clean slate when working with Docker. You can leverage any of the options below.
