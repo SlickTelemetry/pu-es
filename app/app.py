@@ -59,6 +59,19 @@ def validate_float(text, key):
     return value
 
 
+def find_in_table(table_name, column_name, value):
+    try:
+        response = supabase.table(table_name).select("*").eq(column_name, value).execute()
+        if hasattr(response, "error") and response.error:
+            logging.error(f"Error finding in {table_name}: {response.error}")
+        else:
+            logging.debug(f"Found {response.count} rows in {table_name}: {response.data}")
+            return response.data
+    except Exception as e:
+        logging.error(f"Exception when finding in {table_name}: {e}")
+        raise e
+
+
 # Function to insert data into Supabase
 def insert_into_table(table_name, data):
     try:
@@ -73,7 +86,7 @@ def insert_into_table(table_name, data):
 
 
 def check_round_validity(year, round):
-    event_schedule = fastf1.get_event_schedule(year)
+    event_schedule = fastf1.get_event_schedule(year, include_testing=False)
     return 1 <= round <= len(event_schedule)
 
 
@@ -137,6 +150,13 @@ def insert_circuit_data(session):
         country=session.event["Country"],
         location=session.event["Location"],
     )
+
+    # Check if circuit already exists
+    existing_circuit = find_in_table("circuits", "f1_key", circuit_key)
+    if existing_circuit:
+        logging.info(f"Circuit with F1 key {circuit_key} already exists.")
+        return existing_circuit[0]["id"]
+
     insert_into_table("circuits", circuit_data.model_dump())
     return circuit_id
 
@@ -191,7 +211,14 @@ def insert_drivers_and_sessions(session, session_id):
             date_of_birth=None,  # If available
             nationality=None,  # If available
         )
-        insert_into_table("drivers", driver_data.model_dump())
+
+        # Check if driver already exists
+        existing_driver = find_in_table("drivers", "ergast_id", driver_info["DriverId"])
+        if existing_driver:
+            driver_id = existing_driver[0]["id"]
+            logging.info(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
+        else:
+            insert_into_table("drivers", driver_data.model_dump())
 
         # Insert into 'driver_sessions' table
         driver_session_id = str(uuid.uuid4())
@@ -231,10 +258,16 @@ def insert_constructors(session):
             engine=None,  # If available
             nationality=None,  # If available
         )
-        constructor_data_list.append(constructor_data.model_dump())
 
-    # bulk insert
-    insert_into_table("constructors", constructor_data_list)
+        # Check if constructor already exists
+        if find_in_table("constructors", "ergast_id", ergast_id):
+            logging.info(f"Constructor with ergast_id {ergast_id} already exists.")
+        else:
+            constructor_data_list.append(constructor_data.model_dump())
+
+    # bulk insert if there are any new constructors
+    if len(constructor_data_list) > 0:
+        insert_into_table("constructors", constructor_data_list)
 
     return constructor_map
 
@@ -468,8 +501,8 @@ def insert_race_control_messages(session, session_id):
 def main():
     # Parameters
     year = 2023
-    grand_prix = 24
-    session_number = 5
+    grand_prix = 1
+    session_number = 2
 
     # Start timing
     start_time = time.time()
