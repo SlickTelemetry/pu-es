@@ -352,6 +352,10 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
     for drv in session.drivers:
         driver_session_id = driver_session_map[drv]
 
+        if session.laps.pick_driver(drv).empty:
+            logging.warning(f"No telemetry data for driver {drv}")
+            continue
+
         # Get telemetry data
         try:
             tel = session.laps.pick_driver(drv).get_telemetry()
