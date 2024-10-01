@@ -399,7 +399,7 @@ services:
     image: hasura/graphql-engine:v2.42.0
     ports:
       - "8080:8080"
-    restart: always
+    restart: unless-stopped
     environment:
       ## postgres database to store Hasura metadata
       HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
@@ -424,7 +424,7 @@ services:
   data-connector-agent:
     container_name: hasura-data-connector-agent
     image: hasura/graphql-data-connector:v2.42.0
-    restart: always
+    restart: unless-stopped
     ports:
       - 8081:8081
     environment:
