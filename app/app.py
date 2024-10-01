@@ -46,6 +46,16 @@ except Exception as e:
 
 
 def convert_to_milliseconds(time_str):
+    """
+    Converts a time string to milliseconds.
+
+    Args:
+    - time_str (str): The time string to be converted.
+
+    Returns:
+    - int: The time in milliseconds.
+    """
+
     if pd.isnull(time_str):
         return None
     time_obj = pd.to_timedelta(time_str)
@@ -53,6 +63,17 @@ def convert_to_milliseconds(time_str):
 
 
 def validate_float(text, key):
+    """
+    Validates a float value in a dictionary.
+
+    Args:
+    - text (dict): The dictionary containing the value to be validated.
+    - key (str): The key of the value to be validated.
+
+    Returns:
+    - float or None: The validated float value, or None if the value is None or NaN.
+    """
+
     value = text.get(key, None)
     if value is None or (isinstance(value, float) and math.isnan(value)):
         value = None
@@ -60,6 +81,21 @@ def validate_float(text, key):
 
 
 def find_in_table(table_name, column_name, value):
+    """
+    Find rows in a table based on a specific column value.
+
+    Args:
+    - table_name (str): The name of the table to search in.
+    - column_name (str): The name of the column to search in.
+    - value (str): The value to search for in the specified column.
+
+    Returns:
+    - list: A list of rows matching the search criteria.
+
+    Raises:
+    - Exception: If an error occurs during the search process.
+    """
+
     try:
         response = supabase.table(table_name).select("*").eq(column_name, value).execute()
         if hasattr(response, "error") and response.error:
@@ -72,8 +108,21 @@ def find_in_table(table_name, column_name, value):
         raise e
 
 
-# Function to insert data into Supabase
 def insert_into_table(table_name, data):
+    """
+    Insert data into the specified table.
+
+    Args:
+    - table_name (str): The name of the table to insert data into.
+    - data (dict | list(dict)): The data to be inserted into the table.
+
+    Returns:
+    - None
+
+    Raises:
+    - Exception: If an error occurs while inserting data into the table.
+    """
+
     try:
         response = supabase.table(table_name).insert(data).execute()
         if hasattr(response, "error") and response.error:
@@ -86,11 +135,33 @@ def insert_into_table(table_name, data):
 
 
 def check_round_validity(year, round):
+    """
+    Check the validity of a round for a given year.
+
+    Args:
+    - year (int): The year of the Formula 1 season.
+    - round (int): The round number to check.
+
+    Returns:
+    - bool: True if the round is valid, False otherwise.
+    """
+
     event_schedule = fastf1.get_event_schedule(year, include_testing=False)
     return 1 <= round <= len(event_schedule)
 
 
 def check_round_exists(year, grand_prix):
+    """
+    Check if a round exists for a given year and grand prix.
+
+    Args:
+    - year (int): The year of the round.
+    - grand_prix (int): The name of the grand prix.
+
+    Returns:
+    - bool: True if the round exists, False otherwise.
+    """
+
     if check_round_validity(year, grand_prix):
         event = fastf1.get_event(year, grand_prix)
         if event is not None:
@@ -101,6 +172,21 @@ def check_round_exists(year, grand_prix):
 
 
 def load_session_data(year, grand_prix, session_number):
+    """
+    Load session data for a given year, grand prix, and session number.
+
+    Args:
+    - year (int): The year of the session.
+    - grand_prix (int): The name of the grand prix.
+    - session_number (int): The number of the session.
+
+    Returns:
+    - Session: The loaded session data.
+
+    Raises:
+    - Exception: If there is an error while loading the session data.
+    """
+
     try:
         if check_round_exists(year, grand_prix):
             session = fastf1.get_session(year, grand_prix, session_number)
@@ -115,6 +201,16 @@ def load_session_data(year, grand_prix, session_number):
 
 
 def insert_event_data(session):
+    """
+    Insert event data into the events table.
+
+    Args:
+    - session (Session): The session object containing event data.
+
+    Returns:
+    - str: The generated event ID.
+    """
+
     event_id = str(uuid.uuid4())
     event_date = session.event["EventDate"]
     if pd.isnull(event_date):
@@ -141,6 +237,16 @@ def insert_event_data(session):
 
 
 def insert_circuit_data(session):
+    """
+    Inserts circuit data into the database.
+
+    Args:
+    - session (Session): The session object containing the circuit information.
+
+    Returns:
+    - str: The ID of the inserted circuit.
+    """
+
     circuit_id = str(uuid.uuid4())
     circuit_key = session.session_info["Meeting"]["Circuit"]["Key"]
     circuit_data = Circuit(
@@ -162,6 +268,18 @@ def insert_circuit_data(session):
 
 
 def insert_session_data(session, event_id, circuit_id):
+    """
+    Insert session data into the database.
+
+    Args:
+    - session (Session): The session object containing the session data.
+    - event_id (str): The ID of the event associated with the session.
+    - circuit_id (str): The ID of the circuit associated with the session.
+
+    Returns:
+    - str: The ID of the inserted session.
+    """
+
     session_id = str(uuid.uuid4())
     scheduled_start = session.date
 
@@ -187,6 +305,19 @@ def insert_session_data(session, event_id, circuit_id):
 
 
 def insert_drivers_and_sessions(session, session_id):
+    """
+    Inserts drivers and driver sessions into the database.
+
+    Args:
+    - session (Session): The session object.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - Tuple[Dict[int, str], Dict[int, str]]: A tuple containing two dictionaries.
+        - The first dictionary maps driver numbers to driver IDs.
+        - The second dictionary maps driver numbers to driver session IDs.
+    """
+
     drivers = session.drivers
     driver_map = {}  # Map driver number to driver ID
     driver_session_map = {}  # Map driver number to driver_session ID
@@ -235,6 +366,16 @@ def insert_drivers_and_sessions(session, session_id):
 
 
 def insert_constructors(session):
+    """
+    Insert constructors into the 'constructors' table.
+
+    Args:
+    - session (Session): The session object containing the results.
+
+    Returns:
+    - dict: A dictionary mapping constructor names to constructor IDs.
+    """
+
     constructors = session.results["TeamName"].unique()
     constructor_map = {}  # Map constructor name to constructor ID
     constructor_data_list = []
@@ -273,6 +414,21 @@ def insert_constructors(session):
 
 
 def update_driver_sessions_with_constructor(session, driver_map, constructor_map):
+    """
+    Updates the 'driver_sessions' table with the corresponding constructor_id for each driver in the session.
+
+    Args:
+    - session (Session): The session object containing the drivers.
+    - driver_map (dict): A dictionary mapping driver names to driver IDs.
+    - constructor_map (dict): A dictionary mapping constructor names to constructor IDs.
+
+    Returns:
+    - None
+
+    Raises:
+    - Exception: If an error occurs while updating the 'driver_sessions' table.
+    """
+
     for drv in session.drivers:
         driver_info = session.get_driver(drv)
         constructor_name = driver_info["TeamName"]
@@ -296,6 +452,17 @@ def update_driver_sessions_with_constructor(session, driver_map, constructor_map
 
 
 def insert_results(session, driver_session_map):
+    """
+    Inserts the results data into the 'results' table.
+
+    Args:
+    - session (Session): The session data.
+    - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
+
+    Returns:
+    - None
+    """
+
     if session.results.empty:
         logging.warning("No results data available.")
         return
@@ -325,6 +492,18 @@ def insert_results(session, driver_session_map):
 
 
 def insert_laps_data(session, driver_map, driver_session_map):
+    """
+    Insert laps data into the database.
+
+    Args:
+    - session (Session): The session object containing laps data.
+    - driver_map (dict): A dictionary mapping driver numbers to driver objects.
+    - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
+
+    Returns:
+    - None
+    """
+
     laps = session.laps
     if laps.empty:
         logging.warning("No lap data available.")
@@ -369,6 +548,17 @@ def insert_laps_data(session, driver_map, driver_session_map):
 
 
 def insert_weather_data(session, session_id):
+    """
+    Insert weather data into the database.
+
+    Parameters:
+    - session (Session): The session object containing weather data.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - None
+    """
+
     weather = session.weather_data
     if weather.empty:
         logging.warning("No weather data available.")
@@ -397,6 +587,18 @@ def insert_weather_data(session, session_id):
 
 
 def insert_telemetry_data(session, driver_map, driver_session_map):
+    """
+    Insert telemetry data into the database.
+
+    Args:
+    - session (Session): The session object containing the telemetry data.
+    - driver_map (dict): A dictionary mapping driver names to driver objects.
+    - driver_session_map (dict): A dictionary mapping driver objects to session IDs.
+
+    Returns:
+    - None
+    """
+
     BATCH_SIZE = 10000
     telemetry_data_list = []
 
@@ -452,6 +654,17 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
 
 
 def insert_track_status(session, session_id):
+    """
+    Insert track status data into the database.
+
+    Args:
+    - session (Session): The session object containing track status data.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - None
+    """
+
     if session.track_status.empty:
         logging.warning("No track status data available.")
         return
@@ -473,6 +686,17 @@ def insert_track_status(session, session_id):
 
 
 def insert_race_control_messages(session, session_id):
+    """
+    Inserts race control messages into the database.
+
+    Args:
+    - session (Session): The session data containing race control messages.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - None
+    """
+
     if session.race_control_messages.empty:
         logging.warning("No race control messages available.")
         return
