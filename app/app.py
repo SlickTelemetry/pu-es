@@ -39,9 +39,9 @@ SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9
 
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-    logging.info("Connected to Supabase successfully.")
+    logging.info("Supabase init successful.")
 except Exception as e:
-    logging.error(f"Failed to connect to Supabase: {e}")
+    logging.error(f"Failed to init Supabase: {e}")
     exit(1)
 
 
@@ -72,12 +72,30 @@ def insert_into_table(table_name, data):
         raise e
 
 
+def check_round_validity(year, round):
+    event_schedule = fastf1.get_event_schedule(year)
+    return 1 <= round <= len(event_schedule)
+
+
+def check_round_exists(year, grand_prix):
+    if check_round_validity(year, grand_prix):
+        event = fastf1.get_event(year, grand_prix)
+        if event is not None:
+            return True
+    else:
+        logging.error(f"Invalid round number: {grand_prix} in the year {year}.")
+        return False
+
+
 def load_session_data(year, grand_prix, session_number):
     try:
-        session = fastf1.get_session(year, grand_prix, session_number)
-        session.load()
-        logging.info(f"Session data loaded for {session.name} of {session.event['EventName']} {year}.")
-        return session
+        if check_round_exists(year, grand_prix):
+            session = fastf1.get_session(year, grand_prix, session_number)
+            session.load()
+            return session
+        else:
+            logging.error(f"No data available for round {grand_prix} in the year {year}.")
+            return None
     except Exception as e:
         logging.error(f"Failed to load session data: {e}")
         exit(1)
@@ -450,7 +468,7 @@ def insert_race_control_messages(session, session_id):
 def main():
     # Parameters
     year = 2023
-    grand_prix = 1
+    grand_prix = 24
     session_number = 5
 
     # Start timing
@@ -459,46 +477,47 @@ def main():
     # Load session data
     session = load_session_data(year, grand_prix, session_number)
 
-    # Insert data into 'events' table
-    event_id = insert_event_data(session)
+    if session is not None:
+        # Insert data into 'events' table
+        event_id = insert_event_data(session)
 
-    # Insert data into 'circuits' table
-    circuit_id = insert_circuit_data(session)
+        # Insert data into 'circuits' table
+        circuit_id = insert_circuit_data(session)
 
-    # Insert data into 'sessions' table
-    session_id = insert_session_data(session, event_id, circuit_id)
+        # Insert data into 'sessions' table
+        session_id = insert_session_data(session, event_id, circuit_id)
 
-    # Insert drivers and driver_sessions
-    driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
+        # Insert drivers and driver_sessions
+        driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
 
-    # Insert constructors and update driver_sessions
-    constructor_map = insert_constructors(session)
-    update_driver_sessions_with_constructor(session, driver_map, constructor_map)
+        # Insert constructors and update driver_sessions
+        constructor_map = insert_constructors(session)
+        update_driver_sessions_with_constructor(session, driver_map, constructor_map)
 
-    # Insert results data
-    insert_results(session, driver_session_map)
+        # Insert results data
+        insert_results(session, driver_session_map)
 
-    # Insert laps data
-    insert_laps_data(session, driver_map, driver_session_map)
+        # Insert laps data
+        insert_laps_data(session, driver_map, driver_session_map)
 
-    # Insert weather data
-    insert_weather_data(session, session_id)
+        # Insert weather data
+        insert_weather_data(session, session_id)
 
-    # Insert telemetry data
-    insert_telemetry_data(session, driver_map, driver_session_map)
+        # Insert telemetry data
+        insert_telemetry_data(session, driver_map, driver_session_map)
 
-    # Insert track status data
-    insert_track_status(session, session_id)
+        # Insert track status data
+        insert_track_status(session, session_id)
 
-    # Insert race control messages
-    insert_race_control_messages(session, session_id)
+        # Insert race control messages
+        insert_race_control_messages(session, session_id)
 
-    # End timing
-    end_time = time.time()
+        # End timing
+        end_time = time.time()
 
-    # Calculate duration
-    duration = end_time - start_time
-    logging.info(f"Data population complete. Duration: {duration:.2f} seconds.")
+        # Calculate duration
+        duration = end_time - start_time
+        logging.info(f"Data population complete. Duration: {duration:.2f} seconds.")
 
 
 if __name__ == "__main__":
