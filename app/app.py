@@ -722,12 +722,7 @@ def insert_race_control_messages(session, session_id):
     insert_into_table("race_control_messages", race_control_messages_list)
 
 
-def main():
-    # Parameters
-    year = 2023
-    grand_prix = 1
-    session_number = 2
-
+def main(year, grand_prix, session_number):
     # Start timing
     start_time = time.time()
 
@@ -778,4 +773,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # Built-in
+    import sys
+
+    year = int(sys.argv[1])
+    grand_prix = int(sys.argv[2])
+    session_number = int(sys.argv[3])
+    main(year, grand_prix, session_number)
