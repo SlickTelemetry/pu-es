@@ -7,7 +7,9 @@ import uuid
 
 # External
 import fastf1
+import fastf1.logger
 import pandas as pd
+from rich.progress import BarColumn, Progress, TextColumn
 from supabase import Client, create_client
 
 # App
@@ -28,10 +30,11 @@ from .models import (
 
 
 # Enable Fast-F1 cache (optional but recommended for faster data retrieval)
-fastf1.Cache.enable_cache("cache")  # You can specify your cache directory
+fastf1.Cache.enable_cache("cache")
+fastf1.logger.set_log_level(logging.ERROR)
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(message)s")
+logging.basicConfig(level=logging.ERROR, format="%(levelname)s:%(message)s")
 
 # Supabase client setup
 SUPABASE_URL = "http://localhost:8000"
@@ -586,6 +589,10 @@ def insert_weather_data(session, session_id):
     insert_into_table("weather_data", weather_data_list)
 
 
+# External
+from rich.progress import BarColumn, Progress, TextColumn
+
+
 def insert_telemetry_data(session, driver_map, driver_session_map):
     """
     Insert telemetry data into the database.
@@ -602,55 +609,71 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
     BATCH_SIZE = 10000
     telemetry_data_list = []
 
-    for drv in session.drivers:
-        driver_session_id = driver_session_map[drv]
+    total_rows = sum(
+        len(session.laps.pick_driver(drv).get_telemetry())
+        for drv in session.drivers
+        if not session.laps.pick_driver(drv).empty
+    )
 
-        if session.laps.pick_driver(drv).empty:
-            logging.warning(f"No telemetry data for driver {drv}")
-            continue
+    with Progress(
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+        TextColumn("{task.completed:,}/{task.total:,} rows"),
+    ) as progress:
+        task = progress.add_task("Inserting telemetry data", total=total_rows)
 
-        # Get telemetry data
-        try:
-            tel = session.laps.pick_driver(drv).get_telemetry()
-        except Exception as e:
-            logging.warning(f"No telemetry data for driver {drv}: {e}")
-            continue
+        for drv in session.drivers:
+            driver_session_id = driver_session_map[drv]
 
-        tel = tel.reset_index(drop=True)
-        for _, row in tel.iterrows():
-            telemetry_id = str(uuid.uuid4())
-            telemetry_data = Telemetry(
-                id=telemetry_id,
-                date=row["Date"].to_pydatetime().isoformat(),
-                session_time=convert_to_milliseconds(row["SessionTime"]),
-                time=convert_to_milliseconds(row["Time"]),
-                source=str(row["Source"]),
-                driver_ahead=None,
-                distance_to_driver_ahead=None,
-                distance=float(row["Distance"]),
-                relative_distance=None,
-                x=float(row["X"]),
-                y=float(row["Y"]),
-                z=float(row["Z"]),
-                status=str(row["Status"]),
-                speed=float(row["Speed"]),
-                drs=int(row["DRS"]),
-                rpm=int(row["RPM"]),
-                gear=int(row["nGear"]),
-                throttle=float(row["Throttle"]),
-                brake=bool(row["Brake"]),
-                driver_session_id=driver_session_id,
-            )
-            telemetry_data_list.append(telemetry_data.model_dump())
+            if session.laps.pick_driver(drv).empty:
+                logging.warning(f"No telemetry data for driver {drv}")
+                continue
 
-            # Insert in batches of batch_size
-            if len(telemetry_data_list) >= BATCH_SIZE:
-                insert_into_table("telemetry", telemetry_data_list)
-                telemetry_data_list = []
+            # Get telemetry data
+            try:
+                tel = session.laps.pick_driver(drv).get_telemetry()
+            except Exception as e:
+                logging.warning(f"No telemetry data for driver {drv}: {e}")
+                continue
 
-    # Insert any remaining data
-    if telemetry_data_list:
-        insert_into_table("telemetry", telemetry_data_list)
+            tel = tel.reset_index(drop=True)
+            for _, row in tel.iterrows():
+                telemetry_id = str(uuid.uuid4())
+                telemetry_data = Telemetry(
+                    id=telemetry_id,
+                    date=row["Date"].to_pydatetime().isoformat(),
+                    session_time=convert_to_milliseconds(row["SessionTime"]),
+                    time=convert_to_milliseconds(row["Time"]),
+                    source=str(row["Source"]),
+                    driver_ahead=None,
+                    distance_to_driver_ahead=None,
+                    distance=float(row["Distance"]),
+                    relative_distance=None,
+                    x=float(row["X"]),
+                    y=float(row["Y"]),
+                    z=float(row["Z"]),
+                    status=str(row["Status"]),
+                    speed=float(row["Speed"]),
+                    drs=int(row["DRS"]),
+                    rpm=int(row["RPM"]),
+                    gear=int(row["nGear"]),
+                    throttle=float(row["Throttle"]),
+                    brake=bool(row["Brake"]),
+                    driver_session_id=driver_session_id,
+                )
+                telemetry_data_list.append(telemetry_data.model_dump())
+
+                # Insert in batches of batch_size
+                if len(telemetry_data_list) >= BATCH_SIZE:
+                    insert_into_table("telemetry", telemetry_data_list)
+                    progress.update(task, advance=len(telemetry_data_list))
+                    telemetry_data_list = []
+
+        # Insert any remaining data
+        if telemetry_data_list:
+            insert_into_table("telemetry", telemetry_data_list)
+            progress.update(task, advance=len(telemetry_data_list))
 
 
 def insert_track_status(session, session_id):
