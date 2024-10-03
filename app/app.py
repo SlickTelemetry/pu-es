@@ -4,12 +4,14 @@ import logging
 import math
 import time
 import uuid
+from io import StringIO
 from typing import Optional
 
 # External
 import fastf1
 import fastf1.logger
 import pandas as pd
+import psycopg2
 from rich.progress import BarColumn, Progress, TextColumn
 from supabase import Client, create_client
 
@@ -136,6 +138,87 @@ def insert_into_table(table_name, data):
     except Exception as e:
         logging.error(f"Exception when inserting into {table_name}: {e}")
         raise e
+
+
+def bulk_insert_telemetry_data(telemetry_data_list):
+    buffer = StringIO()
+
+    # Prepare data for copy_from
+    for data in telemetry_data_list:
+        # Ensure data values are in the correct order matching the table columns
+        values = [
+            data["id"],
+            data["date"],
+            data["session_time"],
+            data["time"],
+            data["source"].value,  # enum
+            data["driver_ahead"],
+            data["distance_to_driver_ahead"],
+            data["distance"],
+            data["relative_distance"],
+            data["x"],
+            data["y"],
+            data["z"],
+            data["status"].value,  # enum
+            data["speed"],
+            data["drs"],
+            data["rpm"],
+            data["gear"],
+            data["throttle"],
+            data["brake"],
+            data["driver_session_id"],
+        ]
+        # Convert boolean to string representation expected by PostgreSQL
+        values = [str(value) if value is not None else "\\N" for value in values]
+        buffer.write("\t".join(values) + "\n")
+    buffer.seek(0)
+
+    conn = psycopg2.connect(
+        host="localhost",
+        port=5432,
+        database="postgres",
+        user="supabase_admin",
+        password="your-super-secret-and-long-postgres-password",
+    )
+    cursor = conn.cursor()
+    try:
+        # Specify the columns in the order they appear in the buffer
+        cursor.copy_from(
+            buffer,
+            "telemetry",
+            sep="\t",
+            null="\\N",
+            columns=(
+                "id",
+                "date",
+                "session_time",
+                "time",
+                "source",
+                "driver_ahead",
+                "distance_to_driver_ahead",
+                "distance",
+                "relative_distance",
+                "x",
+                "y",
+                "z",
+                "status",
+                "speed",
+                "drs",
+                "rpm",
+                "gear",
+                "throttle",
+                "brake",
+                "driver_session_id",
+            ),
+        )
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        logging.error(f"Bulk insert failed: {e}")
+        raise e
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def check_round_validity(year, round):
@@ -666,13 +749,22 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
 
                 # Insert in batches of batch_size
                 if len(telemetry_data_list) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
-                    insert_into_table("telemetry", telemetry_data_list)
+                    # insert_into_table("telemetry", telemetry_data_list)
+                    bulk_insert_telemetry_data(telemetry_data_list)
                     progress.update(task, advance=len(telemetry_data_list))
                     telemetry_data_list = []
 
-        # Insert any remaining data
-        if telemetry_data_list:
-            insert_into_table("telemetry", telemetry_data_list)
+            # Insert any remaining data (ie 0 < len < 10000) after each driver's telemertry data
+            if len(telemetry_data_list) > 0:
+                # insert_into_table("telemetry", telemetry_data_list)
+                bulk_insert_telemetry_data(telemetry_data_list)
+                progress.update(task, advance=len(telemetry_data_list))
+                telemetry_data_list = []
+
+        # Final check for any leftover data
+        if len(telemetry_data_list) > 0:
+            # insert_into_table("telemetry", telemetry_data_list)
+            bulk_insert_telemetry_data(telemetry_data_list)
             progress.update(task, advance=len(telemetry_data_list))
 
 
