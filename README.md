@@ -4,43 +4,29 @@ Slick Telemetry Database Ingestor written in python.
 
 Table of Contents:
 
-- [Setting up the project](#setting-up-the-project)
-  - [What you'll need](#what-youll-need)
-- [Development](#development)
-  - [Python virtual environment](#python-virtual-environment)
-    - [Installing dependencies](#installing-dependencies)
-    - [Virtual environment sanity check](#virtual-environment-sanity-check)
-    - [Poe the Poet](#poe-the-poet)
+- [What you'll need](#what-youll-need)
+- [Python virtual environment](#python-virtual-environment)
+  - [Virtual environment sanity check](#virtual-environment-sanity-check)
+  - [Installing dependencies](#installing-dependencies)
   - [Installing git hooks](#installing-git-hooks)
-  - [Docker](#docker)
-  - [Run the app](#run-the-app)
-  - [Docker clean slate](#docker-clean-slate)
+  - [Poe the Poet (info)](#poe-the-poet-info)
+- [Docker](#docker)
+- [Prep for data ingestion](#prep-for-data-ingestion)
+- [CLI](#cli)
+- [Docker clean slate](#docker-clean-slate)
 - [Contribution Guidelines](#contribution-guidelines)
 
 
-## Setting up the project
-
-### What you'll need
+## What you'll need
 
 - [VSCode](https://code.visualstudio.com/) / [Pycharm](https://www.jetbrains.com/pycharm/)
 - [Python 3.12.4](https://www.python.org/) (Please check [`.tool-versions`](./.tool-versions) OR [`.python-version`](./.python-version) for the latest supported python version)
 - [Poetry](https://python-poetry.org/docs/#installing-with-the-official-installer) for dependency management
 - [Docker](https://www.docker.com/)
 
-## Development
+## Python virtual environment
 
-### Python virtual environment
-
-#### Installing dependencies
-
-```sh
-# poetry install --sync --no-root --with dev,lint,test # no test dependencies yet
-poetry install --sync --no-root --with dev,lint
-```
-
-**Note**: Ensure that the python interpreter in your IDE is set to the newly created virtual environment by poetry. If you have not modified poetry configuration, you can find the virtual environment location as stated [here](https://python-poetry.org/docs/configuration/#cache-directory).
-
-#### Virtual environment sanity check
+### Virtual environment sanity check
 
 - Your IDE should activate the virtual environment for you automatically.
 - If it doesn't, you can follow either of these steps:
@@ -49,7 +35,22 @@ poetry install --sync --no-root --with dev,lint
   -  Run `poetry shell` <u> ***OR*** </u>
   -  Execute the `/Scripts/Activate` script from the virtual environment located [here](https://python-poetry.org/docs/configuration/#cache-directory).
 
-#### Poe the Poet
+### Installing dependencies
+
+```sh
+# poetry install --sync --no-root --with dev,lint,test # no test dependencies yet
+poetry install --sync --no-root --with dev,lint
+```
+
+**Note**: Ensure that the python interpreter in your IDE is set to the newly created virtual environment by poetry. If you have not modified poetry configuration, you can find the virtual environment location as stated [here](https://python-poetry.org/docs/configuration/#cache-directory).
+
+### Installing git hooks
+
+```sh
+poetry run poe git-hooks-setup
+```
+
+### Poe the Poet (info)
 
 https://github.com/nat-n/poethepoet
 
@@ -66,28 +67,24 @@ https://github.com/nat-n/poethepoet
     poetry run poe formatters
     ```
 
-### Installing git hooks
-
-```sh
-poetry run poe git-hooks-setup
-```
-
-### Docker
+## Docker
 
 - cd into `/docker`
 - Copy .env.example into .env
   ```sh
   cp .env.example .env
+  copy .env.example .env # Windows
   ```
 - Bring up the services
   ```sh
   docker compose --file compose.dev.yaml up --build --detach
   ```
 - Open Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
-  - See more details [here](https://supabase.com/docs/guides/self-hosting/docker#accessing-supabase-dashboard)
+  - Username: `supabase`
+  - Password: `this_password_is_insecure_and_should_be_updated`
 - Open Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
 
-### Run the app
+## Prep for data ingestion
 
 **Create db tables**
 - Open Supabase Dashboard and navigate to the [SQL Editor](http://localhost:8000/project/default/sql/1)
@@ -97,14 +94,15 @@ poetry run poe git-hooks-setup
 - In the root directory create a `cache` folder for fastf1 to cache data
 - Alternatively comment out `fastf1.Cache.enable_cache("cache")` from `app.py` and use the default cache location
 
-**Populate db**
+## CLI
+This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).
+
 ```sh
-python main.py
+python main.py # and away we go
 ```
 
-
-### Docker clean slate
-If you find yourself in need of starting from scratch or just need a clean slate when working with Docker. You can leverage any of the options below.
+## Docker clean slate
+If you find yourself in need of starting from scratch or just need a clean slate when working with Docker, you can leverage any of the options below.
 
 1. Dropping tables and enums (soft reset)
    1. Open SQL editor from Supabase Studio (http://localhost:8000).
