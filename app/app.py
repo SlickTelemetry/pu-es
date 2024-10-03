@@ -434,6 +434,7 @@ def insert_drivers_and_sessions(session, session_id):
         existing_driver = find_in_table("drivers", "ergast_id", driver_info["DriverId"])
         if existing_driver:
             driver_id = existing_driver[0]["id"]
+            driver_map[drv] = driver_id
             logging.info(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
         else:
             insert_into_table("drivers", driver_data.model_dump())
@@ -488,7 +489,9 @@ def insert_constructors(session):
         )
 
         # Check if constructor already exists
-        if find_in_table("constructors", "ergast_id", ergast_id):
+        existing_constructor = find_in_table("constructors", "ergast_id", ergast_id)
+        if existing_constructor:
+            constructor_map[constructor_name] = existing_constructor[0]["id"]
             logging.info(f"Constructor with ergast_id {ergast_id} already exists.")
         else:
             constructor_data_list.append(constructor_data.model_dump())
@@ -500,7 +503,7 @@ def insert_constructors(session):
     return constructor_map
 
 
-def update_driver_sessions_with_constructor(session, driver_map, constructor_map):
+def update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map):
     """
     Updates the 'driver_sessions' table with the corresponding constructor_id for each driver in the session.
 
@@ -518,9 +521,9 @@ def update_driver_sessions_with_constructor(session, driver_map, constructor_map
 
     for drv in session.drivers:
         driver_info = session.get_driver(drv)
-        constructor_name = driver_info["TeamName"]
-        constructor_id = constructor_map.get(constructor_name)
         driver_id = driver_map[drv]
+        constructor_name = driver_info["TeamName"]
+        constructor_id = constructor_map[constructor_name]
 
         # Update 'driver_sessions' table
         try:
@@ -528,6 +531,7 @@ def update_driver_sessions_with_constructor(session, driver_map, constructor_map
                 supabase.table("driver_sessions")
                 .update({"constructor_id": constructor_id})
                 .eq("driver_id", driver_id)
+                .eq("session_id", session_id)
                 .execute()
             )
             if hasattr(response, "error") and response.error:
@@ -854,7 +858,7 @@ def main(year: int, grand_prix: Optional[int] = None, session_number: Optional[i
 
             # Insert constructors and update driver_sessions
             constructor_map = insert_constructors(session)
-            update_driver_sessions_with_constructor(session, driver_map, constructor_map)
+            update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map)
 
             # Insert results data
             insert_results(session, driver_session_map)
