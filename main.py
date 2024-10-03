@@ -1,3 +1,6 @@
+# Built-in
+from typing import Annotated
+
 # External
 import typer
 
@@ -5,26 +8,41 @@ import typer
 from app.app import main as app_main
 
 
-app = typer.Typer()
+cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
 
 
-@app.command()
-def run(year: int, gp: int, session: int):
+@cli.command()
+def session(
+    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
+    gp: Annotated[int, typer.Argument(min=1, max=24, help="Grand Prix number of the season")],
+    session: Annotated[int, typer.Argument(min=1, max=5, help="Session number of the weekend")],
+):
     """
-    Run the main function with the provided year, grand prix, and session number.
+    Populate data for a specific session in a weekend in a season.
     """
-    if year not in [2023, 2024]:
-        typer.echo("Year must be 2023 or 2024")
-        raise typer.Exit(code=1)
-    if gp < 1 or gp > 24:
-        typer.echo("Grand Prix number must be between 1 and 24")
-        raise typer.Exit(code=1)
-    if session < 1 or session > 5:
-        typer.echo("Session number must be between 1 and 5")
-        raise typer.Exit(code=1)
-
     app_main(year, gp, session)
 
 
+@cli.command()
+def weekend(
+    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
+    gp: Annotated[int, typer.Argument(min=1, max=24, help="Grand Prix number of the season")],
+):
+    """
+    Populate data for a specific weekend in a season.
+    """
+    app_main(year, gp)
+
+
+@cli.command()
+def season(
+    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
+):
+    """
+    Populate data for a specific season.
+    """
+    app_main(year)
+
+
 if __name__ == "__main__":
-    app()
+    cli()

@@ -4,6 +4,7 @@ import logging
 import math
 import time
 import uuid
+from typing import Optional
 
 # External
 import fastf1
@@ -11,6 +12,9 @@ import fastf1.logger
 import pandas as pd
 from rich.progress import BarColumn, Progress, TextColumn
 from supabase import Client, create_client
+
+# Project
+from app.constants import SUPABASE_KEY, SUPABASE_URL, TELEMETRY_DATA_UPLOAD_BATCH_SIZE
 
 # App
 from .models import (
@@ -36,9 +40,6 @@ fastf1.logger.set_log_level(logging.ERROR)
 # Configure logging
 logging.basicConfig(level=logging.ERROR, format="%(levelname)s:%(message)s")
 
-# Supabase client setup
-SUPABASE_URL = "http://localhost:8000"
-SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE"
 
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
@@ -606,7 +607,6 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
     - None
     """
 
-    BATCH_SIZE = 10000
     telemetry_data_list = []
 
     total_rows = sum(
@@ -665,7 +665,7 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
                 telemetry_data_list.append(telemetry_data.model_dump())
 
                 # Insert in batches of batch_size
-                if len(telemetry_data_list) >= BATCH_SIZE:
+                if len(telemetry_data_list) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
                     insert_into_table("telemetry", telemetry_data_list)
                     progress.update(task, advance=len(telemetry_data_list))
                     telemetry_data_list = []
@@ -745,54 +745,69 @@ def insert_race_control_messages(session, session_id):
     insert_into_table("race_control_messages", race_control_messages_list)
 
 
-def main(year, grand_prix, session_number):
+def main(year: int, grand_prix: Optional[int] = None, session_number: Optional[int] = None):
+    def process_session(session):
+        if session is not None:
+            # Insert data into 'events' table
+            event_id = insert_event_data(session)
+
+            # Insert data into 'circuits' table
+            circuit_id = insert_circuit_data(session)
+
+            # Insert data into 'sessions' table
+            session_id = insert_session_data(session, event_id, circuit_id)
+
+            # Insert drivers and driver_sessions
+            driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
+
+            # Insert constructors and update driver_sessions
+            constructor_map = insert_constructors(session)
+            update_driver_sessions_with_constructor(session, driver_map, constructor_map)
+
+            # Insert results data
+            insert_results(session, driver_session_map)
+
+            # Insert laps data
+            insert_laps_data(session, driver_map, driver_session_map)
+
+            # Insert weather data
+            insert_weather_data(session, session_id)
+
+            # Insert telemetry data
+            insert_telemetry_data(session, driver_map, driver_session_map)
+
+            # Insert track status data
+            insert_track_status(session, session_id)
+
+            # Insert race control messages
+            insert_race_control_messages(session, session_id)
+
     # Start timing
     start_time = time.time()
 
-    # Load session data
-    session = load_session_data(year, grand_prix, session_number)
+    if year and grand_prix and session_number:
+        # Populate data for a specific session
+        session = load_session_data(year, grand_prix, session_number)
+        process_session(session)
+    elif year and grand_prix:
+        # Populate data for a specific weekend
+        for session_number in range(1, 6):
+            session = load_session_data(year, grand_prix, session_number)
+            process_session(session)
+    elif year:
+        # Populate data for a specific season
+        event_schedule = fastf1.get_event_schedule(year, include_testing=False)
+        for grand_prix in range(1, len(event_schedule) + 1):
+            for session_number in range(1, 6):
+                session = load_session_data(year, grand_prix, session_number)
+                process_session(session)
 
-    if session is not None:
-        # Insert data into 'events' table
-        event_id = insert_event_data(session)
+    # End timing
+    end_time = time.time()
 
-        # Insert data into 'circuits' table
-        circuit_id = insert_circuit_data(session)
-
-        # Insert data into 'sessions' table
-        session_id = insert_session_data(session, event_id, circuit_id)
-
-        # Insert drivers and driver_sessions
-        driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
-
-        # Insert constructors and update driver_sessions
-        constructor_map = insert_constructors(session)
-        update_driver_sessions_with_constructor(session, driver_map, constructor_map)
-
-        # Insert results data
-        insert_results(session, driver_session_map)
-
-        # Insert laps data
-        insert_laps_data(session, driver_map, driver_session_map)
-
-        # Insert weather data
-        insert_weather_data(session, session_id)
-
-        # Insert telemetry data
-        insert_telemetry_data(session, driver_map, driver_session_map)
-
-        # Insert track status data
-        insert_track_status(session, session_id)
-
-        # Insert race control messages
-        insert_race_control_messages(session, session_id)
-
-        # End timing
-        end_time = time.time()
-
-        # Calculate duration
-        duration = end_time - start_time
-        logging.info(f"Data population complete. Duration: {duration:.2f} seconds.")
+    # Calculate duration
+    duration = end_time - start_time
+    logging.info(f"Data population complete. Duration: {duration:.2f} seconds.")
 
 
 if __name__ == "__main__":
