@@ -141,6 +141,19 @@ def insert_into_table(table_name, data):
 
 
 def bulk_insert_telemetry_data(telemetry_data_list):
+    """
+    Bulk insert telemetry data into the "telemetry" table using COPY.
+
+    Args:
+    - telemetry_data_list (list): A list of dictionaries containing telemetry data.
+
+    Returns:
+    - None
+
+    Raises:
+    - Exception: If the bulk insert fails.
+
+    """
     buffer = StringIO()
 
     # Prepare data for copy_from
@@ -677,10 +690,6 @@ def insert_weather_data(session, session_id):
     insert_into_table("weather_data", weather_data_list)
 
 
-# External
-from rich.progress import BarColumn, Progress, TextColumn
-
-
 def insert_telemetry_data(session, driver_map, driver_session_map):
     """
     Insert telemetry data into the database.
@@ -842,7 +851,29 @@ def insert_race_control_messages(session, session_id):
 
 
 def main(year: int, grand_prix: Optional[int] = None, session_number: Optional[int] = None):
+    """
+    Populates data for a specific session, weekend, or season based on the provided arguments.
+
+    Args:
+    - year (int): The year of the data to be populated.
+    - grand_prix (Optional[int]): The number of the Grand Prix. If not provided, data will be populated for all Grand Prix in the given year.
+    - session_number (Optional[int]): The number of the session. If not provided, data will be populated for all sessions in the given Grand Prix.
+
+    Returns:
+    - None
+    """
+
     def process_session(session):
+        """
+        Processes the given session data and inserts it into the respective database tables.
+
+        Args:
+        - session (Session): The session data to be processed.
+
+        Returns:
+        - None
+        """
+
         if session is not None:
             # Insert data into 'events' table
             event_id = insert_event_data(session)
