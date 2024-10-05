@@ -779,6 +779,7 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
             # insert_into_table("telemetry", telemetry_data_list)
             bulk_insert_telemetry_data(telemetry_data_list)
             progress.update(task, advance=len(telemetry_data_list))
+            telemetry_data_list = []
 
 
 def insert_track_status(session, session_id):
@@ -940,8 +941,16 @@ def main(year: int, grand_prix: Optional[int] = None, session_number: Optional[i
 if __name__ == "__main__":
     # Built-in
     import sys
+    import threading
 
     year = int(sys.argv[1])
     grand_prix = int(sys.argv[2])
     session_number = int(sys.argv[3])
-    main(year, grand_prix, session_number)
+
+    def main_thread():
+        main(year, grand_prix, session_number)
+
+    thread = threading.Thread(target=main_thread)
+    thread.start()
+
+    thread.join()
