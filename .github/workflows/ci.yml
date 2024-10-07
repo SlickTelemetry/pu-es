@@ -57,6 +57,7 @@ jobs:
     # 3. the head commit's commit message does NOT starts with `bump:`
     if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && ! startsWith(github.event.head_commit.message , 'bump:') }}
     name: ⬆️ Bump version and create changelog with a GitHub release
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
