@@ -68,6 +68,16 @@ recursive = true
 line-length = 120
 target-version = ["py312"]
 
+[tool.commitizen]
+version = "0.1.0"
+version_files = [
+    "app/__init__.py:__version__",
+    "pyproject.toml:version",
+    "VERSION",
+]
+update_changelog_on_bump = true
+major_version_zero = true
+
 [tool.isort]
 profile = "black"
 lines_after_imports = 2
