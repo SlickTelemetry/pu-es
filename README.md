@@ -110,7 +110,7 @@ https://github.com/nat-n/poethepoet
 This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).
 
 ```sh
-python main.py # and away we go
+python cli.py # and away we go
 ```
 
 ## Supabase clean slate

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Slickery & Chicanery</title>
+    <!-- Include Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-900 text-gray-100">
+    <div class="container mx-auto p-6">
+      <h1 class="text-3xl font-bold mb-6">Slickery & Chicanery</h1>
+      <div id="rows">
+        <!-- Rows will be inserted here by JavaScript -->
+      </div>
+      <p id="status" class="mt-4 text-lg font-medium">Status: Idle</p>
+      <div
+        id="logs"
+        class="mt-6 bg-gray-800 p-4 border border-gray-700 rounded shadow h-64 overflow-y-scroll"
+      >
+        <!-- Logs will appear here -->
+      </div>
+    </div>
+    <script>
+      const rowsContainer = document.getElementById("rows");
+      const statusText = document.getElementById("status");
+      const logs = document.getElementById("logs");
+      let socket;
+
+      // Hardcoded commands
+      const commands = [
+        {
+          name: "session",
+          description:
+            "Populate data for a specific session in a weekend in a season.",
+        },
+        {
+          name: "sessions",
+          description:
+            "Populate data for specific sessions in a weekend in a season.",
+        },
+        {
+          name: "weekend",
+          description: "Populate data for a specific weekend in a season.",
+        },
+        {
+          name: "weekends",
+          description: "Populate data for specific weekends in a season.",
+        },
+        {
+          name: "season",
+          description: "Populate data for a specific season.",
+        },
+        {
+          name: "seasons",
+          description: "Populate data for specific seasons.",
+        },
+      ];
+
+      // Function to create a row with a start button and spinner
+      function createRow(index, title, description) {
+        const row = document.createElement("div");
+        row.className = "flex flex-col mb-4";
+
+        const titleLabel = document.createElement("span");
+        titleLabel.className = "font-bold";
+        titleLabel.textContent = title;
+
+        const descriptionLabel = document.createElement("span");
+        descriptionLabel.className = "text-sm text-gray-400";
+        descriptionLabel.textContent = description;
+
+        const buttonContainer = document.createElement("div");
+        buttonContainer.className = "flex items-center mt-2";
+
+        const startButton = document.createElement("button");
+        startButton.id = `startButton${index}`;
+        startButton.className =
+          "bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded";
+        startButton.textContent = "Start Operation";
+
+        const spinner = document.createElement("div");
+        spinner.id = `spinner${index}`;
+        spinner.className = "ml-4 hidden";
+        spinner.innerHTML =
+          '<svg class="animate-spin h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>';
+
+        buttonContainer.appendChild(startButton);
+        buttonContainer.appendChild(spinner);
+
+        row.appendChild(titleLabel);
+        row.appendChild(descriptionLabel);
+        row.appendChild(buttonContainer);
+        rowsContainer.appendChild(row);
+
+        startButton.addEventListener("click", () => {
+          startOperation(index, title);
+        });
+      }
+
+      // Create rows from hardcoded commands
+      commands.forEach((command, index) => {
+        createRow(index + 1, command.name, command.description);
+      });
+
+      // Function to start the operation
+      function startOperation(index, command) {
+        const startButton = document.getElementById(`startButton${index}`);
+        const spinner = document.getElementById(`spinner${index}`);
+
+        // Disable all start buttons
+        for (let i = 1; i <= commands.length; i++) {
+          document.getElementById(`startButton${i}`).disabled = true;
+        }
+
+        // Show spinner
+        spinner.classList.remove("hidden");
+
+        fetch(`/start-operation?command=${command}`, { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            statusText.textContent = "Status: " + data.status;
+
+            // Hide spinner
+            spinner.classList.add("hidden");
+
+            // Enable all start buttons
+            for (let i = 1; i <= commands.length; i++) {
+              document.getElementById(`startButton${i}`).disabled = false;
+            }
+          });
+      }
+
+      // Start WebSocket on page load
+      startWebSocket();
+
+      function startWebSocket() {
+        socket = new WebSocket("ws://" + window.location.host + "/ws");
+        socket.onmessage = function (event) {
+          const message = event.data;
+          logs.innerHTML += "<p class='text-sm'>" + message + "</p>";
+        };
+      }
+    </script>
+  </body>
+</html>
