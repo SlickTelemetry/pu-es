@@ -706,9 +706,9 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
     telemetry_data_list = []
 
     total_rows = sum(
-        len(session.laps.pick_driver(drv).get_telemetry())
+        len(session.laps.pick_drivers(drv).get_telemetry())
         for drv in session.drivers
-        if not session.laps.pick_driver(drv).empty
+        if not session.laps.pick_drivers(drv).empty
     )
 
     with Progress(
@@ -722,13 +722,13 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
         for drv in session.drivers:
             driver_session_id = driver_session_map[drv]
 
-            if session.laps.pick_driver(drv).empty:
+            if session.laps.pick_drivers(drv).empty:
                 logging.warning(f"No telemetry data for driver {drv}")
                 continue
 
             # Get telemetry data
             try:
-                tel = session.laps.pick_driver(drv).get_telemetry()
+                tel = session.laps.pick_drivers(drv).get_telemetry()
             except Exception as e:
                 logging.warning(f"No telemetry data for driver {drv}: {e}")
                 continue
