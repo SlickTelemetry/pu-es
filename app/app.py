@@ -5,7 +5,7 @@ import math
 import time
 import uuid
 from io import StringIO
-from typing import Optional
+from typing import List, Optional, Union
 
 # External
 import fastf1
@@ -851,14 +851,18 @@ def insert_race_control_messages(session, session_id):
     insert_into_table("race_control_messages", race_control_messages_list)
 
 
-def main(year: int, grand_prix: Optional[int] = None, session_number: Optional[int] = None):
+def main(
+    year: Union[int, List[int]],
+    grand_prix: Optional[Union[int, List[int]]] = None,
+    session_number: Optional[Union[int, List[int]]] = None,
+):
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
 
     Args:
-    - year (int): The year of the data to be populated.
-    - grand_prix (Optional[int]): The number of the Grand Prix. If not provided, data will be populated for all Grand Prix in the given year.
-    - session_number (Optional[int]): The number of the session. If not provided, data will be populated for all sessions in the given Grand Prix.
+    - year (Union[int, List[int]]): The year or list of years for the data to be populated.
+    - grand_prix (Optional[Union[int, List[int]]]): The number or list of Grand Prix. If not provided, data will be populated for all Grand Prix in the given year(s).
+    - session_number (Optional[Union[int, List[int]]]): The number or list of session numbers. If not provided, data will be populated for all sessions in the given Grand Prix.
 
     Returns:
     - None
@@ -910,25 +914,62 @@ def main(year: int, grand_prix: Optional[int] = None, session_number: Optional[i
             # Insert race control messages
             insert_race_control_messages(session, session_id)
 
+    def process_grand_prix_year(year, grand_prix, session_number):
+        """
+        Handles processing for a specific year, grand prix, and session.
+
+        Args:
+        - year (int): The year of the data to process.
+        - grand_prix (Union[int, List[int]]): Grand Prix number or list of numbers.
+        - session_number (Union[int, List[int]]): Session number or list of numbers.
+        """
+        if grand_prix:
+            # Process specific grand prix or a list of grand prix
+            if isinstance(grand_prix, list):
+                for gp in grand_prix:
+                    process_sessions_for_grand_prix(year, gp, session_number)
+            else:
+                process_sessions_for_grand_prix(year, grand_prix, session_number)
+        else:
+            # Process all grand prix for the year
+            event_schedule = fastf1.get_event_schedule(year, include_testing=False)
+            for gp in range(1, len(event_schedule) + 1):
+                process_sessions_for_grand_prix(year, gp, session_number)
+
+    def process_sessions_for_grand_prix(year, grand_prix, session_number):
+        """
+        Processes sessions for a specific grand prix and session number or all sessions.
+
+        Args:
+        - year (int): The year of the data.
+        - grand_prix (int): The number of the Grand Prix.
+        - session_number (Union[int, List[int]]): Session number or list of session numbers.
+        """
+        if session_number:
+            # Process specific session(s)
+            if isinstance(session_number, list):
+                for session_num in session_number:
+                    session = load_session_data(year, grand_prix, session_num)
+                    process_session(session)
+            else:
+                session = load_session_data(year, grand_prix, session_number)
+                process_session(session)
+        else:
+            # Process all sessions (1 to 5) for the grand prix
+            for session_num in range(1, 6):
+                session = load_session_data(year, grand_prix, session_num)
+                process_session(session)
+
     # Start timing
     start_time = time.time()
 
-    if year and grand_prix and session_number:
-        # Populate data for a specific session
-        session = load_session_data(year, grand_prix, session_number)
-        process_session(session)
-    elif year and grand_prix:
-        # Populate data for a specific weekend
-        for session_number in range(1, 6):
-            session = load_session_data(year, grand_prix, session_number)
-            process_session(session)
-    elif year:
-        # Populate data for a specific season
-        event_schedule = fastf1.get_event_schedule(year, include_testing=False)
-        for grand_prix in range(1, len(event_schedule) + 1):
-            for session_number in range(1, 6):
-                session = load_session_data(year, grand_prix, session_number)
-                process_session(session)
+    if isinstance(year, list):
+        # Handle case when multiple years are provided
+        for y in year:
+            process_grand_prix_year(y, grand_prix, session_number)
+    else:
+        # Handle a single year
+        process_grand_prix_year(year, grand_prix, session_number)
 
     # End timing
     end_time = time.time()
