@@ -190,7 +190,7 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         host="localhost",
         port=5432,
         database="postgres",
-        user="supabase_admin",
+        user="postgres.your-tenant-id",
         password="your-super-secret-and-long-postgres-password",
     )
     cursor = conn.cursor()
