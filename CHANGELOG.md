@@ -1,3 +1,9 @@
+## 0.2.1 (2024-10-22)
+
+### Fix
+
+- **fastf1**: deprecation warnings
+
 ## 0.2.0 (2024-10-07)
 
 ### Feat
