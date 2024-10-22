@@ -1,3 +1,9 @@
+## 0.3.0 (2024-10-22)
+
+### Feat
+
+- PUES-7 support list of arguments in CLI
+
 ## 0.2.1 (2024-10-22)
 
 ### Fix
