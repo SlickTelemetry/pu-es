@@ -483,8 +483,31 @@ services:
       retries: 5
       start_period: 5s
 
+  # APACHE SUPERSET
+  # https://github.com/apache/superset
+  # https://superset.apache.org/docs/installation/docker-compose
+
+  superset:
+    container_name: apache-superset
+    image: apache/superset:4.0.2
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: 'your_secret_key_here'
+      SQLALCHEMY_DATABASE_URI: postgres+psycopg2://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
+    command:
+      - /bin/bash
+      - -c
+      - "superset db upgrade && superset fab create-admin --username admin --firstname Admin --lastname User --email admin@example.com --password admin && superset init && superset run -h 0.0.0.0 -p 8088"
+    volumes:
+      - superset_home:/app/superset_home
+
 volumes:
   db-config:
+  superset_home:
 
 
 networks:
