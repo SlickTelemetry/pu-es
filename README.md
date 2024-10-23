@@ -83,6 +83,9 @@ https://github.com/nat-n/poethepoet
   - Username: `supabase`
   - Password: `this_password_is_insecure_and_should_be_updated`
 - Open Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
+- Open Apache Dataset - [http://localhost:8088](http://localhost:8088)
+  - Username: `admin`
+  - Password - `admin`
 
 ## Prep for data ingestion
 
