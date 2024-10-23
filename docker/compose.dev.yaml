@@ -1,5 +1,6 @@
 name: slickery-and-chicanery
 services:
+  # SUPABASE
   # https://supabase.com/docs/guides/self-hosting/docker
   # https://github.com/supabase/supabase/tree/master/docker
 
@@ -433,6 +434,7 @@ services:
     volumes:
       - ./volumes/pooler/pooler.exs:/etc/pooler/pooler.exs:ro
 
+  # HASURA
   # https://hasura.io/docs/2.0/deployment/deployment-guides/docker/
   # https://raw.githubusercontent.com/hasura/graphql-engine/stable/install-manifests/docker-compose/docker-compose.yaml
 

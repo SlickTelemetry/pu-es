@@ -1,3 +1,9 @@
-# Supabase Docker
+# PU-ES Docker Setup
 
-This is a minimal Docker Compose setup for self-hosting Supabase. Follow the steps [here](https://supabase.com/docs/guides/hosting/docker) to get started.
+This is a Docker Compose setup for self-hosting Slick Telemetry's PU-ES infrastucture.
+
+Components:
+- [Supabase](https://supabase.com/docs/guides/hosting/docker)
+- [Hasura](https://hasura.io/docs/2.0/deployment/deployment-guides/docker/)
+
+Check the [componse.dev.yaml](/docker/compose.dev.yaml) for the configuration.
