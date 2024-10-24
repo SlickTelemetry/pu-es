@@ -1,3 +1,9 @@
+## 0.5.0 (2024-10-24)
+
+### Feat
+
+- PUES-12 add new commands to cli
+
 ## 0.4.1 (2024-10-24)
 
 ### Refactor
