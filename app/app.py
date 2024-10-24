@@ -1,7 +1,6 @@
 # Built-in
 import datetime
 import logging
-import math
 import time
 import uuid
 from io import StringIO
@@ -15,10 +14,8 @@ import psycopg2
 from rich.progress import BarColumn, Progress, TextColumn
 from supabase import Client, create_client
 
-# Project
-from app.constants import SUPABASE_KEY, SUPABASE_URL, TELEMETRY_DATA_UPLOAD_BATCH_SIZE
-
 # App
+from .constants import SUPABASE_KEY, SUPABASE_URL, TELEMETRY_DATA_UPLOAD_BATCH_SIZE
 from .models import (
     Circuit,
     Constructor,
@@ -33,6 +30,7 @@ from .models import (
     TrackStatus,
     Weather,
 )
+from .utils import convert_to_milliseconds, validate_float
 
 
 # Enable Fast-F1 cache (optional but recommended for faster data retrieval)
@@ -45,45 +43,18 @@ logging.basicConfig(level=logging.ERROR, format="%(levelname)s:%(message)s")
 
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-    logging.info("Supabase init successful.")
 except Exception as e:
-    logging.error(f"Failed to init Supabase: {e}")
+    logging.error(f"Failed to init Supabase client: {e}")
     exit(1)
 
+try:
+    # Perform a simple query to check if the database is accessible
+    response = supabase.table("events").select("*").limit(1).execute()
+except Exception as e:
+    logging.error(f"Database is not accessible: {e}")
+    exit(1)
 
-def convert_to_milliseconds(time_str):
-    """
-    Converts a time string to milliseconds.
-
-    Args:
-    - time_str (str): The time string to be converted.
-
-    Returns:
-    - int: The time in milliseconds.
-    """
-
-    if pd.isnull(time_str):
-        return None
-    time_obj = pd.to_timedelta(time_str)
-    return int(time_obj.total_seconds() * 1000)
-
-
-def validate_float(text, key):
-    """
-    Validates a float value in a dictionary.
-
-    Args:
-    - text (dict): The dictionary containing the value to be validated.
-    - key (str): The key of the value to be validated.
-
-    Returns:
-    - float or None: The validated float value, or None if the value is None or NaN.
-    """
-
-    value = text.get(key, None)
-    if value is None or (isinstance(value, float) and math.isnan(value)):
-        value = None
-    return value
+logging.info("Supabase init successful.")
 
 
 def find_in_table(table_name, column_name, value):
