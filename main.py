@@ -6,6 +6,8 @@ import typer
 
 # Project
 from app.app import main as app_main
+from app.utils import clean_slate as db_clean_slate
+from app.utils import working_state as db_working_slate
 
 
 cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
@@ -75,6 +77,22 @@ def seasons(
     Populate data for specific seasons.
     """
     app_main(years)
+
+
+@cli.command()
+def clean_slate():
+    """
+    Drop PUES tables and enums.
+    """
+    db_clean_slate()
+
+
+@cli.command()
+def working_state():
+    """
+    Drop PUES tables and enums and then re-create them.
+    """
+    db_working_slate()
 
 
 if __name__ == "__main__":

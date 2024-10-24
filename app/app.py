@@ -15,7 +15,7 @@ from rich.progress import BarColumn, Progress, TextColumn
 from supabase import Client, create_client
 
 # App
-from .constants import SUPABASE_KEY, SUPABASE_URL, TELEMETRY_DATA_UPLOAD_BATCH_SIZE
+from .constants import SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL, TELEMETRY_DATA_UPLOAD_BATCH_SIZE
 from .models import (
     Circuit,
     Constructor,
@@ -47,12 +47,6 @@ except Exception as e:
     logging.error(f"Failed to init Supabase client: {e}")
     exit(1)
 
-try:
-    # Perform a simple query to check if the database is accessible
-    response = supabase.table("events").select("*").limit(1).execute()
-except Exception as e:
-    logging.error(f"Database is not accessible: {e}")
-    exit(1)
 
 logging.info("Supabase init successful.")
 
@@ -157,13 +151,7 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         buffer.write("\t".join(values) + "\n")
     buffer.seek(0)
 
-    conn = psycopg2.connect(
-        host="localhost",
-        port=5432,
-        database="postgres",
-        user="postgres.your-tenant-id",
-        password="your-super-secret-and-long-postgres-password",
-    )
+    conn = psycopg2.connect(SUPABASE_CONNECTION_STRING)
     cursor = conn.cursor()
     try:
         # Specify the columns in the order they appear in the buffer

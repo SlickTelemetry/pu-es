@@ -1,4 +1,4 @@
--- Purpose: This script is used to clean the database of all tables and enums.
+-- Purpose: This script is used to clean the public schema of all user generated tables and enums.
 
 DO $$ DECLARE
     r RECORD;
