@@ -1,3 +1,9 @@
+## 0.4.1 (2024-10-24)
+
+### Refactor
+
+- **utils**: move util functions to its own file
+
 ## 0.4.0 (2024-10-23)
 
 ### Feat
