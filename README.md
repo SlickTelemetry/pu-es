@@ -11,16 +11,17 @@ Table of Contents:
   - [Installing git hooks](#installing-git-hooks)
   - [Poe the Poet (info)](#poe-the-poet-info)
 - [Docker](#docker)
+- [Services](#services)
 - [Prep for data ingestion](#prep-for-data-ingestion)
 - [CLI](#cli)
-- [Docker clean slate](#docker-clean-slate)
+- [Supabase clean slate](#supabase-clean-slate)
 - [Contribution Guidelines](#contribution-guidelines)
 
 
 ## What you'll need
 
 - [VSCode](https://code.visualstudio.com/) / [Pycharm](https://www.jetbrains.com/pycharm/)
-- [Python 3.12.6](https://www.python.org/) (Please check [`.tool-versions`](./.tool-versions) OR [`.python-version`](./.python-version) for the latest supported python version)
+- [Python 3](https://www.python.org/) (Please check [`.tool-versions`](./.tool-versions) OR [`.python-version`](./.python-version) for the latest supported python version)
 - [Poetry](https://python-poetry.org/docs/#installing-with-the-official-installer) for dependency management
 - [Docker](https://www.docker.com/)
 
@@ -73,29 +74,37 @@ https://github.com/nat-n/poethepoet
 - Copy .env.example into .env
   ```sh
   cp .env.example .env
-  copy .env.example .env # Windows
+  ```
+  ```pwsh
+  copy .env.example .env # pwsh
   ```
 - Bring up the services
   ```sh
   docker compose --file compose.dev.yaml up --build --detach
   ```
-- Open Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
+
+## Services
+
+- Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
   - Username: `supabase`
   - Password: `this_password_is_insecure_and_should_be_updated`
-- Open Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
-- Open Apache Dataset - [http://localhost:8088](http://localhost:8088)
+- Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
+  - Admin secret: `myadminsecretkey`
+  - Add the supabase db from the data tab with this psql connection string - `postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
+- Apache Dataset - [http://localhost:8088](http://localhost:8088)
   - Username: `admin`
   - Password - `admin`
+  - Add the supabase db with this psql connection string - `postgres+psycopg2://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
 
 ## Prep for data ingestion
 
 **Create db tables**
 - Open Supabase Dashboard and navigate to the [SQL Editor](http://localhost:8000/project/default/sql/1)
-  - Copy and paste the content of `scripts/PU ES.sql` into the editor and run the command
+  - Copy and paste the content of [`scripts/PU ES.sql`](scripts/PU%20ES.sql) into the editor and run the command.
 
 **Data Cache**
-- In the root directory create a `cache` folder for fastf1 to cache data
-- Alternatively comment out `fastf1.Cache.enable_cache("cache")` from `app.py` and use the default cache location
+- In the root directory create a `cache` folder for fastf1 to cache data.
+- Alternatively comment out `fastf1.Cache.enable_cache("cache")` from `app.py` and use the default cache location.
 
 ## CLI
 This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).
@@ -104,11 +113,11 @@ This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/
 python main.py # and away we go
 ```
 
-## Docker clean slate
+## Supabase clean slate
 If you find yourself in need of starting from scratch or just need a clean slate when working with Docker, you can leverage any of the options below.
 
 1. Dropping tables and enums (soft reset)
-   1. Open SQL editor from Supabase Studio (http://localhost:8000).
+   1. Open [SQL editor]((http://localhost:8000/project/default/sql/1)) from Supabase Studio.
    2. Run the [clean slate.sql](/scripts/clean%20slate.sql) script.
    3. Then run the [PU ES.sql](/scripts/PU%20ES.sql) script.
 2. Deleting docker data volume
