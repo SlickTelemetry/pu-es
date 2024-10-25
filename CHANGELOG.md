@@ -1,3 +1,9 @@
+## 0.5.1 (2024-10-25)
+
+### Fix
+
+- **track_status**: session time in ms
+
 ## 0.5.0 (2024-10-24)
 
 ### Feat
