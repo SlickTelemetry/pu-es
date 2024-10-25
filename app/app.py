@@ -762,7 +762,7 @@ def insert_track_status(session, session_id):
         track_status_id = str(uuid.uuid4())
         track_status_data = TrackStatus(
             id=track_status_id,
-            session_time=status["Time"].isoformat(),
+            session_time=convert_to_milliseconds(status["Time"]),
             status=status["Status"],
             message=status["Message"],
             session_id=session_id,

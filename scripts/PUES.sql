@@ -222,7 +222,7 @@ ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver
 
 CREATE TABLE "track_status" (
   "id" text PRIMARY KEY,
-  "session_time" text,
+  "session_time" int,
   "status" text,
   "message" text,
   "session_id" text

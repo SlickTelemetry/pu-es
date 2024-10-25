@@ -213,7 +213,7 @@ class Telemetry(BaseModel):
 
 class TrackStatus(BaseModel):
     id: str
-    session_time: str
+    session_time: int
     status: str
     message: str
     session_id: str
