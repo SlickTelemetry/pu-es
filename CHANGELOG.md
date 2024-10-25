@@ -1,3 +1,9 @@
+## 0.5.2 (2024-10-25)
+
+### Fix
+
+- **track_status**: session time to bigint
+
 ## 0.5.1 (2024-10-25)
 
 ### Fix
