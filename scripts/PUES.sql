@@ -217,7 +217,6 @@ CREATE TABLE "telemetry" (
   "driver_session_id" text
 );
 
-ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_ahead") REFERENCES "drivers" ("id");
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
 
 CREATE TABLE "track_status" (
