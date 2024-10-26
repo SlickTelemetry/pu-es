@@ -308,22 +308,24 @@ def insert_circuit_data(session):
 
     circuit_id = str(uuid.uuid4())
     circuit_key = session.session_info["Meeting"]["Circuit"]["Key"]
-    circuit_data = Circuit(
-        id=circuit_id,
-        f1_key=circuit_key,
-        name=session.event["Location"],
-        country=session.event["Country"],
-        location=session.event["Location"],
-    )
 
     # Check if circuit already exists
     existing_circuit = find_in_table("circuits", "f1_key", circuit_key)
+
     if existing_circuit:
         logging.info(f"Circuit with F1 key {circuit_key} already exists.")
         return existing_circuit[0]["id"]
-
-    insert_into_table("circuits", circuit_data.model_dump())
-    return circuit_id
+    else:
+        # Insert into 'circuits' table
+        circuit_data = Circuit(
+            id=circuit_id,
+            f1_key=circuit_key,
+            name=session.event["Location"],
+            country=session.event["Country"],
+            location=session.event["Location"],
+        )
+        insert_into_table("circuits", circuit_data.model_dump())
+        return circuit_id
 
 
 def insert_session_data(session, event_id, circuit_id):
@@ -386,29 +388,29 @@ def insert_drivers_and_sessions(session, session_id):
         driver_id = str(uuid.uuid4())
         driver_map[drv] = driver_id  # Map for later use
 
-        # Insert into 'drivers' table
-        driver_data = Driver(
-            id=driver_id,
-            number=driver_info["DriverNumber"],
-            broadcast_name=driver_info["BroadcastName"],
-            full_name=driver_info["FullName"],
-            abbreviation=driver_info["Abbreviation"],
-            ergast_id=driver_info["DriverId"],
-            first_name=driver_info["FirstName"],
-            last_name=driver_info["LastName"],
-            headshot_url=driver_info["HeadshotUrl"],
-            country_code=driver_info["CountryCode"],
-            date_of_birth=None,  # If available
-            nationality=None,  # If available
-        )
-
         # Check if driver already exists
         existing_driver = find_in_table("drivers", "ergast_id", driver_info["DriverId"])
+
         if existing_driver:
             driver_id = existing_driver[0]["id"]
             driver_map[drv] = driver_id
             logging.info(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
         else:
+            # Insert into 'drivers' table
+            driver_data = Driver(
+                id=driver_id,
+                number=driver_info["DriverNumber"],
+                broadcast_name=driver_info["BroadcastName"],
+                full_name=driver_info["FullName"],
+                abbreviation=driver_info["Abbreviation"],
+                ergast_id=driver_info["DriverId"],
+                first_name=driver_info["FirstName"],
+                last_name=driver_info["LastName"],
+                headshot_url=driver_info["HeadshotUrl"],
+                country_code=driver_info["CountryCode"],
+                date_of_birth=None,  # If available
+                nationality=None,  # If available
+            )
             insert_into_table("drivers", driver_data.model_dump())
 
         # Insert into 'driver_sessions' table
@@ -449,23 +451,23 @@ def insert_constructors(session):
         color = constructor_row.get("TeamColor", None)
         ergast_id = constructor_row.get("TeamId", None)
 
-        # Insert into 'constructors' table
-        constructor_data = Constructor(
-            id=constructor_id,
-            name=constructor_name,
-            color=color,
-            ergast_id=ergast_id,
-            start_year=None,  # If available
-            engine=None,  # If available
-            nationality=None,  # If available
-        )
-
         # Check if constructor already exists
         existing_constructor = find_in_table("constructors", "ergast_id", ergast_id)
+
         if existing_constructor:
             constructor_map[constructor_name] = existing_constructor[0]["id"]
             logging.info(f"Constructor with ergast_id {ergast_id} already exists.")
         else:
+            # Insert into 'constructors' table
+            constructor_data = Constructor(
+                id=constructor_id,
+                name=constructor_name,
+                color=color,
+                ergast_id=ergast_id,
+                start_year=None,  # If available
+                engine=None,  # If available
+                nationality=None,  # If available
+            )
             constructor_data_list.append(constructor_data.model_dump())
 
     # bulk insert if there are any new constructors
