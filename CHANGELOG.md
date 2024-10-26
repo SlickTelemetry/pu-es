@@ -1,3 +1,9 @@
+## 0.5.3 (2024-10-26)
+
+### Fix
+
+- **telemetry**: add missing fields
+
 ## 0.5.2 (2024-10-25)
 
 ### Fix
