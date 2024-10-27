@@ -61,7 +61,7 @@ def find_in_table(table_name, column_name, value):
     - value (str): The value to search for in the specified column.
 
     Returns:
-    - list: A list of rows matching the search criteria.
+    - List: A list of rows matching the search criteria.
 
     Raises:
     - Exception: If an error occurs during the search process.
@@ -279,20 +279,26 @@ def insert_event_data(session):
         date_str = event_date.to_pydatetime().isoformat()
         year = int(event_date.year)
 
-    event_data = Event(
-        id=event_id,
-        round_number=int(session.event["RoundNumber"]),
-        country=session.event["Country"],
-        location=session.event["Location"],
-        official_name=session.event["OfficialEventName"],
-        name=session.event["EventName"],
-        date=date_str,
-        year=year,
-        format=session.event["EventFormat"],
-        f1_api_support=session.event["F1ApiSupport"],
-    )
-    insert_into_table("events", event_data.model_dump())
-    return event_id
+    # Check for existing event
+    existing_event = find_in_table("events", "date", date_str)
+    if existing_event and date_str:
+        logging.info(f"Event on {date_str} already exists.")
+        return existing_event[0]["id"]
+    else:
+        event_data = Event(
+            id=event_id,
+            round_number=int(session.event["RoundNumber"]),
+            country=session.event["Country"],
+            location=session.event["Location"],
+            official_name=session.event["OfficialEventName"],
+            name=session.event["EventName"],
+            date=date_str,
+            year=year,
+            format=session.event["EventFormat"],
+            f1_api_support=session.event["F1ApiSupport"],
+        )
+        insert_into_table("events", event_data.model_dump())
+        return event_id
 
 
 def insert_circuit_data(session):
