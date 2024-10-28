@@ -1,3 +1,10 @@
+## 0.5.4 (2024-10-28)
+
+### Refactor
+
+- avoid unnecessary event creation
+- avoid unnecessary object creation
+
 ## 0.5.3 (2024-10-26)
 
 ### Fix
