@@ -1,6 +1,7 @@
 # Built-in
 import asyncio
 import logging
+from typing import List
 
 # External
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -29,37 +30,45 @@ async def read_index():
     return FileResponse("static/index.html")
 
 
-# Set of connected WebSocket clients
-connected_clients: set[WebSocket] = set()
+# Custom websocket manager
+class WebSocketManager:
+    def __init__(self):
+        self.active_connections: List[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.remove(websocket)
+
+    async def broadcast(self, message: str):
+        # Send message to all connected WebSocket clients
+        for connection in self.active_connections:
+            await connection.send_text(message)
+
+
+websocket_manager = WebSocketManager()
 
 
 # Custom logging handler to send logs to WebSocket clients
 class WebSocketLoggingHandler(logging.Handler):
-    def __init__(self):
+    def __init__(self, manager: WebSocketManager):
         super().__init__()
+        self.manager = manager
 
-    async def emit(self, record):
-        message = self.format(record)
-        await broadcast_log_message(message)
-
-
-async def broadcast_log_message(message):
-    to_remove = set()
-    for websocket in connected_clients:
-        try:
-            await websocket.send_text(message)
-        except WebSocketDisconnect:
-            to_remove.add(websocket)
-    # Remove disconnected websockets
-    for websocket in to_remove:
-        connected_clients.remove(websocket)
+    def emit(self, record):
+        log_entry = self.format(record)
+        # Schedule the broadcast of log_entry as an asynchronous task
+        asyncio.create_task(self.manager.broadcast(log_entry))
 
 
 # Configure logging
 logger = logging.getLogger("app_logger")
 logger.setLevel(logging.INFO)
+
 # Use the custom handler
-websocket_handler = WebSocketLoggingHandler()
+websocket_handler = WebSocketLoggingHandler(websocket_manager)
 logger.addHandler(websocket_handler)
 
 
@@ -89,7 +98,8 @@ async def run_operation():
     async with execution_lock:
         logger.info("Operation started")
         try:
-            await app_main(2023, 1, 1)  # TODO!: Replace with actual arguments
+            # logger.info("Test websocket")
+            app_main(2023, 1, 1)  # TODO!: Replace with actual arguments
         except asyncio.CancelledError:
             logger.info("Operation cancelled")
         finally:
@@ -99,13 +109,17 @@ async def run_operation():
 # WebSocket endpoint for real-time updates
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    await websocket.accept()
-    connected_clients.add(websocket)
+    await websocket_manager.connect(websocket)
+
+    # Example 1: Send a message to the frontend that the WebSocket is connected
+    await websocket.send_text("WebSocket connected: Receiving log messages")
+
     try:
         while True:
             await websocket.receive_text()  # Keep the connection open
     except WebSocketDisconnect:
-        connected_clients.remove(websocket)
+        websocket_manager.disconnect(websocket)
+        logger.info("WebSocket disconnected")
 
 
 @cli.command()
