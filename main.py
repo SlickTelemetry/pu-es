@@ -1,4 +1,6 @@
 # Built-in
+import os
+import shutil
 from typing import Annotated, List
 
 # External
@@ -98,6 +100,26 @@ def working_state():
     Drop PUES tables and enums and then re-create them.
     """
     db_working_slate()
+
+
+@cli.command()
+def clear_fastf1_cache():
+    """
+    Clear FastF1 cache.
+    """
+
+    cache_dir = "cache"
+
+    if os.path.exists(cache_dir) and os.path.isdir(cache_dir):
+        for filename in os.listdir(cache_dir):
+            file_path = os.path.join(cache_dir, filename)
+            try:
+                if os.path.isfile(file_path) or os.path.islink(file_path):
+                    os.unlink(file_path)
+                elif os.path.isdir(file_path):
+                    shutil.rmtree(file_path)
+            except Exception as e:
+                typer.echo(f"Failed to delete {file_path}. Reason: {e}")
 
 
 if __name__ == "__main__":
