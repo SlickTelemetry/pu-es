@@ -1,3 +1,14 @@
+## 0.6.0 (2024-10-29)
+
+### Feat
+
+- **cli**: add new command
+
+### Refactor
+
+- database connection and telemetry types
+- **cli**: extracted constants
+
 ## 0.5.4 (2024-10-28)
 
 ### Refactor
