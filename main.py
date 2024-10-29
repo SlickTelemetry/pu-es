@@ -14,7 +14,7 @@ from app.utils import working_state as db_working_slate
 cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
 
 
-@cli.command()
+@cli.command(deprecated=True)
 def session(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
@@ -40,7 +40,7 @@ def sessions(
     app_main(year, gp, sessions)
 
 
-@cli.command()
+@cli.command(deprecated=True)
 def weekend(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
@@ -64,7 +64,7 @@ def weekends(
     app_main(year, gps)
 
 
-@cli.command()
+@cli.command(deprecated=True)
 def season(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
 ):

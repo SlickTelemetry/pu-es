@@ -5,28 +5,28 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "debug session",
+      "name": "debug sessions",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/main.py",
       "console": "integratedTerminal",
-      "args": ["session", "2023", "1", "5"]
+      "args": ["sessions", "2023", "1", "5"]
     },
     {
-      "name": "debug weekend",
+      "name": "debug weekends",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/main.py",
       "console": "integratedTerminal",
-      "args": ["weekend", "2023", "1"]
+      "args": ["weekends", "2023", "1"]
     },
     {
-      "name": "debug season",
+      "name": "debug seasons",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/main.py",
       "console": "integratedTerminal",
-      "args": ["season", "2023"]
+      "args": ["seasons", "2023"]
     }
   ]
 }
