@@ -1,6 +1,5 @@
 # Built-in
 import asyncio
-import logging
 from typing import List
 
 # External
@@ -10,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 # Project
 from app.app import main as app_main
+from logger import WebSocketLoggingHandler, logger
 
 
 app = FastAPI()
@@ -19,6 +19,9 @@ execution_lock = asyncio.Lock()
 
 # Event to signal stopping the operation
 stop_event = asyncio.Event()
+
+# Get the main event loop
+loop = asyncio.get_event_loop()
 
 # Mount the static files directory at '/static'
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -43,7 +46,6 @@ class WebSocketManager:
         self.active_connections.remove(websocket)
 
     async def broadcast(self, message: str):
-        # Send message to all connected WebSocket clients
         for connection in self.active_connections:
             await connection.send_text(message)
 
@@ -51,24 +53,13 @@ class WebSocketManager:
 websocket_manager = WebSocketManager()
 
 
-# Custom logging handler to send logs to WebSocket clients
-class WebSocketLoggingHandler(logging.Handler):
-    def __init__(self, manager: WebSocketManager):
-        super().__init__()
-        self.manager = manager
-
-    def emit(self, record):
-        log_entry = self.format(record)
-        # Schedule the broadcast of log_entry as an asynchronous task
-        asyncio.create_task(self.manager.broadcast(log_entry))
+def send_log_message(message):
+    # Schedule the broadcast coroutine in the main event loop
+    loop.call_soon_threadsafe(asyncio.create_task, websocket_manager.broadcast(message))
 
 
-# Configure logging
-logger = logging.getLogger("app_logger")
-logger.setLevel(logging.INFO)
-
-# Use the custom handler
-websocket_handler = WebSocketLoggingHandler(websocket_manager)
+# Set up the logging handler with the send_log_message function
+websocket_handler = WebSocketLoggingHandler(send_log_message)
 logger.addHandler(websocket_handler)
 
 
@@ -98,8 +89,7 @@ async def run_operation():
     async with execution_lock:
         logger.info("Operation started")
         try:
-            # logger.info("Test websocket")
-            app_main(2023, 1, 1)  # TODO!: Replace with actual arguments
+            await asyncio.to_thread(app_main, 2023, 1, 1)  # TODO!: Replace with actual arguments
         except asyncio.CancelledError:
             logger.info("Operation cancelled")
         finally:
@@ -120,24 +110,6 @@ async def websocket_endpoint(websocket: WebSocket):
     except WebSocketDisconnect:
         websocket_manager.disconnect(websocket)
         logger.info("WebSocket disconnected")
-
-
-@cli.command()
-def delete_database_volume():
-    """
-    Deletes the `docker/volumes/db/data` directory.
-    """
-
-    db_volume_dir = "docker/volumes/db/data"
-
-    try:
-        if os.path.exists(db_volume_dir) and os.path.isdir(db_volume_dir):
-            shutil.rmtree(db_volume_dir)
-            typer.echo(f"Deleted {db_volume_dir}")
-        else:
-            typer.echo(f"{db_volume_dir} does not exist")
-    except Exception as e:
-        typer.echo(f"Failed to delete {db_volume_dir}. Reason: {e}")
 
 
 if __name__ == "__main__":

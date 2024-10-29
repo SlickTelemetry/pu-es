@@ -1,4 +1,6 @@
 # Built-in
+import os
+import shutil
 from typing import Annotated, List
 
 # External
@@ -6,6 +8,7 @@ import typer
 
 # Project
 from app.app import main as app_main
+from app.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
 from app.utils import clean_slate as db_clean_slate
 from app.utils import working_state as db_working_slate
 
@@ -13,11 +16,11 @@ from app.utils import working_state as db_working_slate
 cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
 
 
-@cli.command()
+@cli.command(deprecated=True)
 def session(
-    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=1, max=24, help="Grand Prix number in the season")],
-    session: Annotated[int, typer.Argument(min=1, max=5, help="Session number in the weekend")],
+    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
+    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
+    session: Annotated[int, typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="Session number in the weekend")],
 ):
     """
     Populate data for a specific session in a weekend in a season.
@@ -27,9 +30,11 @@ def session(
 
 @cli.command()
 def sessions(
-    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=1, max=24, help="Grand Prix number in the season")],
-    sessions: Annotated[List[int], typer.Argument(min=1, max=5, help="List of session numbers in the weekend")],
+    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
+    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
+    sessions: Annotated[
+        List[int], typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="List of session numbers in the weekend")
+    ],
 ):
     """
     Populate data for specific sessions in a weekend in a season.
@@ -37,10 +42,10 @@ def sessions(
     app_main(year, gp, sessions)
 
 
-@cli.command()
+@cli.command(deprecated=True)
 def weekend(
-    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=1, max=24, help="Grand Prix number in the season")],
+    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
+    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
 ):
     """
     Populate data for a specific weekend in a season.
@@ -50,8 +55,10 @@ def weekend(
 
 @cli.command()
 def weekends(
-    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
-    gps: Annotated[List[int], typer.Argument(min=1, max=24, help="List of Grand Prix numbers in the season")],
+    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
+    gps: Annotated[
+        List[int], typer.Argument(min=MIN_GPS, max=MAX_GPS, help="List of Grand Prix numbers in the season")
+    ],
 ):
     """
     Populate data for specific weekends in a season.
@@ -59,9 +66,9 @@ def weekends(
     app_main(year, gps)
 
 
-@cli.command()
+@cli.command(deprecated=True)
 def season(
-    year: Annotated[int, typer.Argument(min=2023, max=2024, help="Year of the season")],
+    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
 ):
     """
     Populate data for a specific season.
@@ -71,7 +78,7 @@ def season(
 
 @cli.command()
 def seasons(
-    years: Annotated[List[int], typer.Argument(min=2023, max=2024, help="List of years of season")],
+    years: Annotated[List[int], typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="List of years of season")],
 ):
     """
     Populate data for specific seasons.
@@ -93,6 +100,44 @@ def working_state():
     Drop PUES tables and enums and then re-create them.
     """
     db_working_slate()
+
+
+@cli.command()
+def clear_fastf1_cache():
+    """
+    Clear FastF1 cache.
+    """
+
+    cache_dir = "cache"
+
+    if os.path.exists(cache_dir) and os.path.isdir(cache_dir):
+        for filename in os.listdir(cache_dir):
+            file_path = os.path.join(cache_dir, filename)
+            try:
+                if os.path.isfile(file_path) or os.path.islink(file_path):
+                    os.unlink(file_path)
+                elif os.path.isdir(file_path):
+                    shutil.rmtree(file_path)
+            except Exception as e:
+                typer.echo(f"Failed to delete {file_path}. Reason: {e}")
+
+
+@cli.command()
+def delete_database_volume():
+    """
+    Delete the `docker/volumes/db/data` directory.
+    """
+
+    db_volume_dir = "docker/volumes/db/data"
+
+    try:
+        if os.path.exists(db_volume_dir) and os.path.isdir(db_volume_dir):
+            shutil.rmtree(db_volume_dir)
+            typer.echo(f"Deleted {db_volume_dir}")
+        else:
+            typer.echo(f"{db_volume_dir} does not exist")
+    except Exception as e:
+        typer.echo(f"Failed to delete {db_volume_dir}. Reason: {e}")
 
 
 if __name__ == "__main__":

@@ -138,6 +138,7 @@
         socket.onmessage = function (event) {
           const message = event.data;
           logs.innerHTML += "<p class='text-sm'>" + message + "</p>";
+          logs.scrollTop = logs.scrollHeight;
         };
       }
     </script>
