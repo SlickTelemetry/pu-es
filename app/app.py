@@ -10,12 +10,13 @@ from typing import List, Optional, Union
 import fastf1
 import fastf1.logger
 import pandas as pd
-import psycopg2
 from rich.progress import BarColumn, Progress, TextColumn
-from supabase import Client, create_client
+
+# Project
+from app.db_clients import DatabaseConnection, SupabaseClient
 
 # App
-from .constants import SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL, TELEMETRY_DATA_UPLOAD_BATCH_SIZE
+from .constants import TELEMETRY_DATA_UPLOAD_BATCH_SIZE
 from .models import (
     Circuit,
     Constructor,
@@ -27,28 +28,17 @@ from .models import (
     Result,
     Session,
     Telemetry,
+    TelemetryCarStatus,
+    TelemetrySources,
     TrackStatus,
+    TyreCompounds,
     Weather,
 )
 from .utils import convert_to_milliseconds, validate_float
 
 
-# Enable Fast-F1 cache (optional but recommended for faster data retrieval)
-fastf1.Cache.enable_cache("cache")
-fastf1.logger.set_log_level(logging.ERROR)
-
 # Configure logging
 logging.basicConfig(level=logging.ERROR, format="%(levelname)s:%(message)s")
-
-
-try:
-    supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
-except Exception as e:
-    logging.error(f"Failed to init Supabase client: {e}")
-    exit(1)
-
-
-logging.info("Supabase init successful.")
 
 
 def find_in_table(table_name, column_name, value):
@@ -66,6 +56,8 @@ def find_in_table(table_name, column_name, value):
     Raises:
     - Exception: If an error occurs during the search process.
     """
+
+    supabase = SupabaseClient.get_client()
 
     try:
         response = supabase.table(table_name).select("*").eq(column_name, value).execute()
@@ -93,6 +85,8 @@ def insert_into_table(table_name, data):
     Raises:
     - Exception: If an error occurs while inserting data into the table.
     """
+
+    supabase = SupabaseClient.get_client()
 
     try:
         response = supabase.table(table_name).insert(data).execute()
@@ -151,7 +145,7 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         buffer.write("\t".join(values) + "\n")
     buffer.seek(0)
 
-    conn = psycopg2.connect(SUPABASE_CONNECTION_STRING)
+    conn = DatabaseConnection.get_connection()
     cursor = conn.cursor()
     try:
         # Specify the columns in the order they appear in the buffer
@@ -190,7 +184,6 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         raise e
     finally:
         cursor.close()
-        conn.close()
 
 
 def check_round_validity(year, round):
@@ -272,12 +265,8 @@ def insert_event_data(session):
 
     event_id = str(uuid.uuid4())
     event_date = session.event["EventDate"]
-    if pd.isnull(event_date):
-        date_str = None
-        year = None
-    else:
-        date_str = event_date.to_pydatetime().isoformat()
-        year = int(event_date.year)
+    date_str = str(event_date.to_pydatetime().isoformat())
+    year = int(event_date.year)
 
     # Check for existing event
     existing_event = find_in_table("events", "date", date_str)
@@ -499,6 +488,8 @@ def update_driver_sessions_with_constructor(session, session_id, driver_map, con
     - Exception: If an error occurs while updating the 'driver_sessions' table.
     """
 
+    supabase = SupabaseClient.get_client()
+
     for drv in session.drivers:
         driver_info = session.get_driver(drv)
         driver_id = driver_map[drv]
@@ -606,7 +597,7 @@ def insert_laps_data(session, driver_map, driver_session_map):
             speed_trap_fastest_lap=(float(lap["SpeedFL"]) if pd.notnull(lap["SpeedFL"]) else None),
             speed_trap_straight=(float(lap["SpeedST"]) if pd.notnull(lap["SpeedST"]) else None),
             is_personal_best=bool(lap["IsPersonalBest"]),
-            compound=lap["Compound"].lower() if pd.notnull(lap["Compound"]) else None,
+            compound=TyreCompounds[lap["Compound"]] if lap["Compound"] else None,
             tyre_life=int(lap["TyreLife"]) if pd.notnull(lap["TyreLife"]) else None,
             fresh_tyre=bool(lap["FreshTyre"]) if pd.notnull(lap["FreshTyre"]) else None,
             is_accurate=bool(lap["IsAccurate"]),
@@ -708,7 +699,7 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
                     date=row["Date"].to_pydatetime().isoformat(),
                     session_time=convert_to_milliseconds(row["SessionTime"]),
                     time=convert_to_milliseconds(row["Time"]),
-                    source=str(row["Source"]),
+                    source=TelemetrySources[row["Source"]],
                     driver_ahead=str(row["DriverAhead"]),
                     distance_to_driver_ahead=float(row["DistanceToDriverAhead"]),
                     distance=float(row["Distance"]),
@@ -716,7 +707,7 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
                     x=float(row["X"]),
                     y=float(row["Y"]),
                     z=float(row["Z"]),
-                    status=str(row["Status"]),
+                    status=TelemetryCarStatus[row["Status"]],
                     speed=float(row["Speed"]),
                     drs=int(row["DRS"]),
                     rpm=int(row["RPM"]),
@@ -835,6 +826,10 @@ def main(
     - None
     """
 
+    # Enable Fast-F1 cache (optional but recommended for faster data retrieval)
+    fastf1.Cache.enable_cache("cache")
+    fastf1.logger.set_log_level(logging.ERROR)
+
     def process_session(session):
         """
         Processes the given session data and inserts it into the respective database tables.
@@ -937,6 +932,9 @@ def main(
     else:
         # Handle a single year
         process_grand_prix_year(year, grand_prix, session_number)
+
+    # Close database connection
+    DatabaseConnection.close_connection()
 
     # End timing
     end_time = time.time()

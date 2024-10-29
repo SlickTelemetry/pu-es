@@ -15,15 +15,15 @@ class EventFormatChoices(str, Enum):
 
 
 class TyreCompounds(str, Enum):
-    hypersoft = "hypersoft"
-    ultrasoft = "ultrasoft"
-    supersoft = "supersoft"
-    soft = "soft"
-    medium = "medium"
-    hard = "hard"
-    intermediate = "intermediate"
-    wet = "wet"
-    unknown = "unknown"
+    HYPERSOFT = "HYPERSOFT"
+    ULTRASOFT = "ULTRASOFT"
+    SUPERSOFT = "SUPERSOFT"
+    SOFT = "SOFT"
+    MEDIUM = "MEDIUM"
+    HARD = "HARD"
+    INTERMEDIATE = "INTERMEDIATE"
+    WET = "WET"
+    UNKNOWN = "UNKNOWN"
 
 
 class SessionNameChoices(str, Enum):
@@ -70,8 +70,8 @@ class TelemetrySources(str, Enum):
 
 
 class TelemetryCarStatus(str, Enum):
-    on_track = "OnTrack"
-    off_track = "OffTrack"
+    OnTrack = "OnTrack"
+    OffTrack = "OffTrack"
 
 
 # 2. Base Models

@@ -7,15 +7,15 @@ CREATE TYPE "event_format_choices" AS ENUM (
 );
 
 CREATE TYPE "tyre_compounds" AS ENUM (
-  'hypersoft',
-  'ultrasoft',
-  'supersoft',
-  'soft',
-  'medium',
-  'hard',
-  'intermediate',
-  'wet',
-  'unknown'
+  'HYPERSOFT',
+  'ULTRASOFT',
+  'SUPERSOFT',
+  'SOFT',
+  'MEDIUM',
+  'HARD',
+  'INTERMEDIATE',
+  'WET',
+  'UNKNOWN'
 );
 
 CREATE TYPE "session_name_choices" AS ENUM (

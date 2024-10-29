@@ -9,7 +9,7 @@ from psycopg2 import sql
 from supabase import Client
 
 # Project
-from app.constants import SUPABASE_CONNECTION_STRING
+from app.db_clients import DatabaseConnection
 
 
 def verify_database_access(supabase: Client):
@@ -76,7 +76,7 @@ def clean_slate():
     """
     conn = None
     try:
-        conn = psycopg2.connect(SUPABASE_CONNECTION_STRING)
+        conn = DatabaseConnection.get_connection()
 
         cursor = conn.cursor()
 
@@ -105,7 +105,7 @@ def working_state():
     """
     conn = None
     try:
-        conn = psycopg2.connect(SUPABASE_CONNECTION_STRING)
+        conn = DatabaseConnection.get_connection()
 
         cursor = conn.cursor()
 
