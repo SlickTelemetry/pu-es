@@ -47,6 +47,7 @@ git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-pus
 git-hooks-update = "pre-commit autoupdate"
 linters = ["pylint"]
 pylint = "pylint app"
+sanity-check = ["linters", "formatters", "typings"]
 typings = "mypy app"
 
 #-->> Configuration <<-------------------------------------
@@ -89,6 +90,7 @@ import_heading_firstparty = "Project"
 import_heading_localfolder = "App"
 
 [tool.mypy]
+check_untyped_defs = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
 files = ["app/*.py"]
 ignore_missing_imports = true
