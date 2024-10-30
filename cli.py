@@ -1,6 +1,4 @@
 # Built-in
-import os
-import shutil
 from typing import Annotated, List
 
 # External
@@ -9,8 +7,6 @@ import typer
 # Project
 from app.app import main as app_main
 from app.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
-from app.utils import clean_slate as db_clean_slate
-from app.utils import working_state as db_working_slate
 
 
 cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
@@ -91,6 +87,10 @@ def clean_slate():
     """
     Drop PUES tables and enums.
     """
+
+    # Project
+    from app.utils import clean_slate as db_clean_slate
+
     db_clean_slate()
 
 
@@ -99,6 +99,10 @@ def working_state():
     """
     Drop PUES tables and enums and then re-create them.
     """
+
+    # Project
+    from app.utils import working_state as db_working_slate
+
     db_working_slate()
 
 
@@ -107,6 +111,10 @@ def clear_fastf1_cache():
     """
     Clear FastF1 cache.
     """
+
+    # Built-in
+    import os
+    import shutil
 
     cache_dir = "cache"
 
@@ -127,6 +135,10 @@ def delete_database_volume():
     """
     Delete the `docker/volumes/db/data` directory.
     """
+
+    # Built-in
+    import os
+    import shutil
 
     db_volume_dir = "docker/volumes/db/data"
 
