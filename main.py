@@ -122,5 +122,23 @@ def clear_fastf1_cache():
                 typer.echo(f"Failed to delete {file_path}. Reason: {e}")
 
 
+@cli.command()
+def delete_database_volume():
+    """
+    Deletes the `docker/volumes/db/data` directory.
+    """
+
+    db_volume_dir = "docker/volumes/db/data"
+
+    try:
+        if os.path.exists(db_volume_dir) and os.path.isdir(db_volume_dir):
+            shutil.rmtree(db_volume_dir)
+            typer.echo(f"Deleted {db_volume_dir}")
+        else:
+            typer.echo(f"{db_volume_dir} does not exist")
+    except Exception as e:
+        typer.echo(f"Failed to delete {db_volume_dir}. Reason: {e}")
+
+
 if __name__ == "__main__":
     cli()
