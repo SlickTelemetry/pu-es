@@ -1,14 +1,17 @@
-# Built-in
 from typing import Annotated, List
 
-# External
 import typer
 
-# Project
 from app import __version__
 from app.app import main as app_main
-from app.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
-
+from app.constants import (
+    MAX_GPS,
+    MAX_SESSIONS,
+    MAX_YEAR,
+    MIN_GPS,
+    MIN_SESSIONS,
+    MIN_YEAR,
+)
 
 cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
 
@@ -16,8 +19,14 @@ cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version
 @cli.command(deprecated=True)
 def session(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
-    session: Annotated[int, typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="Session number in the weekend")],
+    gp: Annotated[
+        int,
+        typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season"),
+    ],
+    session: Annotated[
+        int,
+        typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="Session number in the weekend"),
+    ],
 ):
     """
     Populate data for a specific session in a weekend in a season.
@@ -28,9 +37,17 @@ def session(
 @cli.command()
 def sessions(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
+    gp: Annotated[
+        int,
+        typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season"),
+    ],
     sessions: Annotated[
-        List[int], typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="List of session numbers in the weekend")
+        List[int],
+        typer.Argument(
+            min=MIN_SESSIONS,
+            max=MAX_SESSIONS,
+            help="List of session numbers in the weekend",
+        ),
     ],
 ):
     """
@@ -42,7 +59,10 @@ def sessions(
 @cli.command(deprecated=True)
 def weekend(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
+    gp: Annotated[
+        int,
+        typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season"),
+    ],
 ):
     """
     Populate data for a specific weekend in a season.
@@ -54,7 +74,8 @@ def weekend(
 def weekends(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gps: Annotated[
-        List[int], typer.Argument(min=MIN_GPS, max=MAX_GPS, help="List of Grand Prix numbers in the season")
+        List[int],
+        typer.Argument(min=MIN_GPS, max=MAX_GPS, help="List of Grand Prix numbers in the season"),
     ],
 ):
     """
@@ -75,7 +96,10 @@ def season(
 
 @cli.command()
 def seasons(
-    years: Annotated[List[int], typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="List of years of season")],
+    years: Annotated[
+        List[int],
+        typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="List of years of season"),
+    ],
 ):
     """
     Populate data for specific seasons.

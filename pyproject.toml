@@ -32,44 +32,18 @@ poethepoet = "*"
 optional = true
 
 [tool.poetry.group.lint.dependencies]
-black = "*"
-isort = "*"
 mypy = "*"
-pylint = "*"
-pyproject-autoflake = "*"
+ruff = "*"
 
 #-->> Scripts <<-------------------------------------------
 [tool.poe.tasks]
-autoflake = "pautoflake app main.py cli.py"
-black = "black app main.py cli.py logger.py"
-isort = "isort app main.py cli.py logger.py"
-formatters = ["autoflake", "isort", "black"]
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
-linters = ["pylint"]
-pylint = "pylint app main.py cli.py logger.py"
-sanity-check = ["linters", "formatters", "typings"]
+sanity-check = ["ruff", "typings"]
+ruff = "ruff check --fix app main.py cli.py logger.py"
 typings = "mypy app main.py cli.py logger.py"
 
 #-->> Configuration <<-------------------------------------
-[tool.autoflake]
-# return error code if changes are needed
-check = false
-# make changes to files instead of printing diffs
-in-place = true
-# exclude __init__.py when removing unused imports
-ignore-init-module-imports = true
-# remove all unused imports (not just those from the standard library)
-remove-all-unused-imports = true
-# remove unused variables
-remove-unused-variables = true
-# drill down directories recursively
-recursive = true
-
-[tool.black]
-line-length = 120
-target-version = ["py312"]
-
 [tool.commitizen]
 version = "0.8.1"
 version_files = [
@@ -79,16 +53,6 @@ version_files = [
 ]
 update_changelog_on_bump = true
 major_version_zero = true
-
-[tool.isort]
-profile = "black"
-lines_after_imports = 2
-line_length = 120
-multi_line_output = 3
-import_heading_stdlib = "Built-in"
-import_heading_thirdparty = "External"
-import_heading_firstparty = "Project"
-import_heading_localfolder = "App"
 
 [tool.mypy]
 check_untyped_defs = true
@@ -100,3 +64,61 @@ show_error_codes = true
 show_error_context = true
 warn_unreachable = true
 warn_return_any = true
+
+[tool.ruff]
+# Exclude a variety of commonly ignored directories.
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "venv",
+]
+line-length = 120
+target-version = "py312"
+
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+[tool.ruff.lint]
+select = ["E", "F"]
+ignore = [
+    "E203", # whitespace before ':'
+    "E731", # do not assign a lambda expression, use a def
+    "F401", # module imported but unused
+    "F403", # 'from module import *' used; unable to detect undefined names
+    "F405", # name may be undefined, or defined from star imports
+]
+
+# Allow fix for all enabled rules (when `--fix`) is provided.
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+default-section = "third-party"
+known-first-party = ["app"]

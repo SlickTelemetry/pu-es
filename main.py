@@ -1,16 +1,12 @@
-# Built-in
 import asyncio
 from typing import List
 
-# External
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-# Project
 from app.app import main as app_main
 from logger import WebSocketLoggingHandler, logger
-
 
 app = FastAPI()
 

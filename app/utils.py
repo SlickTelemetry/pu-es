@@ -1,14 +1,11 @@
-# Built-in
 import logging
 import math
 
-# External
 import pandas as pd
 import psycopg2
 from psycopg2 import sql
 from supabase import Client
 
-# Project
 from app.db_clients import DatabaseConnection
 
 

@@ -1,4 +1,3 @@
-# Built-in
 import datetime
 import logging
 import time
@@ -6,17 +5,14 @@ import uuid
 from io import StringIO
 from typing import List, Optional, Union
 
-# External
 import fastf1
 import fastf1.logger
 import pandas as pd
 from rich.progress import BarColumn, Progress, TextColumn
 
-# Project
 from app.db_clients import DatabaseConnection, SupabaseClient
 from logger import logger
 
-# App
 from .constants import TELEMETRY_DATA_UPLOAD_BATCH_SIZE
 from .models import (
     Circuit,
@@ -816,8 +812,10 @@ def main(
 
     Args:
     - year (Union[int, List[int]]): The year or list of years for the data to be populated.
-    - grand_prix (Optional[Union[int, List[int]]]): The number or list of Grand Prix. If not provided, data will be populated for all Grand Prix in the given year(s).
-    - session_number (Optional[Union[int, List[int]]]): The number or list of session numbers. If not provided, data will be populated for all sessions in the given Grand Prix.
+    - grand_prix (Optional[Union[int, List[int]]]): The number or list of Grand Prix.
+      If not provided, data will be populated for all Grand Prix in the given year(s).
+    - session_number (Optional[Union[int, List[int]]]): The number or list of session numbers.
+      If not provided, data will be populated for all sessions in the given Grand Prix.
 
     Returns:
     - None

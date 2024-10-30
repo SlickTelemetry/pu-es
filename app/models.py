@@ -1,8 +1,6 @@
-# Built-in
 from enum import Enum
 from typing import Optional
 
-# External
 from pydantic import BaseModel, Field
 
 
@@ -149,7 +147,8 @@ class DriverSession(BaseModel):
 class Result(BaseModel):
     id: str
     finishing_position: Optional[int] = Field(
-        ..., description="The driver's finishing position (applicable for Race, Qualifying, Sprint Shootout, etc.)"
+        ...,
+        description="The driver's finishing position (applicable for Race, Qualifying, Sprint Shootout, etc.)",
     )
     classified_position: str = Field(..., description="An integer or one of ['R', 'D', 'E', 'W', 'F', 'N']")
     grid_position: Optional[int]

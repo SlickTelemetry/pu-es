@@ -1,12 +1,9 @@
-# Built-in
 import logging
 
-# External
 import psycopg2
 from psycopg2.extensions import connection as Connection
 from supabase import Client, create_client
 
-# Project
 from app.constants import SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
 
 

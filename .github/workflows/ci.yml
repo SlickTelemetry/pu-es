@@ -30,25 +30,19 @@ jobs:
           python-version: 3.12.7
           cache: "poetry"
 
-      - name: Add Poe the Poet plugin
-        run: poetry self add 'poethepoet[poetry_plugin]'
-
       - name: Install dependencies
         run: poetry install --no-root --with dev,lint
 
-      - name: Python Format (autoflake/isort/black)
-        run: poetry poe formatters
-
-      - name: Python Lint (pylint)
-        run: poetry poe linters
+      - name: Run ruff
+        run: poetry run poe ruff
 
       - name: Python Typecheck (mypy)
-        run: poetry poe typings
+        run: poetry run poe typings
 
       # - name: Run tests
       #   env:
       #     ENVIRONMENT: TEST # This disables New Relic initialization
-      #   run: poetry poe tests
+      #   run: poetry run poe tests
 
   release:
     # create a release following the logic below:

@@ -9,16 +9,9 @@ repos:
   # Execute local scripts
   - repo: local
     hooks:
-      - id: run-formatters
-        name: Run formatters
-        entry: poetry run poe formatters
-        language: system
-        pass_filenames: false
-        stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock|main.py|cli.py|logger.py)
-      - id: run-linters
-        name: Run linters
-        entry: poetry run poe linters
+      - id: run-ruff
+        name: Run ruff
+        entry: poetry run poe ruff
         language: system
         pass_filenames: false
         stages: [pre-commit, pre-push]

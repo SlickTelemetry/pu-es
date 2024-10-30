@@ -64,9 +64,9 @@ https://github.com/nat-n/poethepoet
    ```sh
    poetry run poe <task-name>
    ```
-    For example, running the project formatters:
+    For example, running `ruff`:
     ```sh
-    poetry run poe formatters
+    poetry run poe ruff
     ```
 
 ## Docker
