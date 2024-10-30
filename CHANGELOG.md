@@ -1,3 +1,9 @@
+## 0.8.0 (2024-10-30)
+
+### Feat
+
+- PUES-11 GUI for the application (#4)
+
 ## 0.7.0 (2024-10-30)
 
 ### Feat
