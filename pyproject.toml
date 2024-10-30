@@ -40,16 +40,16 @@ pyproject-autoflake = "*"
 
 #-->> Scripts <<-------------------------------------------
 [tool.poe.tasks]
-autoflake = "pautoflake app"
-black = "black app"
-isort = "isort app"
+autoflake = "pautoflake app main.py cli.py"
+black = "black app main.py cli.py logger.py"
+isort = "isort app main.py cli.py logger.py"
 formatters = ["autoflake", "isort", "black"]
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
 linters = ["pylint"]
-pylint = "pylint app"
+pylint = "pylint app main.py cli.py logger.py"
 sanity-check = ["linters", "formatters", "typings"]
-typings = "mypy app"
+typings = "mypy app main.py cli.py logger.py"
 
 #-->> Configuration <<-------------------------------------
 [tool.autoflake]

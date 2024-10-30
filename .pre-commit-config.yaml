@@ -9,31 +9,17 @@ repos:
   # Execute local scripts
   - repo: local
     hooks:
-      - id: run-formatters
-        name: Run formatters
-        entry: poetry run poe formatters
+      - id: run-sanity-check
+        name: Run Sanity Check
+        entry: poetry run poe sanity-check
         language: system
         pass_filenames: false
         stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock)
-      - id: run-linters
-        name: Run linters
-        entry: poetry run poe linters
-        language: system
-        pass_filenames: false
-        stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock)
-      - id: run-typings
-        name: Run typings
-        entry: poetry run poe typings
-        language: system
-        pass_filenames: false
-        stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock)
+        files: ^(app/|poetry.lock|main.py|cli.py|logger.py)
       # - id: run-tests
       #   name: Run tests
       #   entry: poetry run poe tests
       #   language: system
       #   pass_filenames: false
       #   stages: [pre-push]
-      #   files: ^(app/|poetry.lock|tests/)
+      #   files: ^(app/|poetry.lock|tests/|main.py|cli.py|logger.py)
