@@ -1,3 +1,9 @@
+## 0.7.0 (2024-10-30)
+
+### Feat
+
+- **cli**: PUES-14 delete database volume
+
 ## 0.6.0 (2024-10-29)
 
 ### Feat
