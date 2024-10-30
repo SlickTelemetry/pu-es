@@ -5,11 +5,12 @@ from typing import Annotated, List
 import typer
 
 # Project
+from app import __version__
 from app.app import main as app_main
 from app.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
 
 
-cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
+cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
 
 
 @cli.command(deprecated=True)

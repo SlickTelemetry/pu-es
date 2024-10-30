@@ -74,6 +74,7 @@ def clean_slate():
     - psycopg2.DatabaseError: If there is an error with the database
     connection or execution of the SQL commands.
     """
+
     conn = None
     try:
         conn = DatabaseConnection.get_connection()
@@ -103,6 +104,7 @@ def working_state():
     Raises:
     - psycopg2.DatabaseError: If there is an issue with the database connection or execution of SQL scripts.
     """
+
     conn = None
     try:
         conn = DatabaseConnection.get_connection()
