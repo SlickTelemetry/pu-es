@@ -14,6 +14,7 @@ from rich.progress import BarColumn, Progress, TextColumn
 
 # Project
 from app.db_clients import DatabaseConnection, SupabaseClient
+from logger import logger
 
 # App
 from .constants import TELEMETRY_DATA_UPLOAD_BATCH_SIZE
@@ -37,10 +38,6 @@ from .models import (
 from .utils import convert_to_milliseconds, validate_float
 
 
-# Configure logging
-logging.basicConfig(level=logging.ERROR, format="%(levelname)s:%(message)s")
-
-
 def find_in_table(table_name, column_name, value):
     """
     Find rows in a table based on a specific column value.
@@ -62,12 +59,12 @@ def find_in_table(table_name, column_name, value):
     try:
         response = supabase.table(table_name).select("*").eq(column_name, value).execute()
         if hasattr(response, "error") and response.error:
-            logging.error(f"Error finding in {table_name}: {response.error}")
+            logger.error(f"Error finding in {table_name}: {response.error}")
         else:
-            logging.debug(f"Found {response.count} rows in {table_name}: {response.data}")
+            logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
             return response.data
     except Exception as e:
-        logging.error(f"Exception when finding in {table_name}: {e}")
+        logger.error(f"Exception when finding in {table_name}: {e}")
         raise e
 
 
@@ -91,11 +88,11 @@ def insert_into_table(table_name, data):
     try:
         response = supabase.table(table_name).insert(data).execute()
         if hasattr(response, "error") and response.error:
-            logging.error(f"Error inserting into {table_name}: {response.error}")
+            logger.error(f"Error inserting into {table_name}: {response.error}")
         else:
-            logging.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
+            logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
     except Exception as e:
-        logging.error(f"Exception when inserting into {table_name}: {e}")
+        logger.error(f"Exception when inserting into {table_name}: {e}")
         raise e
 
 
@@ -180,7 +177,7 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         conn.commit()
     except Exception as e:
         conn.rollback()
-        logging.error(f"Bulk insert failed: {e}")
+        logger.error(f"Bulk insert failed: {e}")
         raise e
     finally:
         cursor.close()
@@ -219,7 +216,7 @@ def check_round_exists(year, grand_prix):
         if event is not None:
             return True
     else:
-        logging.error(f"Invalid round number: {grand_prix} in the year {year}.")
+        logger.error(f"Invalid round number: {grand_prix} in the year {year}.")
         return False
 
 
@@ -245,10 +242,10 @@ def load_session_data(year, grand_prix, session_number):
             session.load()
             return session
         else:
-            logging.error(f"No data available for round {grand_prix} in the year {year}.")
+            logger.error(f"No data available for round {grand_prix} in the year {year}.")
             return None
     except Exception as e:
-        logging.error(f"Failed to load session data: {e}")
+        logger.error(f"Failed to load session data: {e}")
         exit(1)
 
 
@@ -271,7 +268,7 @@ def insert_event_data(session):
     # Check for existing event
     existing_event = find_in_table("events", "date", date_str)
     if existing_event and date_str:
-        logging.info(f"Event on {date_str} already exists.")
+        logger.warning(f"Event on {date_str} already exists.")
         return existing_event[0]["id"]
     else:
         event_data = Event(
@@ -308,7 +305,7 @@ def insert_circuit_data(session):
     existing_circuit = find_in_table("circuits", "f1_key", circuit_key)
 
     if existing_circuit:
-        logging.info(f"Circuit with F1 key {circuit_key} already exists.")
+        logger.warning(f"Circuit with F1 key {circuit_key} already exists.")
         return existing_circuit[0]["id"]
     else:
         # Insert into 'circuits' table
@@ -389,7 +386,7 @@ def insert_drivers_and_sessions(session, session_id):
         if existing_driver:
             driver_id = existing_driver[0]["id"]
             driver_map[drv] = driver_id
-            logging.info(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
+            logger.warning(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
         else:
             # Insert into 'drivers' table
             driver_data = Driver(
@@ -451,7 +448,7 @@ def insert_constructors(session):
 
         if existing_constructor:
             constructor_map[constructor_name] = existing_constructor[0]["id"]
-            logging.info(f"Constructor with ergast_id {ergast_id} already exists.")
+            logger.warning(f"Constructor with ergast_id {ergast_id} already exists.")
         else:
             # Insert into 'constructors' table
             constructor_data = Constructor(
@@ -506,11 +503,11 @@ def update_driver_sessions_with_constructor(session, session_id, driver_map, con
                 .execute()
             )
             if hasattr(response, "error") and response.error:
-                logging.error(f"Error updating driver_sessions for driver {driver_id}: {response.error}")
+                logger.error(f"Error updating driver_sessions for driver {driver_id}: {response.error}")
             else:
-                logging.debug(f"Updated driver_sessions for driver {driver_id} with constructor {constructor_id}")
+                logger.debug(f"Updated driver_sessions for driver {driver_id} with constructor {constructor_id}")
         except Exception as e:
-            logging.error(f"Exception when updating driver_sessions: {e}")
+            logger.error(f"Exception when updating driver_sessions: {e}")
 
 
 def insert_results(session, driver_session_map):
@@ -526,7 +523,7 @@ def insert_results(session, driver_session_map):
     """
 
     if session.results.empty:
-        logging.warning("No results data available.")
+        logger.warning("No results data available.")
         return
 
     results_list = []
@@ -568,7 +565,7 @@ def insert_laps_data(session, driver_map, driver_session_map):
 
     laps = session.laps
     if laps.empty:
-        logging.warning("No lap data available.")
+        logger.warning("No lap data available.")
         return
     laps = laps.reset_index(drop=True)
 
@@ -623,7 +620,7 @@ def insert_weather_data(session, session_id):
 
     weather = session.weather_data
     if weather.empty:
-        logging.warning("No weather data available.")
+        logger.warning("No weather data available.")
         return
     weather = weather.reset_index(drop=True)
 
@@ -681,14 +678,14 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
             driver_session_id = driver_session_map[drv]
 
             if session.laps.pick_drivers(drv).empty:
-                logging.warning(f"No telemetry data for driver {drv}")
+                logger.warning(f"No telemetry data for driver {drv}")
                 continue
 
             # Get telemetry data
             try:
                 tel = session.laps.pick_drivers(drv).get_telemetry()
             except Exception as e:
-                logging.warning(f"No telemetry data for driver {drv}: {e}")
+                logger.warning(f"No telemetry data for driver {drv}: {e}")
                 continue
 
             tel = tel.reset_index(drop=True)
@@ -753,7 +750,7 @@ def insert_track_status(session, session_id):
     """
 
     if session.track_status.empty:
-        logging.warning("No track status data available.")
+        logger.warning("No track status data available.")
         return
 
     track_status_list = []
@@ -785,7 +782,7 @@ def insert_race_control_messages(session, session_id):
     """
 
     if session.race_control_messages.empty:
-        logging.warning("No race control messages available.")
+        logger.warning("No race control messages available.")
         return
 
     race_control_messages_list = []
@@ -941,7 +938,7 @@ def main(
 
     # Calculate duration
     duration = end_time - start_time
-    logging.info(f"Data population complete. Duration: {duration:.2f} seconds.")
+    logger.info(f"Data population complete. Duration: {duration:.2f} seconds.")
 
 
 if __name__ == "__main__":

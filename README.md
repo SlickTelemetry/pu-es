@@ -14,6 +14,7 @@ Table of Contents:
 - [Services](#services)
 - [Prep for data ingestion](#prep-for-data-ingestion)
 - [CLI](#cli)
+- [GUI](#gui)
 - [Supabase clean slate](#supabase-clean-slate)
 - [Contribution Guidelines](#contribution-guidelines)
 
@@ -110,7 +111,14 @@ https://github.com/nat-n/poethepoet
 This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).
 
 ```sh
-python main.py # and away we go
+python cli.py # and away we go
+```
+
+## GUI
+This app can serve a GUI to execute the ingesting scripts.
+
+```sh
+python main.py
 ```
 
 ## Supabase clean slate

@@ -1,144 +1,127 @@
 # Built-in
-import os
-import shutil
-from typing import Annotated, List
+import asyncio
+from typing import List
 
 # External
-import typer
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 # Project
 from app.app import main as app_main
-from app.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
-from app.utils import clean_slate as db_clean_slate
-from app.utils import working_state as db_working_slate
+from logger import WebSocketLoggingHandler, logger
 
 
-cli = typer.Typer(help="🏎️  Slick Telemetry data ingestion CLI 🏎️", no_args_is_help=True)
+app = FastAPI()
+
+# Lock to prevent multiple concurrent executions
+execution_lock = asyncio.Lock()
+
+# Event to signal stopping the operation
+stop_event = asyncio.Event()
+
+# Get the main event loop
+loop = asyncio.get_event_loop()
+
+# Mount the static files directory at '/static'
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
-@cli.command(deprecated=True)
-def session(
-    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
-    session: Annotated[int, typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="Session number in the weekend")],
-):
-    """
-    Populate data for a specific session in a weekend in a season.
-    """
-    app_main(year, gp, session)
+# Route to serve the index.html file
+@app.get("/")
+async def read_index():
+    return FileResponse("static/index.html")
 
 
-@cli.command()
-def sessions(
-    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
-    sessions: Annotated[
-        List[int], typer.Argument(min=MIN_SESSIONS, max=MAX_SESSIONS, help="List of session numbers in the weekend")
-    ],
-):
-    """
-    Populate data for specific sessions in a weekend in a season.
-    """
-    app_main(year, gp, sessions)
+# Custom websocket manager
+class WebSocketManager:
+    def __init__(self):
+        self.active_connections: List[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.remove(websocket)
+
+    async def broadcast(self, message: str):
+        for connection in self.active_connections:
+            await connection.send_text(message)
 
 
-@cli.command(deprecated=True)
-def weekend(
-    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gp: Annotated[int, typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season")],
-):
-    """
-    Populate data for a specific weekend in a season.
-    """
-    app_main(year, gp)
+websocket_manager = WebSocketManager()
 
 
-@cli.command()
-def weekends(
-    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gps: Annotated[
-        List[int], typer.Argument(min=MIN_GPS, max=MAX_GPS, help="List of Grand Prix numbers in the season")
-    ],
-):
-    """
-    Populate data for specific weekends in a season.
-    """
-    app_main(year, gps)
+def send_log_message(message):
+    # Schedule the broadcast coroutine in the main event loop
+    loop.call_soon_threadsafe(asyncio.create_task, websocket_manager.broadcast(message))
 
 
-@cli.command(deprecated=True)
-def season(
-    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-):
-    """
-    Populate data for a specific season.
-    """
-    app_main(year)
+# Set up the logging handler with the send_log_message function
+websocket_handler = WebSocketLoggingHandler(send_log_message)
+logger.addHandler(websocket_handler)
 
 
-@cli.command()
-def seasons(
-    years: Annotated[List[int], typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="List of years of season")],
-):
-    """
-    Populate data for specific seasons.
-    """
-    app_main(years)
+# Endpoint to start the operation
+@app.post("/start-operation")
+async def start_operation():
+    if execution_lock.locked():
+        return {"status": "Operation already in progress"}
+    else:
+        stop_event.clear()  # Clear the stop event before starting
+        asyncio.create_task(run_operation())
+        return {"status": "Operation started"}
 
 
-@cli.command()
-def clean_slate():
-    """
-    Drop PUES tables and enums.
-    """
-    db_clean_slate()
+# Endpoint to stop the operation
+@app.post("/stop-operation")
+async def stop_operation():
+    if execution_lock.locked():
+        stop_event.set()  # Signal the operation to stop
+        return {"status": "Operation stopping"}
+    else:
+        return {"status": "No operation in progress"}
 
 
-@cli.command()
-def working_state():
-    """
-    Drop PUES tables and enums and then re-create them.
-    """
-    db_working_slate()
+# Function to run the operation
+async def run_operation():
+    async with execution_lock:
+        logger.info("Operation started")
+        try:
+            await asyncio.to_thread(app_main, 2023, 1, 1)  # TODO!: Replace with actual arguments
+        except asyncio.CancelledError:
+            logger.info("Operation cancelled")
+        finally:
+            logger.info("Operation completed")
 
 
-@cli.command()
-def clear_fastf1_cache():
-    """
-    Clear FastF1 cache.
-    """
+# WebSocket endpoint for real-time updates
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    await websocket_manager.connect(websocket)
 
-    cache_dir = "cache"
-
-    if os.path.exists(cache_dir) and os.path.isdir(cache_dir):
-        for filename in os.listdir(cache_dir):
-            file_path = os.path.join(cache_dir, filename)
-            try:
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    shutil.rmtree(file_path)
-            except Exception as e:
-                typer.echo(f"Failed to delete {file_path}. Reason: {e}")
-
-
-@cli.command()
-def delete_database_volume():
-    """
-    Deletes the `docker/volumes/db/data` directory.
-    """
-
-    db_volume_dir = "docker/volumes/db/data"
+    # Example 1: Send a message to the frontend that the WebSocket is connected
+    await websocket.send_text("WebSocket connected: Receiving log messages")
 
     try:
-        if os.path.exists(db_volume_dir) and os.path.isdir(db_volume_dir):
-            shutil.rmtree(db_volume_dir)
-            typer.echo(f"Deleted {db_volume_dir}")
-        else:
-            typer.echo(f"{db_volume_dir} does not exist")
-    except Exception as e:
-        typer.echo(f"Failed to delete {db_volume_dir}. Reason: {e}")
+        while True:
+            await websocket.receive_text()  # Keep the connection open
+    except WebSocketDisconnect:
+        websocket_manager.disconnect(websocket)
+        logger.info("WebSocket disconnected")
 
 
 if __name__ == "__main__":
-    cli()
+    # External
+    import uvicorn
+
+    uvicorn.run(
+        "main:app",
+        host="localhost",
+        log_level="info",
+        port=54321,
+        reload=True,
+        reload_includes=["static/*"],
+        reload_excludes=["tests/*.py", "docker/*", "scripts/*", "cache/*", "cli.py"],
+    )
