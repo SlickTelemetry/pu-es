@@ -6,7 +6,7 @@ build-backend = "poetry.core.masonry.api"
 #-->> Metadata <<------------------------------------------
 [tool.poetry]
 name = "pu-es"
-version = "0.8.0"
+version = "0.8.1"
 description = "Slick Telemetry Database Ingestor"
 authors = ["Slick Telemetry <contact@slicktelemetry.com>"]
 readme = "README.md"
@@ -71,7 +71,7 @@ line-length = 120
 target-version = ["py312"]
 
 [tool.commitizen]
-version = "0.8.0"
+version = "0.8.1"
 version_files = [
     "app/__init__.py:__version__",
     "pyproject.toml:version",
