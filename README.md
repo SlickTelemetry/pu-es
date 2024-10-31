@@ -104,8 +104,8 @@ https://github.com/nat-n/poethepoet
   - Copy and paste the content of [`scripts/PU ES.sql`](scripts/PU%20ES.sql) into the editor and run the command.
 
 **Data Cache**
-- In the root directory create a `cache` folder for fastf1 to cache data.
-- Alternatively comment out `fastf1.Cache.enable_cache("cache")` from `app.py` and use the default cache location.
+- In the root directory create a `fastf1-cache` folder for fastf1 to cache data.
+- Alternatively comment out `fastf1.Cache.enable_cache("fastf1-cache")` from `app.py` and use the default cache location.
 
 ## CLI
 This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).

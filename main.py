@@ -119,5 +119,5 @@ if __name__ == "__main__":
         port=54321,
         reload=True,
         reload_includes=["static/*"],
-        reload_excludes=["tests/*.py", "docker/*", "scripts/*", "cache/*", "cli.py"],
+        reload_excludes=["tests/*.py", "docker/*", "scripts/*", "fastf1-cache/*", "cli.py"],
     )

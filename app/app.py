@@ -822,7 +822,7 @@ def main(
     """
 
     # Enable Fast-F1 cache (optional but recommended for faster data retrieval)
-    fastf1.Cache.enable_cache("cache")
+    fastf1.Cache.enable_cache("fastf1-cache")
     fastf1.logger.set_log_level(logging.ERROR)
 
     def process_session(session):

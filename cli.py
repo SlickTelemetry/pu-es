@@ -141,7 +141,7 @@ def clear_fastf1_cache():
     import os
     import shutil
 
-    cache_dir = "cache"
+    cache_dir = "fastf1-cache"
 
     if os.path.exists(cache_dir) and os.path.isdir(cache_dir):
         for filename in os.listdir(cache_dir):
