@@ -317,6 +317,19 @@ def bulk_insert_telemetry_data(telemetry_data_list):
 
 
 def validate_unique_list_items(value: List[int]) -> List[int]:
+    """
+    Validates that all items in the provided list are unique.
+
+    Args:
+    - value (List[int]): A list of integers to be validated.
+
+    Returns:
+    - List[int]: The original list if all items are unique.
+
+    Raises:
+    - typer.BadParameter: If the list contains duplicate items.
+    """
+
     if len(value) != len(set(value)):
         raise typer.BadParameter("Numbers must be unique.")
     return value
