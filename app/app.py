@@ -35,7 +35,7 @@ def main(
     Args:
     - year (Union[int, List[int]]): The year or list of years for the data to be populated.
     - grand_prix (Optional[Union[int, List[int]]]): The number or list of Grand Prix.
-      If not provided, data will be populated for all Grand Prix in the given year(s).
+      If not provided, data will be populated for all Grands Prix in the given year(s).
     - session_number (Optional[Union[int, List[int]]]): The number or list of session numbers.
       If not provided, data will be populated for all sessions in the given Grand Prix.
 
@@ -102,6 +102,7 @@ def main(
         - grand_prix (Union[int, List[int]]): Grand Prix number or list of numbers.
         - session_number (Union[int, List[int]]): Session number or list of numbers.
         """
+
         if grand_prix:
             # Process specific grand prix or a list of grand prix
             if isinstance(grand_prix, list):
@@ -124,6 +125,7 @@ def main(
         - grand_prix (int): The number of the Grand Prix.
         - session_number (Union[int, List[int]]): Session number or list of session numbers.
         """
+
         if session_number:
             # Process specific session(s)
             if isinstance(session_number, list):
