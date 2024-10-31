@@ -1,30 +1,14 @@
 import logging
 import math
+from io import StringIO
 
+import fastf1
 import pandas as pd
 import psycopg2
 from psycopg2 import sql
-from supabase import Client
 
-from app.db_clients import DatabaseConnection
-
-
-def verify_database_access(supabase: Client):
-    """
-    Verifies if the database is accessible by performing a simple query.
-
-    Args:
-    - supabase (Client): An instance of the Supabase client.
-
-    Raises:
-    - Exception: If the database is not accessible, an exception is logged.
-    """
-
-    try:
-        # Perform a simple query to check if the database is accessible
-        supabase.table("events").select("*").limit(1).execute()
-    except Exception as e:
-        logging.error(f"Database is not accessible: {e}")
+from app.db_clients import DatabaseConnection, SupabaseClient
+from logger import logger
 
 
 def convert_to_milliseconds(time_str: str):
@@ -60,6 +44,25 @@ def validate_float(text: dict, key: str):
     if value is None or (isinstance(value, float) and math.isnan(value)):
         value = None
     return value
+
+
+def verify_database_access():
+    """
+    Verifies if the database is accessible by performing a simple query.
+
+    Args:
+    - supabase (Client): An instance of the Supabase client.
+
+    Raises:
+    - Exception: If the database is not accessible, an exception is logged.
+    """
+
+    supabase = supabase = SupabaseClient.get_client()
+    try:
+        # Perform a simple query to check if the database is accessible
+        supabase.table("events").select("*").limit(1).execute()
+    except Exception as e:
+        logging.error(f"Database is not accessible: {e}")
 
 
 def clean_slate():
@@ -127,3 +130,185 @@ def working_state():
             cursor.close()
         if conn:
             conn.close()
+
+
+def check_round_validity(year, round):
+    """
+    Check the validity of a round for a given year.
+
+    Args:
+    - year (int): The year of the Formula 1 season.
+    - round (int): The round number to check.
+
+    Returns:
+    - bool: True if the round is valid, False otherwise.
+    """
+
+    event_schedule = fastf1.get_event_schedule(year, include_testing=False)
+    return 1 <= round <= len(event_schedule)
+
+
+def check_round_exists(year, grand_prix):
+    """
+    Check if a round exists for a given year and grand prix.
+
+    Args:
+    - year (int): The year of the round.
+    - grand_prix (int): The name of the grand prix.
+
+    Returns:
+    - bool: True if the round exists, False otherwise.
+    """
+
+    if check_round_validity(year, grand_prix):
+        event = fastf1.get_event(year, grand_prix)
+        if event is not None:
+            return True
+    else:
+        logger.error(f"Invalid round number: {grand_prix} in the year {year}.")
+        return False
+
+
+def find_in_table(table_name, column_name, value):
+    """
+    Find rows in a table based on a specific column value.
+
+    Args:
+    - table_name (str): The name of the table to search in.
+    - column_name (str): The name of the column to search in.
+    - value (str): The value to search for in the specified column.
+
+    Returns:
+    - List: A list of rows matching the search criteria.
+
+    Raises:
+    - Exception: If an error occurs during the search process.
+    """
+
+    supabase = SupabaseClient.get_client()
+
+    try:
+        response = supabase.table(table_name).select("*").eq(column_name, value).execute()
+        if hasattr(response, "error") and response.error:
+            logger.error(f"Error finding in {table_name}: {response.error}")
+        else:
+            logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
+            return response.data
+    except Exception as e:
+        logger.error(f"Exception when finding in {table_name}: {e}")
+        raise e
+
+
+def insert_into_table(table_name, data):
+    """
+    Insert data into the specified table.
+
+    Args:
+    - table_name (str): The name of the table to insert data into.
+    - data (dict | list(dict)): The data to be inserted into the table.
+
+    Returns:
+    - None
+
+    Raises:
+    - Exception: If an error occurs while inserting data into the table.
+    """
+
+    supabase = SupabaseClient.get_client()
+
+    try:
+        response = supabase.table(table_name).insert(data).execute()
+        if hasattr(response, "error") and response.error:
+            logger.error(f"Error inserting into {table_name}: {response.error}")
+        else:
+            logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
+    except Exception as e:
+        logger.error(f"Exception when inserting into {table_name}: {e}")
+        raise e
+
+
+def bulk_insert_telemetry_data(telemetry_data_list):
+    """
+    Bulk insert telemetry data into the "telemetry" table using COPY.
+
+    Args:
+    - telemetry_data_list (list): A list of dictionaries containing telemetry data.
+
+    Returns:
+    - None
+
+    Raises:
+    - Exception: If the bulk insert fails.
+
+    """
+    buffer = StringIO()
+
+    # Prepare data for copy_from
+    for data in telemetry_data_list:
+        # Ensure data values are in the correct order matching the table columns
+        values = [
+            data["id"],
+            data["date"],
+            data["session_time"],
+            data["time"],
+            data["source"].value,  # enum
+            data["driver_ahead"],
+            data["distance_to_driver_ahead"],
+            data["distance"],
+            data["relative_distance"],
+            data["x"],
+            data["y"],
+            data["z"],
+            data["status"].value,  # enum
+            data["speed"],
+            data["drs"],
+            data["rpm"],
+            data["gear"],
+            data["throttle"],
+            data["brake"],
+            data["driver_session_id"],
+        ]
+        # Convert boolean to string representation expected by PostgreSQL
+        values = [str(value) if value is not None else "\\N" for value in values]
+        buffer.write("\t".join(values) + "\n")
+    buffer.seek(0)
+
+    conn = DatabaseConnection.get_connection()
+    cursor = conn.cursor()
+    try:
+        # Specify the columns in the order they appear in the buffer
+        cursor.copy_from(
+            buffer,
+            "telemetry",
+            sep="\t",
+            null="\\N",
+            columns=(
+                "id",
+                "date",
+                "session_time",
+                "time",
+                "source",
+                "driver_ahead",
+                "distance_to_driver_ahead",
+                "distance",
+                "relative_distance",
+                "x",
+                "y",
+                "z",
+                "status",
+                "speed",
+                "drs",
+                "rpm",
+                "gear",
+                "throttle",
+                "brake",
+                "driver_session_id",
+            ),
+        )
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        logger.error(f"Bulk insert failed: {e}")
+        raise e
+    finally:
+        cursor.close()

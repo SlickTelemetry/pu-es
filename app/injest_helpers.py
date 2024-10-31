@@ -1,0 +1,622 @@
+import datetime
+import uuid
+
+import fastf1
+import pandas as pd
+from rich.progress import BarColumn, Progress, TextColumn
+
+from app.constants import TELEMETRY_DATA_UPLOAD_BATCH_SIZE
+from app.db_clients import SupabaseClient
+from logger import logger
+
+from .models import (
+    Circuit,
+    Constructor,
+    Driver,
+    DriverSession,
+    Event,
+    Lap,
+    RaceControlMessage,
+    Result,
+    Session,
+    Telemetry,
+    TelemetryCarStatus,
+    TelemetrySources,
+    TrackStatus,
+    TyreCompounds,
+    Weather,
+)
+from .utils import (
+    bulk_insert_telemetry_data,
+    check_round_exists,
+    convert_to_milliseconds,
+    find_in_table,
+    insert_into_table,
+    validate_float,
+)
+
+
+def load_session_data(year, grand_prix, session_number):
+    """
+    Load session data for a given year, grand prix, and session number.
+
+    Args:
+    - year (int): The year of the session.
+    - grand_prix (int): The name of the grand prix.
+    - session_number (int): The number of the session.
+
+    Returns:
+    - Session: The loaded session data.
+
+    Raises:
+    - Exception: If there is an error while loading the session data.
+    """
+
+    try:
+        if check_round_exists(year, grand_prix):
+            session = fastf1.get_session(year, grand_prix, session_number)
+            session.load()
+            return session
+        else:
+            logger.error(f"No data available for round {grand_prix} in the year {year}.")
+            return None
+    except Exception as e:
+        logger.error(f"Failed to load session data: {e}")
+        exit(1)
+
+
+def insert_event_data(session):
+    """
+    Insert event data into the events table.
+
+    Args:
+    - session (Session): The session object containing event data.
+
+    Returns:
+    - str: The generated event ID.
+    """
+
+    event_id = str(uuid.uuid4())
+    event_date = session.event["EventDate"]
+    date_str = str(event_date.to_pydatetime().isoformat())
+    year = int(event_date.year)
+
+    # Check for existing event
+    existing_event = find_in_table("events", "date", date_str)
+    if existing_event and date_str:
+        logger.warning(f"Event on {date_str} already exists.")
+        return existing_event[0]["id"]
+    else:
+        event_data = Event(
+            id=event_id,
+            round_number=int(session.event["RoundNumber"]),
+            country=session.event["Country"],
+            location=session.event["Location"],
+            official_name=session.event["OfficialEventName"],
+            name=session.event["EventName"],
+            date=date_str,
+            year=year,
+            format=session.event["EventFormat"],
+            f1_api_support=session.event["F1ApiSupport"],
+        )
+        insert_into_table("events", event_data.model_dump())
+        return event_id
+
+
+def insert_circuit_data(session):
+    """
+    Inserts circuit data into the database.
+
+    Args:
+    - session (Session): The session object containing the circuit information.
+
+    Returns:
+    - str: The ID of the inserted circuit.
+    """
+
+    circuit_id = str(uuid.uuid4())
+    circuit_key = session.session_info["Meeting"]["Circuit"]["Key"]
+
+    # Check if circuit already exists
+    existing_circuit = find_in_table("circuits", "f1_key", circuit_key)
+
+    if existing_circuit:
+        logger.warning(f"Circuit with F1 key {circuit_key} already exists.")
+        return existing_circuit[0]["id"]
+    else:
+        # Insert into 'circuits' table
+        circuit_data = Circuit(
+            id=circuit_id,
+            f1_key=circuit_key,
+            name=session.event["Location"],
+            country=session.event["Country"],
+            location=session.event["Location"],
+        )
+        insert_into_table("circuits", circuit_data.model_dump())
+        return circuit_id
+
+
+def insert_session_data(session, event_id, circuit_id):
+    """
+    Insert session data into the database.
+
+    Args:
+    - session (Session): The session object containing the session data.
+    - event_id (str): The ID of the event associated with the session.
+    - circuit_id (str): The ID of the circuit associated with the session.
+
+    Returns:
+    - str: The ID of the inserted session.
+    """
+
+    session_id = str(uuid.uuid4())
+    scheduled_start = session.date
+
+    # Assuming the scheduled_start is in the local timezone of the event
+    if scheduled_start.tzinfo is None:
+        scheduled_start = scheduled_start.tz_localize("UTC")  # or appropriate timezone
+    scheduled_start_utc = scheduled_start.astimezone(datetime.timezone.utc)
+    session_data = Session(
+        id=session_id,
+        date=scheduled_start.isoformat(),
+        name=session.name,
+        scheduled_start_time=scheduled_start.isoformat(),
+        scheduled_start_time_utc=scheduled_start_utc.isoformat(),
+        scheduled_laps=int(session.event.get("NumberOfLaps", 0)),
+        start_time=scheduled_start.isoformat(),
+        total_laps=int(session.laps["LapNumber"].max()) if not session.laps.empty else 0,
+        event_id=event_id,
+        circuit_id=circuit_id,
+    )
+    insert_into_table("sessions", session_data.model_dump())
+
+    return session_id
+
+
+def insert_drivers_and_sessions(session, session_id):
+    """
+    Inserts drivers and driver sessions into the database.
+
+    Args:
+    - session (Session): The session object.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - Tuple[Dict[int, str], Dict[int, str]]: A tuple containing two dictionaries.
+        - The first dictionary maps driver numbers to driver IDs.
+        - The second dictionary maps driver numbers to driver session IDs.
+    """
+
+    drivers = session.drivers
+    driver_map = {}  # Map driver number to driver ID
+    driver_session_map = {}  # Map driver number to driver_session ID
+
+    for drv in drivers:
+        driver_info = session.get_driver(drv)
+        driver_id = str(uuid.uuid4())
+        driver_map[drv] = driver_id  # Map for later use
+
+        # Check if driver already exists
+        existing_driver = find_in_table("drivers", "ergast_id", driver_info["DriverId"])
+
+        if existing_driver:
+            driver_id = existing_driver[0]["id"]
+            driver_map[drv] = driver_id
+            logger.warning(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
+        else:
+            # Insert into 'drivers' table
+            driver_data = Driver(
+                id=driver_id,
+                number=driver_info["DriverNumber"],
+                broadcast_name=driver_info["BroadcastName"],
+                full_name=driver_info["FullName"],
+                abbreviation=driver_info["Abbreviation"],
+                ergast_id=driver_info["DriverId"],
+                first_name=driver_info["FirstName"],
+                last_name=driver_info["LastName"],
+                headshot_url=driver_info["HeadshotUrl"],
+                country_code=driver_info["CountryCode"],
+                date_of_birth=None,  # If available
+                nationality=None,  # If available
+            )
+            insert_into_table("drivers", driver_data.model_dump())
+
+        # Insert into 'driver_sessions' table
+        driver_session_id = str(uuid.uuid4())
+        driver_session_data = DriverSession(
+            id=driver_session_id,
+            driver_id=driver_id,
+            session_id=session_id,
+            constructor_id=None,  # Will handle constructors next
+        )
+        insert_into_table("driver_sessions", driver_session_data.model_dump())
+        driver_session_map[drv] = driver_session_id
+
+    return driver_map, driver_session_map
+
+
+def insert_constructors(session):
+    """
+    Insert constructors into the 'constructors' table.
+
+    Args:
+    - session (Session): The session object containing the results.
+
+    Returns:
+    - dict: A dictionary mapping constructor names to constructor IDs.
+    """
+
+    constructors = session.results["TeamName"].unique()
+    constructor_map = {}  # Map constructor name to constructor ID
+    constructor_data_list = []
+
+    for constructor_name in constructors:
+        constructor_id = str(uuid.uuid4())
+        constructor_map[constructor_name] = constructor_id
+
+        # Get constructor details from session.results
+        constructor_row = session.results[session.results["TeamName"] == constructor_name].iloc[0]
+        color = constructor_row.get("TeamColor", None)
+        ergast_id = constructor_row.get("TeamId", None)
+
+        # Check if constructor already exists
+        existing_constructor = find_in_table("constructors", "ergast_id", ergast_id)
+
+        if existing_constructor:
+            constructor_map[constructor_name] = existing_constructor[0]["id"]
+            logger.warning(f"Constructor with ergast_id {ergast_id} already exists.")
+        else:
+            # Insert into 'constructors' table
+            constructor_data = Constructor(
+                id=constructor_id,
+                name=constructor_name,
+                color=color,
+                ergast_id=ergast_id,
+                start_year=None,  # If available
+                engine=None,  # If available
+                nationality=None,  # If available
+            )
+            constructor_data_list.append(constructor_data.model_dump())
+
+    # bulk insert if there are any new constructors
+    if len(constructor_data_list) > 0:
+        insert_into_table("constructors", constructor_data_list)
+
+    return constructor_map
+
+
+def update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map):
+    """
+    Updates the 'driver_sessions' table with the corresponding constructor_id for each driver in the session.
+
+    Args:
+    - session (Session): The session object containing the drivers.
+    - driver_map (dict): A dictionary mapping driver names to driver IDs.
+    - constructor_map (dict): A dictionary mapping constructor names to constructor IDs.
+
+    Returns:
+    - None
+
+    Raises:
+    - Exception: If an error occurs while updating the 'driver_sessions' table.
+    """
+
+    supabase = SupabaseClient.get_client()
+
+    for drv in session.drivers:
+        driver_info = session.get_driver(drv)
+        driver_id = driver_map[drv]
+        constructor_name = driver_info["TeamName"]
+        constructor_id = constructor_map[constructor_name]
+
+        # Update 'driver_sessions' table
+        try:
+            response = (
+                supabase.table("driver_sessions")
+                .update({"constructor_id": constructor_id})
+                .eq("driver_id", driver_id)
+                .eq("session_id", session_id)
+                .execute()
+            )
+            if hasattr(response, "error") and response.error:
+                logger.error(f"Error updating driver_sessions for driver {driver_id}: {response.error}")
+            else:
+                logger.debug(f"Updated driver_sessions for driver {driver_id} with constructor {constructor_id}")
+        except Exception as e:
+            logger.error(f"Exception when updating driver_sessions: {e}")
+
+
+def insert_results(session, driver_session_map):
+    """
+    Inserts the results data into the 'results' table.
+
+    Args:
+    - session (Session): The session data.
+    - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
+
+    Returns:
+    - None
+    """
+
+    if session.results.empty:
+        logger.warning("No results data available.")
+        return
+
+    results_list = []
+    for _, result in session.results.iterrows():
+        result_id = str(uuid.uuid4())
+        driver_session_id = driver_session_map.get(result["DriverNumber"])
+
+        result_data = Result(
+            id=result_id,
+            finishing_position=result.get("FinishingPosition"),
+            classified_position=result["ClassifiedPosition"],
+            grid_position=validate_float(result, "GridPosition"),
+            q1_time=convert_to_milliseconds(result.get("Q1Time")),
+            q2_time=convert_to_milliseconds(result.get("Q2Time")),
+            q3_time=convert_to_milliseconds(result.get("Q3Time")),
+            total_race_time=convert_to_milliseconds(result.get("TotalRaceTime")),
+            status=result["Status"],
+            points=validate_float(result, "Points"),
+            driver_session_id=driver_session_id,
+        )
+        results_list.append(result_data.model_dump())
+
+    # bulk insert
+    insert_into_table("results", results_list)
+
+
+def insert_laps_data(session, driver_map, driver_session_map):
+    """
+    Insert laps data into the database.
+
+    Args:
+    - session (Session): The session object containing laps data.
+    - driver_map (dict): A dictionary mapping driver numbers to driver objects.
+    - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
+
+    Returns:
+    - None
+    """
+
+    laps = session.laps
+    if laps.empty:
+        logger.warning("No lap data available.")
+        return
+    laps = laps.reset_index(drop=True)
+
+    lap_data_list = []
+    for _, lap in laps.iterrows():
+        lap_id = str(uuid.uuid4())
+        driver_number = lap["DriverNumber"]
+        driver_session_id = driver_session_map.get(driver_number)
+
+        lap_data = Lap(
+            id=lap_id,
+            session_time=convert_to_milliseconds(lap["Time"]),
+            lap_time=convert_to_milliseconds(lap["LapTime"]),
+            lap_number=int(lap["LapNumber"]),
+            stint=int(lap["Stint"]),
+            pitout_time=convert_to_milliseconds(lap["PitOutTime"]),
+            pitin_time=convert_to_milliseconds(lap["PitInTime"]),
+            sector1=convert_to_milliseconds(lap["Sector1Time"]),
+            sector2=convert_to_milliseconds(lap["Sector2Time"]),
+            sector3=convert_to_milliseconds(lap["Sector3Time"]),
+            sector1_ts=convert_to_milliseconds(lap["Sector1SessionTime"]),
+            sector2_ts=convert_to_milliseconds(lap["Sector2SessionTime"]),
+            sector3_ts=convert_to_milliseconds(lap["Sector3SessionTime"]),
+            speed_trap_sector1=(float(lap["SpeedI1"]) if pd.notnull(lap["SpeedI1"]) else None),
+            speed_trap_sector2=(float(lap["SpeedI2"]) if pd.notnull(lap["SpeedI2"]) else None),
+            speed_trap_fastest_lap=(float(lap["SpeedFL"]) if pd.notnull(lap["SpeedFL"]) else None),
+            speed_trap_straight=(float(lap["SpeedST"]) if pd.notnull(lap["SpeedST"]) else None),
+            is_personal_best=bool(lap["IsPersonalBest"]),
+            compound=TyreCompounds[lap["Compound"]] if lap["Compound"] else None,
+            tyre_life=int(lap["TyreLife"]) if pd.notnull(lap["TyreLife"]) else None,
+            fresh_tyre=bool(lap["FreshTyre"]) if pd.notnull(lap["FreshTyre"]) else None,
+            is_accurate=bool(lap["IsAccurate"]),
+            driver_session_id=driver_session_id,
+        )
+        lap_data_list.append(lap_data.model_dump())
+
+    # bulk insert
+    insert_into_table("laps", lap_data_list)
+
+
+def insert_weather_data(session, session_id):
+    """
+    Insert weather data into the database.
+
+    Parameters:
+    - session (Session): The session object containing weather data.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - None
+    """
+
+    weather = session.weather_data
+    if weather.empty:
+        logger.warning("No weather data available.")
+        return
+    weather = weather.reset_index(drop=True)
+
+    weather_data_list = []
+    for _, row in weather.iterrows():
+        weather_data_id = str(uuid.uuid4())
+        weather_data = Weather(
+            id=weather_data_id,
+            session_time=convert_to_milliseconds(row["Time"]),
+            humidity=float(row["Humidity"]),
+            track_temperature=float(row["TrackTemp"]),
+            air_temperature=float(row["AirTemp"]),
+            pressure=float(row["Pressure"]),
+            rainfall=bool(row["Rainfall"]),
+            wind_direction=int(row["WindDirection"]),
+            wind_speed=float(row["WindSpeed"]),
+            session_id=session_id,
+        )
+        weather_data_list.append(weather_data.model_dump())
+
+    # bulk insert
+    insert_into_table("weather_data", weather_data_list)
+
+
+def insert_telemetry_data(session, driver_map, driver_session_map):
+    """
+    Insert telemetry data into the database.
+
+    Args:
+    - session (Session): The session object containing the telemetry data.
+    - driver_map (dict): A dictionary mapping driver names to driver objects.
+    - driver_session_map (dict): A dictionary mapping driver objects to session IDs.
+
+    Returns:
+    - None
+    """
+
+    telemetry_data_list = []
+
+    total_rows = sum(
+        len(session.laps.pick_drivers(drv).get_telemetry())
+        for drv in session.drivers
+        if not session.laps.pick_drivers(drv).empty
+    )
+
+    with Progress(
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+        TextColumn("{task.completed:,}/{task.total:,} rows"),
+    ) as progress:
+        task = progress.add_task("Inserting telemetry data", total=total_rows)
+
+        for drv in session.drivers:
+            driver_session_id = driver_session_map[drv]
+
+            if session.laps.pick_drivers(drv).empty:
+                logger.warning(f"No telemetry data for driver {drv}")
+                continue
+
+            # Get telemetry data
+            try:
+                tel = session.laps.pick_drivers(drv).get_telemetry()
+            except Exception as e:
+                logger.warning(f"No telemetry data for driver {drv}: {e}")
+                continue
+
+            tel = tel.reset_index(drop=True)
+            for _, row in tel.iterrows():
+                telemetry_id = str(uuid.uuid4())
+                telemetry_data = Telemetry(
+                    id=telemetry_id,
+                    date=row["Date"].to_pydatetime().isoformat(),
+                    session_time=convert_to_milliseconds(row["SessionTime"]),
+                    time=convert_to_milliseconds(row["Time"]),
+                    source=TelemetrySources[row["Source"]],
+                    driver_ahead=str(row["DriverAhead"]),
+                    distance_to_driver_ahead=float(row["DistanceToDriverAhead"]),
+                    distance=float(row["Distance"]),
+                    relative_distance=float(row["RelativeDistance"]),
+                    x=float(row["X"]),
+                    y=float(row["Y"]),
+                    z=float(row["Z"]),
+                    status=TelemetryCarStatus[row["Status"]],
+                    speed=float(row["Speed"]),
+                    drs=int(row["DRS"]),
+                    rpm=int(row["RPM"]),
+                    gear=int(row["nGear"]),
+                    throttle=float(row["Throttle"]),
+                    brake=bool(row["Brake"]),
+                    driver_session_id=driver_session_id,
+                )
+                telemetry_data_list.append(telemetry_data.model_dump())
+
+                # Insert in batches of batch_size
+                if len(telemetry_data_list) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
+                    # insert_into_table("telemetry", telemetry_data_list)
+                    bulk_insert_telemetry_data(telemetry_data_list)
+                    progress.update(task, advance=len(telemetry_data_list))
+                    telemetry_data_list = []
+
+            # Insert any remaining data (ie 0 < len < 10000) after each driver's telemertry data
+            if len(telemetry_data_list) > 0:
+                # insert_into_table("telemetry", telemetry_data_list)
+                bulk_insert_telemetry_data(telemetry_data_list)
+                progress.update(task, advance=len(telemetry_data_list))
+                telemetry_data_list = []
+
+        # Final check for any leftover data
+        if len(telemetry_data_list) > 0:
+            # insert_into_table("telemetry", telemetry_data_list)
+            bulk_insert_telemetry_data(telemetry_data_list)
+            progress.update(task, advance=len(telemetry_data_list))
+            telemetry_data_list = []
+
+
+def insert_track_status(session, session_id):
+    """
+    Insert track status data into the database.
+
+    Args:
+    - session (Session): The session object containing track status data.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - None
+    """
+
+    if session.track_status.empty:
+        logger.warning("No track status data available.")
+        return
+
+    track_status_list = []
+    for _, status in session.track_status.iterrows():
+        track_status_id = str(uuid.uuid4())
+        track_status_data = TrackStatus(
+            id=track_status_id,
+            session_time=convert_to_milliseconds(status["Time"]),
+            status=status["Status"],
+            message=status["Message"],
+            session_id=session_id,
+        )
+        track_status_list.append(track_status_data.model_dump())
+
+    # bulk insert
+    insert_into_table("track_status", track_status_list)
+
+
+def insert_race_control_messages(session, session_id):
+    """
+    Inserts race control messages into the database.
+
+    Args:
+    - session (Session): The session data containing race control messages.
+    - session_id (str): The ID of the session.
+
+    Returns:
+    - None
+    """
+
+    if session.race_control_messages.empty:
+        logger.warning("No race control messages available.")
+        return
+
+    race_control_messages_list = []
+    for _, message in session.race_control_messages.iterrows():
+        race_control_message_id = str(uuid.uuid4())
+        race_control_message = RaceControlMessage(
+            id=race_control_message_id,
+            time=message["Time"].to_pydatetime().isoformat(),
+            category=message.get("Category", None),
+            message=message["Message"],
+            status=message.get("Status", None),
+            flag=message.get("Flag", None),
+            scope=message.get("Scope", None),
+            sector=validate_float(message, "Sector"),
+            racing_number=message.get("RacingNumber", None),
+            session_id=session_id,
+        )
+        race_control_messages_list.append(race_control_message.model_dump())
+
+    # bulk insert
+    insert_into_table("race_control_messages", race_control_messages_list)
