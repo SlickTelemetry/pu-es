@@ -12,6 +12,7 @@ from app.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
 )
+from app.utils import validate_unique_list_items
 
 cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
 
@@ -47,6 +48,7 @@ def sessions(
             min=MIN_SESSIONS,
             max=MAX_SESSIONS,
             help="List of session numbers in the weekend",
+            callback=validate_unique_list_items,
         ),
     ],
 ):
@@ -75,7 +77,12 @@ def weekends(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gps: Annotated[
         List[int],
-        typer.Argument(min=MIN_GPS, max=MAX_GPS, help="List of Grand Prix numbers in the season"),
+        typer.Argument(
+            min=MIN_GPS,
+            max=MAX_GPS,
+            help="List of Grand Prix numbers in the season",
+            callback=validate_unique_list_items,
+        ),
     ],
 ):
     """
@@ -98,7 +105,12 @@ def season(
 def seasons(
     years: Annotated[
         List[int],
-        typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="List of years of season"),
+        typer.Argument(
+            min=MIN_YEAR,
+            max=MAX_YEAR,
+            help="List of years of season",
+            callback=validate_unique_list_items,
+        ),
     ],
 ):
     """

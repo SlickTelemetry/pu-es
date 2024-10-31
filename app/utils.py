@@ -1,10 +1,12 @@
 import logging
 import math
 from io import StringIO
+from typing import List
 
 import fastf1
 import pandas as pd
 import psycopg2
+import typer
 from psycopg2 import sql
 
 from app.db_clients import DatabaseConnection, SupabaseClient
@@ -312,3 +314,9 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         raise e
     finally:
         cursor.close()
+
+
+def validate_unique_list_items(value: List[int]) -> List[int]:
+    if len(value) != len(set(value)):
+        raise typer.BadParameter("Numbers must be unique.")
+    return value
