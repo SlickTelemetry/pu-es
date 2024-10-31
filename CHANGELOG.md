@@ -1,3 +1,9 @@
+## 0.8.3 (2024-10-31)
+
+### Fix
+
+- **cli**: PUES-25 duplicate inputs not allowed
+
 ## 0.8.2 (2024-10-31)
 
 ### Refactor
