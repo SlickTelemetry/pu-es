@@ -1,3 +1,9 @@
+## 0.8.2 (2024-10-31)
+
+### Refactor
+
+- declutter app.py
+
 ## 0.8.1 (2024-10-30)
 
 ### Refactor
