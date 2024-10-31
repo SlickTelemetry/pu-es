@@ -126,9 +126,9 @@ def working_state():
     """
 
     # Project
-    from app.utils import working_state as db_working_slate
+    from app.utils import working_state as db_working_state
 
-    db_working_slate()
+    db_working_state()
 
 
 @cli.command()
