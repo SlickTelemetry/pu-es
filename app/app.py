@@ -28,6 +28,7 @@ def main(
     year: Union[int, List[int]],
     grand_prix: Optional[Union[int, List[int]]] = None,
     session_number: Optional[Union[int, List[int]]] = None,
+    cache_only: bool = False,
 ):
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
@@ -38,6 +39,7 @@ def main(
       If not provided, data will be populated for all Grands Prix in the given year(s).
     - session_number (Optional[Union[int, List[int]]]): The number or list of session numbers.
       If not provided, data will be populated for all sessions in the given Grand Prix.
+    - cache_only (bool): If True, only the Fast-F1 cache will be populated. Default is False.
 
     Returns:
     - None
@@ -131,15 +133,18 @@ def main(
             if isinstance(session_number, list):
                 for session_num in session_number:
                     session = load_session_data(year, grand_prix, session_num)
-                    process_session(session)
+                    if not cache_only:
+                        process_session(session)
             else:
                 session = load_session_data(year, grand_prix, session_number)
-                process_session(session)
+                if not cache_only:
+                    process_session(session)
         else:
             # Process all sessions (1 to 5) for the grand prix
             for session_num in range(1, 6):
                 session = load_session_data(year, grand_prix, session_num)
-                process_session(session)
+                if not cache_only:
+                    process_session(session)
 
     # Start timing
     start_time = time.time()

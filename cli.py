@@ -33,11 +33,14 @@ def sessions(
             callback=validate_unique_list_items,
         ),
     ],
+    cache_only: Annotated[
+        bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
+    ] = False,
 ):
     """
     Populate data for specific sessions in a weekend in a season.
     """
-    app_main(year, gp, sessions)
+    app_main(year, gp, sessions, cache_only=cache_only)
 
 
 @cli.command()
@@ -52,11 +55,14 @@ def weekends(
             callback=validate_unique_list_items,
         ),
     ],
+    cache_only: Annotated[
+        bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
+    ] = False,
 ):
     """
     Populate data for specific weekends in a season.
     """
-    app_main(year, gps)
+    app_main(year, gps, cache_only=cache_only)
 
 
 @cli.command()
@@ -70,11 +76,14 @@ def seasons(
             callback=validate_unique_list_items,
         ),
     ],
+    cache_only: Annotated[
+        bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
+    ] = False,
 ):
     """
     Populate data for specific seasons.
     """
-    app_main(years)
+    app_main(years, cache_only=cache_only)
 
 
 @cli.command()
