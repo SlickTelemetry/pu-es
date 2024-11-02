@@ -28,9 +28,6 @@ pre-commit = "*"
 poethepoet = "*"
 
 # Formatting dependencies
-[tool.poetry.group.lint]
-optional = true
-
 [tool.poetry.group.lint.dependencies]
 mypy = "*"
 ruff = "*"
