@@ -6,7 +6,7 @@ import fastf1
 import fastf1.logger
 
 from app.db_clients import DatabaseConnection
-from app.injest_helpers import (
+from app.ingest_helpers import (
     insert_circuit_data,
     insert_constructors,
     insert_drivers_and_sessions,
