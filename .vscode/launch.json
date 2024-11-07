@@ -8,7 +8,7 @@
       "name": "debug sessions",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/main.py",
+      "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
       "args": ["sessions", "2023", "1", "5"]
     },
@@ -16,7 +16,7 @@
       "name": "debug weekends",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/main.py",
+      "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
       "args": ["weekends", "2023", "1"]
     },
@@ -24,7 +24,7 @@
       "name": "debug seasons",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/main.py",
+      "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
       "args": ["seasons", "2023"]
     }

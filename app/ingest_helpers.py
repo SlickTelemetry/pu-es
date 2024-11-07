@@ -2,10 +2,23 @@ import datetime
 import uuid
 
 import fastf1
+import fastf1.core
 import pandas as pd
 from rich.progress import BarColumn, Progress, TextColumn
 
-from app.constants import TELEMETRY_DATA_UPLOAD_BATCH_SIZE
+from app.constants import (
+    CIRCUITS_TABLE,
+    CONSTRUCTORS_TABLE,
+    DRIVER_SESSIONS_TABLE,
+    DRIVERS_TABLE,
+    EVENTS_TABLE,
+    LAPS_TABLE,
+    RESULTS_TABLE,
+    SESSIONS_TABLE,
+    TELEMETRY_DATA_UPLOAD_BATCH_SIZE,
+    TRACK_STATUS_TABLE,
+    WEATHER_TABLE,
+)
 from app.db_clients import SupabaseClient
 from logger import logger
 
@@ -36,7 +49,7 @@ from .utils import (
 )
 
 
-def load_session_data(year, grand_prix, session_number):
+def load_session_data(year: int, grand_prix: int, session_number: int):
     """
     Load session data for a given year, grand prix, and session number.
 
@@ -65,7 +78,7 @@ def load_session_data(year, grand_prix, session_number):
         exit(1)
 
 
-def insert_event_data(session):
+def insert_event_data(session: fastf1.core.Session):
     """
     Insert event data into the events table.
 
@@ -82,10 +95,10 @@ def insert_event_data(session):
     year = int(event_date.year)
 
     # Check for existing event
-    existing_event = find_in_table("events", "date", date_str)
+    existing_event = find_in_table(EVENTS_TABLE, "date", date_str)
     if existing_event and date_str:
         logger.warning(f"Event on {date_str} already exists.")
-        return existing_event[0]["id"]
+        return str(existing_event[0]["id"])
     else:
         event_data = Event(
             id=event_id,
@@ -99,11 +112,11 @@ def insert_event_data(session):
             format=session.event["EventFormat"],
             f1_api_support=session.event["F1ApiSupport"],
         )
-        insert_into_table("events", event_data.model_dump())
+        insert_into_table(EVENTS_TABLE, event_data.model_dump())
         return event_id
 
 
-def insert_circuit_data(session):
+def insert_circuit_data(session: fastf1.core.Session):
     """
     Inserts circuit data into the database.
 
@@ -118,11 +131,11 @@ def insert_circuit_data(session):
     circuit_key = session.session_info["Meeting"]["Circuit"]["Key"]
 
     # Check if circuit already exists
-    existing_circuit = find_in_table("circuits", "f1_key", circuit_key)
+    existing_circuit = find_in_table(CIRCUITS_TABLE, "f1_key", circuit_key)
 
     if existing_circuit:
         logger.warning(f"Circuit with F1 key {circuit_key} already exists.")
-        return existing_circuit[0]["id"]
+        return str(existing_circuit[0]["id"])
     else:
         # Insert into 'circuits' table
         circuit_data = Circuit(
@@ -132,11 +145,11 @@ def insert_circuit_data(session):
             country=session.event["Country"],
             location=session.event["Location"],
         )
-        insert_into_table("circuits", circuit_data.model_dump())
+        insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
         return circuit_id
 
 
-def insert_session_data(session, event_id, circuit_id):
+def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id: str):
     """
     Insert session data into the database.
 
@@ -168,12 +181,12 @@ def insert_session_data(session, event_id, circuit_id):
         event_id=event_id,
         circuit_id=circuit_id,
     )
-    insert_into_table("sessions", session_data.model_dump())
+    insert_into_table(SESSIONS_TABLE, session_data.model_dump())
 
     return session_id
 
 
-def insert_drivers_and_sessions(session, session_id):
+def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     """
     Inserts drivers and driver sessions into the database.
 
@@ -197,7 +210,7 @@ def insert_drivers_and_sessions(session, session_id):
         driver_map[drv] = driver_id  # Map for later use
 
         # Check if driver already exists
-        existing_driver = find_in_table("drivers", "ergast_id", driver_info["DriverId"])
+        existing_driver = find_in_table(DRIVERS_TABLE, "ergast_id", driver_info["DriverId"])
 
         if existing_driver:
             driver_id = existing_driver[0]["id"]
@@ -219,7 +232,7 @@ def insert_drivers_and_sessions(session, session_id):
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
             )
-            insert_into_table("drivers", driver_data.model_dump())
+            insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
 
         # Insert into 'driver_sessions' table
         driver_session_id = str(uuid.uuid4())
@@ -229,13 +242,13 @@ def insert_drivers_and_sessions(session, session_id):
             session_id=session_id,
             constructor_id=None,  # Will handle constructors next
         )
-        insert_into_table("driver_sessions", driver_session_data.model_dump())
+        insert_into_table(DRIVER_SESSIONS_TABLE, driver_session_data.model_dump())
         driver_session_map[drv] = driver_session_id
 
     return driver_map, driver_session_map
 
 
-def insert_constructors(session):
+def insert_constructors(session: fastf1.core.Session):
     """
     Insert constructors into the 'constructors' table.
 
@@ -260,7 +273,7 @@ def insert_constructors(session):
         ergast_id = constructor_row.get("TeamId", None)
 
         # Check if constructor already exists
-        existing_constructor = find_in_table("constructors", "ergast_id", ergast_id)
+        existing_constructor = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", ergast_id)
 
         if existing_constructor:
             constructor_map[constructor_name] = existing_constructor[0]["id"]
@@ -280,12 +293,14 @@ def insert_constructors(session):
 
     # bulk insert if there are any new constructors
     if len(constructor_data_list) > 0:
-        insert_into_table("constructors", constructor_data_list)
+        insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
 
     return constructor_map
 
 
-def update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map):
+def update_driver_sessions_with_constructor(
+    session: fastf1.core.Session, session_id: str, driver_map: dict, constructor_map: dict
+):
     """
     Updates the 'driver_sessions' table with the corresponding constructor_id for each driver in the session.
 
@@ -312,7 +327,7 @@ def update_driver_sessions_with_constructor(session, session_id, driver_map, con
         # Update 'driver_sessions' table
         try:
             response = (
-                supabase.table("driver_sessions")
+                supabase.table(DRIVER_SESSIONS_TABLE)
                 .update({"constructor_id": constructor_id})
                 .eq("driver_id", driver_id)
                 .eq("session_id", session_id)
@@ -326,7 +341,7 @@ def update_driver_sessions_with_constructor(session, session_id, driver_map, con
             logger.error(f"Exception when updating driver_sessions: {e}")
 
 
-def insert_results(session, driver_session_map):
+def insert_results(session: fastf1.core.Session, driver_session_map: dict):
     """
     Inserts the results data into the 'results' table.
 
@@ -345,7 +360,7 @@ def insert_results(session, driver_session_map):
     results_list = []
     for _, result in session.results.iterrows():
         result_id = str(uuid.uuid4())
-        driver_session_id = driver_session_map.get(result["DriverNumber"])
+        driver_session_id = str(driver_session_map.get(result["DriverNumber"]))
 
         result_data = Result(
             id=result_id,
@@ -363,16 +378,15 @@ def insert_results(session, driver_session_map):
         results_list.append(result_data.model_dump())
 
     # bulk insert
-    insert_into_table("results", results_list)
+    insert_into_table(RESULTS_TABLE, results_list)
 
 
-def insert_laps_data(session, driver_map, driver_session_map):
+def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
     """
     Insert laps data into the database.
 
     Args:
     - session (Session): The session object containing laps data.
-    - driver_map (dict): A dictionary mapping driver numbers to driver objects.
     - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
 
     Returns:
@@ -389,7 +403,7 @@ def insert_laps_data(session, driver_map, driver_session_map):
     for _, lap in laps.iterrows():
         lap_id = str(uuid.uuid4())
         driver_number = lap["DriverNumber"]
-        driver_session_id = driver_session_map.get(driver_number)
+        driver_session_id = str(driver_session_map.get(driver_number))
 
         lap_data = Lap(
             id=lap_id,
@@ -419,10 +433,10 @@ def insert_laps_data(session, driver_map, driver_session_map):
         lap_data_list.append(lap_data.model_dump())
 
     # bulk insert
-    insert_into_table("laps", lap_data_list)
+    insert_into_table(LAPS_TABLE, lap_data_list)
 
 
-def insert_weather_data(session, session_id):
+def insert_weather_data(session: fastf1.core.Session, session_id: str):
     """
     Insert weather data into the database.
 
@@ -458,16 +472,15 @@ def insert_weather_data(session, session_id):
         weather_data_list.append(weather_data.model_dump())
 
     # bulk insert
-    insert_into_table("weather_data", weather_data_list)
+    insert_into_table(WEATHER_TABLE, weather_data_list)
 
 
-def insert_telemetry_data(session, driver_map, driver_session_map):
+def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict):
     """
     Insert telemetry data into the database.
 
     Args:
     - session (Session): The session object containing the telemetry data.
-    - driver_map (dict): A dictionary mapping driver names to driver objects.
     - driver_session_map (dict): A dictionary mapping driver objects to session IDs.
 
     Returns:
@@ -553,7 +566,7 @@ def insert_telemetry_data(session, driver_map, driver_session_map):
             telemetry_data_list = []
 
 
-def insert_track_status(session, session_id):
+def insert_track_status(session: fastf1.core.Session, session_id: str):
     """
     Insert track status data into the database.
 
@@ -582,10 +595,10 @@ def insert_track_status(session, session_id):
         track_status_list.append(track_status_data.model_dump())
 
     # bulk insert
-    insert_into_table("track_status", track_status_list)
+    insert_into_table(TRACK_STATUS_TABLE, track_status_list)
 
 
-def insert_race_control_messages(session, session_id):
+def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
     """
     Inserts race control messages into the database.
 

@@ -1,7 +1,7 @@
 import logging
 import math
 from io import StringIO
-from typing import List
+from typing import List, Union
 
 import fastf1
 import pandas as pd
@@ -9,6 +9,7 @@ import psycopg2
 import typer
 from psycopg2 import sql
 
+from app.constants import EVENTS_TABLE, TELEMETRY_TABLE
 from app.db_clients import DatabaseConnection, SupabaseClient
 from logger import logger
 
@@ -62,7 +63,7 @@ def verify_database_access():
     supabase = supabase = SupabaseClient.get_client()
     try:
         # Perform a simple query to check if the database is accessible
-        supabase.table("events").select("*").limit(1).execute()
+        supabase.table(EVENTS_TABLE).select("*").limit(1).execute()
     except Exception as e:
         logging.error(f"Database is not accessible: {e}")
 
@@ -134,7 +135,7 @@ def working_state():
             conn.close()
 
 
-def check_round_validity(year, round):
+def check_round_validity(year: int, round: int):
     """
     Check the validity of a round for a given year.
 
@@ -150,7 +151,7 @@ def check_round_validity(year, round):
     return 1 <= round <= len(event_schedule)
 
 
-def check_round_exists(year, grand_prix):
+def check_round_exists(year: int, grand_prix: int):
     """
     Check if a round exists for a given year and grand prix.
 
@@ -171,7 +172,7 @@ def check_round_exists(year, grand_prix):
         return False
 
 
-def find_in_table(table_name, column_name, value):
+def find_in_table(table_name: str, column_name: str, value: str):
     """
     Find rows in a table based on a specific column value.
 
@@ -201,13 +202,13 @@ def find_in_table(table_name, column_name, value):
         raise e
 
 
-def insert_into_table(table_name, data):
+def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
     """
     Insert data into the specified table.
 
     Args:
     - table_name (str): The name of the table to insert data into.
-    - data (dict | list(dict)): The data to be inserted into the table.
+    - data (dict | list[dict]): The data to be inserted into the table.
 
     Returns:
     - None
@@ -229,7 +230,7 @@ def insert_into_table(table_name, data):
         raise e
 
 
-def bulk_insert_telemetry_data(telemetry_data_list):
+def bulk_insert_telemetry_data(telemetry_data_list: list):
     """
     Bulk insert telemetry data into the "telemetry" table using COPY.
 
@@ -281,7 +282,7 @@ def bulk_insert_telemetry_data(telemetry_data_list):
         # Specify the columns in the order they appear in the buffer
         cursor.copy_from(
             buffer,
-            "telemetry",
+            TELEMETRY_TABLE,
             sep="\t",
             null="\\N",
             columns=(

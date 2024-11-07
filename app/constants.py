@@ -16,3 +16,17 @@ MIN_GPS = 1
 MAX_GPS = 24
 MIN_SESSIONS = 1
 MAX_SESSIONS = 5
+FASTF1_CACHE_DIR = "fastf1-cache"
+
+# Tables
+EVENTS_TABLE = "events"
+CIRCUITS_TABLE = "circuits"
+SESSIONS_TABLE = "sessions"
+DRIVERS_TABLE = "drivers"
+DRIVER_SESSIONS_TABLE = "driver_sessions"
+CONSTRUCTORS_TABLE = "constructors"
+RESULTS_TABLE = "results"
+LAPS_TABLE = "laps"
+WEATHER_TABLE = "weather_data"
+TELEMETRY_TABLE = "telemetry"
+TRACK_STATUS_TABLE = "track_status"

@@ -1,10 +1,12 @@
 import logging
+import os
 import time
 from typing import List, Optional, Union
 
 import fastf1
 import fastf1.logger
 
+from app.constants import FASTF1_CACHE_DIR
 from app.db_clients import DatabaseConnection
 from app.ingest_helpers import (
     insert_circuit_data,
@@ -45,11 +47,15 @@ def main(
     - None
     """
 
-    # Enable Fast-F1 cache (optional but recommended for faster data retrieval)
-    fastf1.Cache.enable_cache("fastf1-cache")
+    # Ensure the fastf1-cache directory exists
+    if not os.path.exists(FASTF1_CACHE_DIR):
+        os.makedirs(FASTF1_CACHE_DIR)
+
+    # Enable Fast-F1 cache
+    fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
     fastf1.logger.set_log_level(logging.ERROR)
 
-    def process_session(session):
+    def process_session(session: fastf1.core.Session):
         """
         Processes the given session data and inserts it into the respective database tables.
 
@@ -81,13 +87,13 @@ def main(
             insert_results(session, driver_session_map)
 
             # Insert laps data
-            insert_laps_data(session, driver_map, driver_session_map)
+            insert_laps_data(session, driver_session_map)
 
             # Insert weather data
             insert_weather_data(session, session_id)
 
             # Insert telemetry data
-            insert_telemetry_data(session, driver_map, driver_session_map)
+            insert_telemetry_data(session, driver_session_map)
 
             # Insert track status data
             insert_track_status(session, session_id)
@@ -95,7 +101,9 @@ def main(
             # Insert race control messages
             insert_race_control_messages(session, session_id)
 
-    def process_grand_prix_year(year, grand_prix, session_number):
+    def process_grand_prix_year(
+        year: int, grand_prix: Optional[Union[int, List[int]]], session_number: Optional[Union[int, List[int]]]
+    ):
         """
         Handles processing for a specific year, grand prix, and session.
 
@@ -118,7 +126,7 @@ def main(
             for gp in range(1, len(event_schedule) + 1):
                 process_sessions_for_grand_prix(year, gp, session_number)
 
-    def process_sessions_for_grand_prix(year, grand_prix, session_number):
+    def process_sessions_for_grand_prix(year: int, grand_prix: int, session_number: Optional[Union[int, List[int]]]):
         """
         Processes sessions for a specific grand prix and session number or all sessions.
 
