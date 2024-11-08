@@ -1,3 +1,13 @@
+## 0.8.5 (2024-11-08)
+
+### Fix
+
+- **laps**: incorrect total laps
+
+### Refactor
+
+- **utils**: extract directory deletion logic
+
 ## 0.8.4 (2024-11-07)
 
 ### Refactor
