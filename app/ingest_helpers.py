@@ -177,7 +177,7 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
         scheduled_start_time_utc=scheduled_start_utc.isoformat(),
         scheduled_laps=int(session.event.get("NumberOfLaps", 0)),
         start_time=scheduled_start.isoformat(),
-        total_laps=int(session.laps["LapNumber"].max()) if not session.laps.empty else 0,
+        total_laps=session.total_laps,
         event_id=event_id,
         circuit_id=circuit_id,
     )
