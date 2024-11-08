@@ -334,3 +334,24 @@ def validate_unique_list_items(value: List[int]) -> List[int]:
     if len(value) != len(set(value)):
         raise typer.BadParameter("Numbers must be unique.")
     return value
+
+
+def delete_directory(directory_path: str):
+    """
+    Deletes the provided directory.
+
+    Raises:
+    - Exception: If the directory cannot be deleted.
+    """
+
+    import os
+    import shutil
+
+    try:
+        if os.path.exists(directory_path) and os.path.isdir(directory_path):
+            shutil.rmtree(directory_path)
+            typer.echo(f"Deleted {directory_path}")
+        else:
+            typer.echo(f"{directory_path} does not exist")
+    except Exception as e:
+        typer.echo(f"Failed to delete {directory_path}. Reason: {e}")

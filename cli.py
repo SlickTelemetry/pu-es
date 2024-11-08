@@ -5,6 +5,8 @@ import typer
 from app import __version__
 from app.app import main as app_main
 from app.constants import (
+    DB_VOLUME_DIR,
+    FASTF1_CACHE_DIR,
     MAX_GPS,
     MAX_SESSIONS,
     MAX_YEAR,
@@ -12,7 +14,7 @@ from app.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
 )
-from app.utils import validate_unique_list_items
+from app.utils import delete_directory, validate_unique_list_items
 
 cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
 
@@ -92,7 +94,6 @@ def clean_slate():
     Drop PUES tables and enums.
     """
 
-    # Project
     from app.utils import clean_slate as db_clean_slate
 
     db_clean_slate()
@@ -104,7 +105,6 @@ def working_state():
     Drop PUES tables and enums and then re-create them.
     """
 
-    # Project
     from app.utils import working_state as db_working_state
 
     db_working_state()
@@ -116,22 +116,7 @@ def clear_fastf1_cache():
     Clear FastF1 cache.
     """
 
-    # Built-in
-    import os
-    import shutil
-
-    cache_dir = "fastf1-cache"
-
-    if os.path.exists(cache_dir) and os.path.isdir(cache_dir):
-        for filename in os.listdir(cache_dir):
-            file_path = os.path.join(cache_dir, filename)
-            try:
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    shutil.rmtree(file_path)
-            except Exception as e:
-                typer.echo(f"Failed to delete {file_path}. Reason: {e}")
+    delete_directory(FASTF1_CACHE_DIR)
 
 
 @cli.command()
@@ -140,20 +125,7 @@ def delete_database_volume():
     Delete the `docker/volumes/db/data` directory.
     """
 
-    # Built-in
-    import os
-    import shutil
-
-    db_volume_dir = "docker/volumes/db/data"
-
-    try:
-        if os.path.exists(db_volume_dir) and os.path.isdir(db_volume_dir):
-            shutil.rmtree(db_volume_dir)
-            typer.echo(f"Deleted {db_volume_dir}")
-        else:
-            typer.echo(f"{db_volume_dir} does not exist")
-    except Exception as e:
-        typer.echo(f"Failed to delete {db_volume_dir}. Reason: {e}")
+    delete_directory(DB_VOLUME_DIR)
 
 
 if __name__ == "__main__":
