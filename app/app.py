@@ -6,7 +6,7 @@ from typing import List, Optional, Union
 import fastf1
 import fastf1.logger
 
-from app.constants import FASTF1_CACHE_DIR
+from app.constants import FASTF1_CACHE_DIR, SESSIONS_TABLE
 from app.db_clients import DatabaseConnection
 from app.ingest_helpers import (
     insert_circuit_data,
@@ -23,6 +23,7 @@ from app.ingest_helpers import (
     load_session_data,
     update_driver_sessions_with_constructor,
 )
+from app.utils import delete_session_data, find_in_table
 from logger import logger
 
 
@@ -31,6 +32,7 @@ def main(
     grand_prix: Optional[Union[int, List[int]]] = None,
     session_number: Optional[Union[int, List[int]]] = None,
     cache_only: bool = False,
+    force_update: bool = False,
 ):
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
@@ -49,7 +51,10 @@ def main(
         os.makedirs(FASTF1_CACHE_DIR)
 
     # Enable Fast-F1 cache
-    fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
+    if force_update:
+        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=True)
+    else:
+        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
     fastf1.logger.set_log_level(logging.ERROR)
 
     def process_session(session: fastf1.core.Session):
@@ -61,6 +66,20 @@ def main(
         """
 
         if session is not None:
+            # Check if the session is already in the database
+            existing_session = find_in_table(SESSIONS_TABLE, "name", session.name)
+            if existing_session:
+                logger.warning(f"Session {session.name} already exists in the database. Skipping ingestion.")
+                return
+
+            if force_update:
+                # Retrieve session_id from the database
+                existing_session = find_in_table(SESSIONS_TABLE, "name", session.name)
+                if existing_session:
+                    session_id = existing_session[0]["id"]
+                    # Delete existing session data
+                    delete_session_data(session_id)
+
             # Insert data into 'events' table
             event_id = insert_event_data(session)
 

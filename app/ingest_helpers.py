@@ -96,7 +96,8 @@ def insert_event_data(session: fastf1.core.Session):
 
     # Check for existing event
     existing_event = find_in_table(EVENTS_TABLE, "date", date_str)
-    if existing_event and date_str:
+
+    if existing_event and len(existing_event) > 0:
         logger.warning(f"Event on {date_str} already exists.")
         return str(existing_event[0]["id"])
     else:
@@ -133,7 +134,7 @@ def insert_circuit_data(session: fastf1.core.Session):
     # Check if circuit already exists
     existing_circuit = find_in_table(CIRCUITS_TABLE, "f1_key", circuit_key)
 
-    if existing_circuit:
+    if existing_circuit and len(existing_circuit) > 0:
         logger.warning(f"Circuit with F1 key {circuit_key} already exists.")
         return str(existing_circuit[0]["id"])
     else:
@@ -212,7 +213,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         # Check if driver already exists
         existing_driver = find_in_table(DRIVERS_TABLE, "ergast_id", driver_info["DriverId"])
 
-        if existing_driver:
+        if existing_driver and len(existing_driver) > 0:
             driver_id = existing_driver[0]["id"]
             driver_map[drv] = driver_id
             logger.warning(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
@@ -275,7 +276,7 @@ def insert_constructors(session: fastf1.core.Session):
         # Check if constructor already exists
         existing_constructor = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", ergast_id)
 
-        if existing_constructor:
+        if existing_constructor and len(existing_constructor) > 0:
             constructor_map[constructor_name] = existing_constructor[0]["id"]
             logger.warning(f"Constructor with ergast_id {ergast_id} already exists.")
         else:

@@ -91,8 +91,7 @@ def clean_slate():
     finally:
         if cursor:
             cursor.close()
-        if conn:
-            conn.close()
+        DatabaseConnection.close_connection()
 
 
 def working_state():
@@ -128,8 +127,7 @@ def working_state():
     finally:
         if cursor:
             cursor.close()
-        if conn:
-            conn.close()
+        DatabaseConnection.close_connection()
 
 
 def check_round_validity(year: int, round: int):
@@ -346,3 +344,54 @@ def delete_directory(directory_path: str):
             typer.echo(f"{directory_path} does not exist")
     except Exception as e:
         typer.echo(f"Failed to delete {directory_path}. Reason: {e}")
+
+
+def delete_session_data(session_id: str):
+    try:
+        # Establish a connection to the database
+        conn = DatabaseConnection.get_connection()
+        cursor = conn.cursor()
+
+        # Define the tables and their dependencies
+        dependent_tables = [
+            "telemetry",
+            "laps",
+            "results",
+            "driver_sessions",
+            "track_status",
+            "race_control_messages",
+            "weather_data",
+        ]
+
+        # Delete entries in dependent tables
+        for table in dependent_tables:
+            query = sql.SQL("DELETE FROM {} WHERE session_id = %s").format(sql.Identifier(table))
+            cursor.execute(query, (session_id,))
+
+        # Delete the session itself
+        cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
+
+        # Optionally, delete related events, circuits, drivers, and constructors if no longer needed
+        # This assumes you have logic to determine if they are still referenced elsewhere
+        # cursor.execute("DELETE FROM events WHERE id = (SELECT event_id FROM sessions WHERE id = %s)", (session_id,))
+        # cursor.execute("DELETE FROM circuits WHERE id = (SELECT circuit_id FROM sessions WHERE id = %s)", (session_id,))  # noqa: E501 TODO: remove noqa
+        # cursor.execute(
+        #     "DELETE FROM drivers WHERE id IN (SELECT driver_id FROM driver_sessions WHERE session_id = %s)",
+        #     (session_id,),
+        # )
+        # cursor.execute(
+        #     "DELETE FROM constructors WHERE id IN (SELECT constructor_id FROM driver_sessions WHERE session_id = %s)",
+        #     (session_id,),
+        # )
+
+        # Commit the transaction
+        conn.commit()
+        logger.info(f"Deleted all entries related to session_id: {session_id}")
+
+    except (Exception, psycopg2.DatabaseError) as error:
+        logger.error(f"Error: {error}")
+        conn.rollback()
+    finally:
+        if cursor:
+            cursor.close()
+        DatabaseConnection.close_connection()

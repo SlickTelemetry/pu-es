@@ -19,7 +19,7 @@ from app.utils import delete_directory, validate_unique_list_items
 cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
 
 
-@cli.command()
+@cli.command(no_args_is_help=True)
 def sessions(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gp: Annotated[
@@ -38,14 +38,18 @@ def sessions(
     cache_only: Annotated[
         bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
     ] = False,
+    force_update: Annotated[
+        bool,
+        typer.Option(help="Force update FastF1 cache and database entries", rich_help_panel="Customization and Utils"),
+    ] = False,
 ):
     """
     Populate data for specific sessions in a weekend in a season.
     """
-    app_main(year, gp, sessions, cache_only=cache_only)
+    app_main(year, gp, sessions, cache_only=cache_only, force_update=force_update)
 
 
-@cli.command()
+@cli.command(no_args_is_help=True)
 def weekends(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gps: Annotated[
@@ -60,14 +64,18 @@ def weekends(
     cache_only: Annotated[
         bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
     ] = False,
+    force_update: Annotated[
+        bool,
+        typer.Option(help="Force update FastF1 cache and database entries", rich_help_panel="Customization and Utils"),
+    ] = False,
 ):
     """
     Populate data for specific weekends in a season.
     """
-    app_main(year, gps, cache_only=cache_only)
+    app_main(year, gps, cache_only=cache_only, force_update=force_update)
 
 
-@cli.command()
+@cli.command(no_args_is_help=True)
 def seasons(
     years: Annotated[
         List[int],
@@ -81,11 +89,15 @@ def seasons(
     cache_only: Annotated[
         bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
     ] = False,
+    force_update: Annotated[
+        bool,
+        typer.Option(help="Force update FastF1 cache and database entries", rich_help_panel="Customization and Utils"),
+    ] = False,
 ):
     """
     Populate data for specific seasons.
     """
-    app_main(years, cache_only=cache_only)
+    app_main(years, cache_only=cache_only, force_update=force_update)
 
 
 @cli.command()
