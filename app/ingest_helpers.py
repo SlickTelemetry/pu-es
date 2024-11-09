@@ -54,12 +54,12 @@ def load_session_data(year: int, grand_prix: int, session_number: int):
     Load session data for a given year, grand prix, and session number.
 
     Args:
-    - year (int): The year of the session.
-    - grand_prix (int): The name of the grand prix.
-    - session_number (int): The number of the session.
+    - year: The year of the session.
+    - grand_prix: The name of the grand prix.
+    - session_number: The number of the session.
 
     Returns:
-    - Session: The loaded session data.
+    - session: The loaded session data.
 
     Raises:
     - Exception: If there is an error while loading the session data.
@@ -83,10 +83,10 @@ def insert_event_data(session: fastf1.core.Session):
     Insert event data into the events table.
 
     Args:
-    - session (Session): The session object containing event data.
+    - session: The session object containing event data.
 
     Returns:
-    - str: The generated event ID.
+    - event_id: The generated event ID.
     """
 
     event_id = str(uuid.uuid4())
@@ -121,10 +121,10 @@ def insert_circuit_data(session: fastf1.core.Session):
     Inserts circuit data into the database.
 
     Args:
-    - session (Session): The session object containing the circuit information.
+    - session: The session object containing the circuit information.
 
     Returns:
-    - str: The ID of the inserted circuit.
+    - circuit_id: The ID of the inserted circuit.
     """
 
     circuit_id = str(uuid.uuid4())
@@ -154,12 +154,12 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
     Insert session data into the database.
 
     Args:
-    - session (Session): The session object containing the session data.
-    - event_id (str): The ID of the event associated with the session.
-    - circuit_id (str): The ID of the circuit associated with the session.
+    - session: The session object containing the session data.
+    - event_id: The ID of the event associated with the session.
+    - circuit_id: The ID of the circuit associated with the session.
 
     Returns:
-    - str: The ID of the inserted session.
+    - session_id: The ID of the inserted session.
     """
 
     session_id = str(uuid.uuid4())
@@ -191,11 +191,11 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     Inserts drivers and driver sessions into the database.
 
     Args:
-    - session (Session): The session object.
-    - session_id (str): The ID of the session.
+    - session: The session object.
+    - session_id: The ID of the session.
 
     Returns:
-    - Tuple[Dict[int, str], Dict[int, str]]: A tuple containing two dictionaries.
+    - (driver_map, driver_session_map): A tuple containing two dictionaries.
         - The first dictionary maps driver numbers to driver IDs.
         - The second dictionary maps driver numbers to driver session IDs.
     """
@@ -253,10 +253,10 @@ def insert_constructors(session: fastf1.core.Session):
     Insert constructors into the 'constructors' table.
 
     Args:
-    - session (Session): The session object containing the results.
+    - session: The session object containing the results.
 
     Returns:
-    - dict: A dictionary mapping constructor names to constructor IDs.
+    - constructor_map: A dictionary mapping constructor names to constructor IDs.
     """
 
     constructors = session.results["TeamName"].unique()
@@ -305,12 +305,9 @@ def update_driver_sessions_with_constructor(
     Updates the 'driver_sessions' table with the corresponding constructor_id for each driver in the session.
 
     Args:
-    - session (Session): The session object containing the drivers.
-    - driver_map (dict): A dictionary mapping driver names to driver IDs.
-    - constructor_map (dict): A dictionary mapping constructor names to constructor IDs.
-
-    Returns:
-    - None
+    - session: The session object containing the drivers.
+    - driver_map: A dictionary mapping driver names to driver IDs.
+    - constructor_map: A dictionary mapping constructor names to constructor IDs.
 
     Raises:
     - Exception: If an error occurs while updating the 'driver_sessions' table.
@@ -346,11 +343,8 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
     Inserts the results data into the 'results' table.
 
     Args:
-    - session (Session): The session data.
-    - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
-
-    Returns:
-    - None
+    - session: The session data.
+    - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
     """
 
     if session.results.empty:
@@ -386,11 +380,8 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
     Insert laps data into the database.
 
     Args:
-    - session (Session): The session object containing laps data.
-    - driver_session_map (dict): A dictionary mapping driver numbers to driver session IDs.
-
-    Returns:
-    - None
+    - session: The session object containing laps data.
+    - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
     """
 
     laps = session.laps
@@ -440,12 +431,9 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
     """
     Insert weather data into the database.
 
-    Parameters:
-    - session (Session): The session object containing weather data.
-    - session_id (str): The ID of the session.
-
-    Returns:
-    - None
+    Args:
+    - session: The session object containing weather data.
+    - session_id: The ID of the session.
     """
 
     weather = session.weather_data
@@ -480,11 +468,8 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     Insert telemetry data into the database.
 
     Args:
-    - session (Session): The session object containing the telemetry data.
-    - driver_session_map (dict): A dictionary mapping driver objects to session IDs.
-
-    Returns:
-    - None
+    - session: The session object containing the telemetry data.
+    - driver_session_map: A dictionary mapping driver objects to session IDs.
     """
 
     telemetry_data_list = []
@@ -571,11 +556,8 @@ def insert_track_status(session: fastf1.core.Session, session_id: str):
     Insert track status data into the database.
 
     Args:
-    - session (Session): The session object containing track status data.
-    - session_id (str): The ID of the session.
-
-    Returns:
-    - None
+    - session: The session object containing track status data.
+    - session_id: The ID of the session.
     """
 
     if session.track_status.empty:
@@ -603,11 +585,8 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
     Inserts race control messages into the database.
 
     Args:
-    - session (Session): The session data containing race control messages.
-    - session_id (str): The ID of the session.
-
-    Returns:
-    - None
+    - session: The session data containing race control messages.
+    - session_id: The ID of the session.
     """
 
     if session.race_control_messages.empty:

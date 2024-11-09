@@ -36,15 +36,12 @@ def main(
     Populates data for a specific session, weekend, or season based on the provided arguments.
 
     Args:
-    - year (Union[int, List[int]]): The year or list of years for the data to be populated.
-    - grand_prix (Optional[Union[int, List[int]]]): The number or list of Grand Prix.
+    - year: The year or list of years for the data to be populated.
+    - grand_prix: The number or list of Grand Prix.
       If not provided, data will be populated for all Grands Prix in the given year(s).
-    - session_number (Optional[Union[int, List[int]]]): The number or list of session numbers.
+    - session_number: The number or list of session numbers.
       If not provided, data will be populated for all sessions in the given Grand Prix.
-    - cache_only (bool): If True, only the Fast-F1 cache will be populated. Default is False.
-
-    Returns:
-    - None
+    - cache_only: If True, only the Fast-F1 cache will be populated. Default is False.
     """
 
     # Ensure the fastf1-cache directory exists
@@ -60,10 +57,7 @@ def main(
         Processes the given session data and inserts it into the respective database tables.
 
         Args:
-        - session (Session): The session data to be processed.
-
-        Returns:
-        - None
+        - session: The session data to be processed.
         """
 
         if session is not None:
@@ -108,9 +102,9 @@ def main(
         Handles processing for a specific year, grand prix, and session.
 
         Args:
-        - year (int): The year of the data to process.
-        - grand_prix (Union[int, List[int]]): Grand Prix number or list of numbers.
-        - session_number (Union[int, List[int]]): Session number or list of numbers.
+        - year: The year of the data to process.
+        - grand_prix: Grand Prix number or list of numbers.
+        - session_number: Session number or list of numbers.
         """
 
         if grand_prix:
@@ -131,9 +125,9 @@ def main(
         Processes sessions for a specific grand prix and session number or all sessions.
 
         Args:
-        - year (int): The year of the data.
-        - grand_prix (int): The number of the Grand Prix.
-        - session_number (Union[int, List[int]]): Session number or list of session numbers.
+        - year: The year of the data.
+        - grand_prix: The number of the Grand Prix.
+        - session_number: Session number or list of session numbers.
         """
 
         if session_number:

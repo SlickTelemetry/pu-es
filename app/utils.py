@@ -19,7 +19,7 @@ def convert_to_milliseconds(time_str: str):
     Converts a time string to milliseconds.
 
     Args:
-    - time_str (str): The time string to be converted.
+    - time_str: The time string to be converted.
 
     Returns:
     - int: The time in milliseconds.
@@ -36,8 +36,8 @@ def validate_float(text: dict, key: str):
     Validates a float value in a dictionary.
 
     Args:
-    - text (dict): The dictionary containing the value to be validated.
-    - key (str): The key of the value to be validated.
+    - text: The dictionary containing the value to be validated.
+    - key: The key of the value to be validated.
 
     Returns:
     - float or None: The validated float value, or None if the value is None or NaN.
@@ -52,9 +52,6 @@ def validate_float(text: dict, key: str):
 def verify_database_access():
     """
     Verifies if the database is accessible by performing a simple query.
-
-    Args:
-    - supabase (Client): An instance of the Supabase client.
 
     Raises:
     - Exception: If the database is not accessible, an exception is logged.
@@ -140,8 +137,8 @@ def check_round_validity(year: int, round: int):
     Check the validity of a round for a given year.
 
     Args:
-    - year (int): The year of the Formula 1 season.
-    - round (int): The round number to check.
+    - year: The year of the Formula 1 season.
+    - round: The round number to check.
 
     Returns:
     - bool: True if the round is valid, False otherwise.
@@ -156,8 +153,8 @@ def check_round_exists(year: int, grand_prix: int):
     Check if a round exists for a given year and grand prix.
 
     Args:
-    - year (int): The year of the round.
-    - grand_prix (int): The name of the grand prix.
+    - year: The year of the round.
+    - grand_prix: The name of the grand prix.
 
     Returns:
     - bool: True if the round exists, False otherwise.
@@ -177,9 +174,9 @@ def find_in_table(table_name: str, column_name: str, value: str):
     Find rows in a table based on a specific column value.
 
     Args:
-    - table_name (str): The name of the table to search in.
-    - column_name (str): The name of the column to search in.
-    - value (str): The value to search for in the specified column.
+    - table_name: The name of the table to search in.
+    - column_name: The name of the column to search in.
+    - value: The value to search for in the specified column.
 
     Returns:
     - List: A list of rows matching the search criteria.
@@ -207,11 +204,8 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
     Insert data into the specified table.
 
     Args:
-    - table_name (str): The name of the table to insert data into.
-    - data (dict | list[dict]): The data to be inserted into the table.
-
-    Returns:
-    - None
+    - table_name: The name of the table to insert data into.
+    - data: The data to be inserted into the table.
 
     Raises:
     - Exception: If an error occurs while inserting data into the table.
@@ -235,10 +229,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     Bulk insert telemetry data into the "telemetry" table using COPY.
 
     Args:
-    - telemetry_data_list (list): A list of dictionaries containing telemetry data.
-
-    Returns:
-    - None
+    - telemetry_data_list: A list of dictionaries containing telemetry data.
 
     Raises:
     - Exception: If the bulk insert fails.
@@ -317,23 +308,23 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
         cursor.close()
 
 
-def validate_unique_list_items(value: List[int]) -> List[int]:
+def validate_unique_list_items(values: List[int]) -> List[int]:
     """
     Validates that all items in the provided list are unique.
 
     Args:
-    - value (List[int]): A list of integers to be validated.
+    - values: A list of integers to be validated.
 
     Returns:
-    - List[int]: The original list if all items are unique.
+    - values: The original list if all items are unique.
 
     Raises:
     - typer.BadParameter: If the list contains duplicate items.
     """
 
-    if len(value) != len(set(value)):
+    if len(values) != len(set(values)):
         raise typer.BadParameter("Numbers must be unique.")
-    return value
+    return values
 
 
 def delete_directory(directory_path: str):
