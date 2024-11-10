@@ -68,17 +68,16 @@ def main(
         if session is not None:
             # Check if the session is already in the database
             existing_session = find_in_table(SESSIONS_TABLE, "name", session.name)
-            if existing_session:
-                logger.warning(f"Session {session.name} already exists in the database. Skipping ingestion.")
-                return
-
-            if force_update:
-                # Retrieve session_id from the database
-                existing_session = find_in_table(SESSIONS_TABLE, "name", session.name)
-                if existing_session:
+            if existing_session and len(existing_session) > 0:
+                if force_update:
+                    # Retrieve session_id from the database
                     session_id = existing_session[0]["id"]
                     # Delete existing session data
                     delete_session_data(session_id)
+                else:
+                    logger.warning(f"Session {session.name} already exists in the database. Skipping ingestion.")
+                    return
+
 
             # Insert data into 'events' table
             event_id = insert_event_data(session)
