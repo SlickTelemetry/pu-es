@@ -371,19 +371,6 @@ def delete_session_data(session_id: str):
         # Delete the session itself
         cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
 
-        # Optionally, delete related events, circuits, drivers, and constructors if no longer needed
-        # This assumes you have logic to determine if they are still referenced elsewhere
-        # cursor.execute("DELETE FROM events WHERE id = (SELECT event_id FROM sessions WHERE id = %s)", (session_id,))
-        # cursor.execute("DELETE FROM circuits WHERE id = (SELECT circuit_id FROM sessions WHERE id = %s)", (session_id,))  # noqa: E501 TODO: remove noqa
-        # cursor.execute(
-        #     "DELETE FROM drivers WHERE id IN (SELECT driver_id FROM driver_sessions WHERE session_id = %s)",
-        #     (session_id,),
-        # )
-        # cursor.execute(
-        #     "DELETE FROM constructors WHERE id IN (SELECT constructor_id FROM driver_sessions WHERE session_id = %s)",
-        #     (session_id,),
-        # )
-
         # Commit the transaction
         conn.commit()
         logger.info(f"Deleted all entries related to session_id: {session_id}")
