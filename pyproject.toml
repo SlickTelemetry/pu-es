@@ -19,7 +19,7 @@ fastf1 = "^3.4.3"
 psycopg2-binary = "^2.9.10"
 python = "3.12.7"
 supabase = "^2.10.0"
-typer = "^0.12.5"
+typer = "^0.13.0"
 
 # Development (common) dependencies
 [tool.poetry.group.dev.dependencies]
