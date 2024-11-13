@@ -1,9 +1,11 @@
 import reflex as rx
 
+from app.components.start_operation_button import start_operation_button
 from app.state import AppState
 
 
 def seasons_section() -> rx.Component:
+    operation_name = "Seasons"
     return rx.vstack(
         rx.hstack(
             rx.heading("Seasons", size="4"),
@@ -13,11 +15,10 @@ def seasons_section() -> rx.Component:
             ),
         ),
         rx.hstack(
-            rx.button(
-                "Start Operation",
+            start_operation_button(operation_name),
+            rx.input(
+                placeholder="Years (e.g., 2020,2023, ...)",
                 disabled=AppState.is_running,
-                on_click=AppState.start_operation,
             ),
-            rx.input(placeholder="Years (e.g., 2020,2023, ...)"),
         ),
     )
