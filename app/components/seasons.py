@@ -1,7 +1,7 @@
 import reflex as rx
 
+from app.components.custom_inputs import seasons_input
 from app.components.start_operation_button import start_operation_button
-from app.state import AppState
 
 
 def seasons_section() -> rx.Component:
@@ -14,11 +14,5 @@ def seasons_section() -> rx.Component:
                 content="Long running operation!",
             ),
         ),
-        rx.hstack(
-            start_operation_button(operation_name),
-            rx.input(
-                placeholder="Years (e.g., 2020,2023, ...)",
-                disabled=AppState.is_running,
-            ),
-        ),
+        rx.hstack(start_operation_button(operation_name), seasons_input()),
     )

@@ -1,5 +1,6 @@
 import reflex as rx
 
+from app.components.custom_inputs import weekends_input
 from app.components.start_operation_button import start_operation_button
 from app.state import AppState
 
@@ -21,9 +22,6 @@ def weekends_section() -> rx.Component:
                 placeholder="Year",
                 disabled=AppState.is_running,
             ),
-            rx.input(
-                placeholder="Weekends (e.g., 1,14,20, ...)",
-                disabled=AppState.is_running,
-            ),
+            weekends_input(),
         ),
     )
