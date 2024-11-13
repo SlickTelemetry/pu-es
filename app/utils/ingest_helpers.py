@@ -6,7 +6,7 @@ import fastf1.core
 import pandas as pd
 from rich.progress import BarColumn, Progress, TextColumn
 
-from app.constants import (
+from app.utils.constants import (
     CIRCUITS_TABLE,
     CONSTRUCTORS_TABLE,
     DRIVER_SESSIONS_TABLE,
@@ -19,10 +19,10 @@ from app.constants import (
     TRACK_STATUS_TABLE,
     WEATHER_TABLE,
 )
-from app.db_clients import SupabaseClient
+from app.utils.db_clients import SupabaseClient
 from logger import logger
 
-from .models import (
+from ..models import (
     Circuit,
     Constructor,
     Driver,

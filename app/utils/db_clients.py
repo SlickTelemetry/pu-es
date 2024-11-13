@@ -4,7 +4,7 @@ import psycopg2
 from psycopg2.extensions import connection as Connection
 from supabase import Client, create_client
 
-from app.constants import SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
+from app.utils.constants import SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
 
 
 class SupabaseClient:

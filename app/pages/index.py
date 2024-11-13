@@ -1,0 +1,30 @@
+import reflex as rx
+
+from app.components.logs import logs_section
+from app.components.seasons import seasons_section
+from app.components.sessions import sessions_section
+from app.components.weekends import weekends_section
+
+
+@rx.page(
+    title="Slickery & Chicanery!",
+    description="SlickTelemetry data ingestion tool.",
+)
+def index() -> rx.Component:
+    return rx.container(
+        rx.color_mode.button(position="top-right"),
+        rx.vstack(
+            rx.heading("Slickery & Chicanery!", size="8"),
+            rx.text("SlickTelemetry data ingestion tool."),
+            sessions_section(),
+            rx.divider(),
+            weekends_section(),
+            rx.divider(),
+            seasons_section(),
+            rx.divider(),
+            logs_section(),
+            spacing="5",
+            justify="center",
+            min_height="85vh",
+        ),
+    )

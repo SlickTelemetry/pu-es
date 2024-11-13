@@ -6,9 +6,9 @@ from typing import List, Optional, Union
 import fastf1
 import fastf1.logger
 
-from app.constants import FASTF1_CACHE_DIR, SESSIONS_TABLE
-from app.db_clients import DatabaseConnection
-from app.ingest_helpers import (
+from app.utils.constants import FASTF1_CACHE_DIR, SESSIONS_TABLE
+from app.utils.db_clients import DatabaseConnection
+from app.utils.ingest_helpers import (
     insert_circuit_data,
     insert_constructors,
     insert_drivers_and_sessions,
@@ -23,7 +23,7 @@ from app.ingest_helpers import (
     load_session_data,
     update_driver_sessions_with_constructor,
 )
-from app.utils import delete_session_data, find_in_table
+from app.utils.utils import delete_session_data, find_in_table
 from logger import logger
 
 

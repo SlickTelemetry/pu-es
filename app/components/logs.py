@@ -21,4 +21,5 @@ def logs_section() -> rx.Component:
             rows="10",
             width="100%",
         ),
+        width="100%",
     )

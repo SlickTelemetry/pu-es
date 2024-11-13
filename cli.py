@@ -3,7 +3,8 @@ from typing import Annotated, List
 import typer
 
 from app import __version__
-from app.constants import (
+from app.main import main as app_main
+from app.utils.constants import (
     DB_VOLUME_DIR,
     FASTF1_CACHE_DIR,
     MAX_GPS,
@@ -13,8 +14,7 @@ from app.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
 )
-from app.main import main as app_main
-from app.utils import delete_directory, validate_unique_list_items
+from app.utils.utils import delete_directory, validate_unique_list_items
 
 cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
 
@@ -106,7 +106,7 @@ def clean_slate():
     Drop PUES tables and enums.
     """
 
-    from app.utils import clean_slate as db_clean_slate
+    from app.utils.utils import clean_slate as db_clean_slate
 
     db_clean_slate()
 
@@ -117,7 +117,7 @@ def working_state():
     Drop PUES tables and enums and then re-create them.
     """
 
-    from app.utils import working_state as db_working_state
+    from app.utils.utils import working_state as db_working_state
 
     db_working_state()
 
