@@ -168,3 +168,8 @@ newrelic.ini
 
 # FastF1 cache
 fastf1-cache/
+
+# Reflex
+*.db
+assets/external/
+.web

@@ -114,8 +114,7 @@ python cli.py # and away we go
 This app can serve a GUI for the data ingestion tool.
 
 ```sh
-python main.py
-# http://localhost:54321/
+reflex run # http://localhost:54321/
 ```
 
 ## Supabase clean slate
