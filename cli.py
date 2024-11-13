@@ -3,7 +3,6 @@ from typing import Annotated, List
 import typer
 
 from app import __version__
-from app.app import main as app_main
 from app.constants import (
     DB_VOLUME_DIR,
     FASTF1_CACHE_DIR,
@@ -14,6 +13,7 @@ from app.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
 )
+from app.main import main as app_main
 from app.utils import delete_directory, validate_unique_list_items
 
 cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
