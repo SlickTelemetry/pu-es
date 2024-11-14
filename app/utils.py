@@ -347,6 +347,19 @@ def delete_directory(directory_path: str):
 
 
 def delete_session_data(session_id: str):
+    """
+    Deletes all data related to a specific session from the database.
+    This function deletes entries from several dependent tables and the session itself
+    from the 'sessions' table based on the provided session_id. It ensures that all
+    related data is removed to maintain database integrity.
+
+    Args:
+    - session_id: The ID of the session to be deleted.
+
+    Raises:
+    - psycopg2.DatabaseError: If there is an error with the database operation.
+    """
+
     try:
         # Establish a connection to the database
         conn = DatabaseConnection.get_connection()
