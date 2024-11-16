@@ -8,21 +8,30 @@ class AppState(rx.State):
     current_operation: str = ""
     logs: str = ""
 
+    @rx.event(background=True)
+    async def run_operation_from_gui(self, operation_name: str):
+        """
+        Run the operation selected in the GUI.
+        """
+
+        for _ in range(1, 10_000):
+            yield
+
+        async with self:
+            self.finish_operation()
+
     @rx.event
     def start_operation(self, operation_name: str):
         self.is_running = True
         self.current_operation = operation_name
-        self.logs += f"{operation_name} Operation started.\n"
-
-        for _ in range(1, 10_000):
-            yield
-        self.finish_operation()
+        self.logs += f"{self.current_operation} Operation started.\n"
+        return AppState.run_operation_from_gui(operation_name)
 
     @rx.event
     def finish_operation(self):
         self.is_running = False
+        self.logs += f"{self.current_operation} Operation completed.\n"
         self.current_operation = ""
-        self.logs += "Operation completed.\n"
 
     @rx.event
     def clear_logs(self):
