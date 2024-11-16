@@ -10,6 +10,7 @@ authors = ["Slick Telemetry <contact@slicktelemetry.com>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
+docker = "^7.1.0"
 fastapi = { extras = ["standard"], version = "^0.115.4" }
 fastf1 = "^3.4.3"
 psycopg2-binary = "^2.9.10"
