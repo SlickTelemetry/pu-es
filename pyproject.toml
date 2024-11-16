@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "pu-es"
-version = "0.8.5"
+version = "0.8.6"
 description = "Slick Telemetry Database Ingestor"
 authors = ["Slick Telemetry <contact@slicktelemetry.com>"]
 readme = "README.md"
@@ -35,7 +35,7 @@ ruff = "ruff check --fix app main.py cli.py logger.py"
 typings = "mypy app main.py cli.py logger.py"
 
 [tool.commitizen]
-version = "0.8.5"
+version = "0.8.6"
 version_files = [
     "app/__init__.py:__version__",
     "pyproject.toml:version",

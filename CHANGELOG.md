@@ -1,3 +1,9 @@
+## 0.8.6 (2024-11-16)
+
+### Fix
+
+- **docker**: check container status before deleting volume
+
 ## 0.8.5 (2024-11-08)
 
 ### Fix
