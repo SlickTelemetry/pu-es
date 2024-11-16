@@ -1,9 +1,7 @@
-#-->> System <<--------------------------------------------
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
-#-->> Metadata <<------------------------------------------
 [tool.poetry]
 name = "pu-es"
 version = "0.8.5"
@@ -11,8 +9,6 @@ description = "Slick Telemetry Database Ingestor"
 authors = ["Slick Telemetry <contact@slicktelemetry.com>"]
 readme = "README.md"
 
-#-->> Dependencies <<--------------------------------------
-# Main dependencies (required by application)
 [tool.poetry.dependencies]
 fastapi = { extras = ["standard"], version = "^0.115.4" }
 fastf1 = "^3.4.3"
@@ -21,18 +17,15 @@ python = "3.12.7"
 supabase = "^2.10.0"
 typer = "^0.13.0"
 
-# Development (common) dependencies
 [tool.poetry.group.dev.dependencies]
 commitizen = "*"
 pre-commit = "*"
 poethepoet = "*"
 
-# Formatting dependencies
 [tool.poetry.group.lint.dependencies]
 mypy = "*"
 ruff = "*"
 
-#-->> Scripts <<-------------------------------------------
 [tool.poe.tasks]
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
@@ -40,7 +33,6 @@ sanity-check = ["ruff", "typings"]
 ruff = "ruff check --fix app main.py cli.py logger.py"
 typings = "mypy app main.py cli.py logger.py"
 
-#-->> Configuration <<-------------------------------------
 [tool.commitizen]
 version = "0.8.5"
 version_files = [
