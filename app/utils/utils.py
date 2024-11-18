@@ -9,8 +9,8 @@ import psycopg2
 import typer
 from psycopg2 import sql
 
-from app.constants import DB_VOLUME_DIR, EVENTS_TABLE, TELEMETRY_TABLE
-from app.db_clients import DatabaseConnection, SupabaseClient
+from app.utils.constants import DB_VOLUME_DIR, EVENTS_TABLE, TELEMETRY_TABLE
+from app.utils.db_clients import DatabaseConnection, SupabaseClient
 from logger import logger
 
 
