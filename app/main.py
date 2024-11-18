@@ -23,8 +23,8 @@ from app.utils.ingest_helpers import (
     load_session_data,
     update_driver_sessions_with_constructor,
 )
+from app.utils.logger import logger
 from app.utils.utils import delete_session_data, find_in_table
-from logger import logger
 
 
 def main(
