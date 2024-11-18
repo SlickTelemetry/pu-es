@@ -86,11 +86,6 @@ class AppState(rx.State):
                 from app.utils.utils import delete_directory
 
                 delete_directory(FASTF1_CACHE_DIR)
-            case "delete-database-volume":
-                from app.utils.constants import DB_VOLUME_DIR
-                from app.utils.utils import delete_directory
-
-                delete_directory(DB_VOLUME_DIR)
             case _:
                 yield rx.toast.error("Invalid operation selected.")
 

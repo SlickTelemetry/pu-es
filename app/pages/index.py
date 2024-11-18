@@ -33,7 +33,6 @@ def index() -> rx.Component:
                 start_operation_button_danger("clean-slate"),
                 start_operation_button_danger("working-state"),
                 start_operation_button_danger("clear-fastf1-cache"),
-                start_operation_button_danger("delete-database-volume"),
             ),
             rx.divider(),
             logs_section(),
