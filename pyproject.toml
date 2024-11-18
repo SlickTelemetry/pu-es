@@ -31,8 +31,8 @@ ruff = "*"
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
 sanity-check = ["ruff", "typings"]
-ruff = "ruff check --fix app rxconfig.py cli.py logger.py"
-typings = "mypy app rxconfig.py cli.py logger.py"
+ruff = "ruff check --fix app rxconfig.py cli.py"
+typings = "mypy app rxconfig.py cli.py"
 
 [tool.commitizen]
 version = "0.8.6"

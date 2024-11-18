@@ -20,7 +20,7 @@ from app.utils.constants import (
     WEATHER_TABLE,
 )
 from app.utils.db_clients import SupabaseClient
-from logger import logger
+from app.utils.logger import logger
 
 from ..models import (
     Circuit,

@@ -1,4 +1,3 @@
-import logging
 import math
 from io import StringIO
 from typing import List, Union
@@ -11,7 +10,7 @@ from psycopg2 import sql
 
 from app.utils.constants import DB_VOLUME_DIR, EVENTS_TABLE, TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
-from logger import logger
+from app.utils.logger import logger
 
 
 def convert_to_milliseconds(time_str: str):
@@ -62,7 +61,7 @@ def verify_database_access():
         # Perform a simple query to check if the database is accessible
         supabase.table(EVENTS_TABLE).select("*").limit(1).execute()
     except Exception as e:
-        logging.error(f"Database is not accessible: {e}")
+        logger.error(f"Database is not accessible: {e}")
 
 
 def clean_slate():
