@@ -1,6 +1,14 @@
 import reflex as rx
 
-from app.utils.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
+from app.main import main
+from app.utils.constants import (
+    MAX_GPS,
+    MAX_SESSIONS,
+    MAX_YEAR,
+    MIN_GPS,
+    MIN_SESSIONS,
+    MIN_YEAR,
+)
 
 
 class AppState(rx.State):
@@ -14,8 +22,77 @@ class AppState(rx.State):
         Run the operation selected in the GUI.
         """
 
-        for _ in range(1, 10_000):
-            yield
+        match operation_name:
+            case "Sessions":
+                async with self:
+                    sessions_input_state: SessionsInputState = await self.get_state(SessionsInputState)
+                    if sessions_input_state.is_input_error or sessions_input_state.text.strip() == "":
+                        yield rx.toast.error("Invalid sessions input.")
+                    else:
+                        sessions_input = sessions_input_state.text
+                        unique_sessions_input_list = list(set(map(int, sessions_input.split(","))))
+
+                        sessions_year_select_state: SessionsYearSelectState = await self.get_state(
+                            SessionsYearSelectState
+                        )
+                        sessions_weekend_select_state: SessionsWeekendSelectState = await self.get_state(
+                            SessionsWeekendSelectState
+                        )
+                        selected_year = sessions_year_select_state.selected_year
+                        selected_weekend = sessions_weekend_select_state.selected_weekend
+
+                        main(selected_year, selected_weekend, unique_sessions_input_list)
+
+                        yield rx.toast.success("Sessions ingested successfully.")
+            case "Weekends":
+                async with self:
+                    weekends_input_state: WeekendsInputState = await self.get_state(WeekendsInputState)
+                    if weekends_input_state.is_input_error or weekends_input_state.text.strip() == "":
+                        yield rx.toast.error("Invalid weekends input.")
+                    else:
+                        weekends_input = weekends_input_state.text
+                        unique_weekends_input_list = list(set(map(int, weekends_input.split(","))))
+
+                        weekends_year_select_state: WeekendsYearSelectState = await self.get_state(
+                            WeekendsYearSelectState
+                        )
+                        selected_year = weekends_year_select_state.selected_year
+
+                        main(selected_year, unique_weekends_input_list)
+
+                        yield rx.toast.success("Sessions ingested successfully.")
+            case "Seasons":
+                async with self:
+                    seasons_input_state: SeasonsInputState = await self.get_state(SeasonsInputState)
+                    if seasons_input_state.is_input_error or seasons_input_state.text.strip() == "":
+                        yield rx.toast.error("Invalid seasons input.")
+                    else:
+                        seasons_input = seasons_input_state.text
+                        unique_seasons_input_list = list(set(map(int, seasons_input.split(","))))
+
+                        main(unique_seasons_input_list)
+
+                        yield rx.toast.success("Sessions ingested successfully.")
+            case "clean-slate":
+                from app.utils.utils import clean_slate
+
+                clean_slate()
+            case "working-state":
+                from app.utils.utils import working_state
+
+                working_state()
+            case "clear-fastf1-cache":
+                from app.utils.constants import FASTF1_CACHE_DIR
+                from app.utils.utils import delete_directory
+
+                delete_directory(FASTF1_CACHE_DIR)
+            case "delete-database-volume":
+                from app.utils.constants import DB_VOLUME_DIR
+                from app.utils.utils import delete_directory
+
+                delete_directory(DB_VOLUME_DIR)
+            case _:
+                yield rx.toast.error("Invalid operation selected.")
 
         async with self:
             self.finish_operation()
@@ -60,6 +137,22 @@ class SessionsInputState(rx.State):
             self.is_input_error = True
 
 
+class SessionsYearSelectState(rx.State):
+    selected_year: int = MAX_YEAR
+
+    @rx.event
+    async def on_change(self, selected_year: str):
+        self.selected_year = int(selected_year)
+
+
+class SessionsWeekendSelectState(rx.State):
+    selected_weekend: int = MIN_GPS
+
+    @rx.event
+    async def on_change(self, selected_weekend: str):
+        self.selected_weekend = int(selected_weekend)
+
+
 class WeekendsInputState(rx.State):
     text: str = ""
     is_input_error: bool = False
@@ -80,6 +173,14 @@ class WeekendsInputState(rx.State):
             yield rx.toast.error(f"Invalid input. Valid range: [{MIN_GPS} - {MAX_GPS}]")
             self.text = ""
             self.is_input_error = True
+
+
+class WeekendsYearSelectState(rx.State):
+    selected_year: int = MAX_YEAR
+
+    @rx.event
+    async def on_change(self, selected_year: str):
+        self.selected_year = int(selected_year)
 
 
 class SeasonsInputState(rx.State):
