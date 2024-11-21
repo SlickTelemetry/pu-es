@@ -10,12 +10,12 @@ authors = ["Slick Telemetry <contact@slicktelemetry.com>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-fastf1 = "^3.4.3"
+fastf1 = "^3.4.4"
 psycopg2-binary = "^2.9.10"
 python = "3.12.7"
 reflex = "^0.6.5"
 supabase = "^2.10.0"
-typer = "^0.13.0"
+typer = "^0.13.1"
 
 [tool.poetry.group.dev.dependencies]
 commitizen = "*"
