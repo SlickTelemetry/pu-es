@@ -128,10 +128,7 @@ If you find yourself in need of starting from scratch or just need a clean slate
     ```sh
     python cli.py working-state
     ```
-3. Deleting docker data volume
-    ```sh
-    python cli.py delete-database-volume
-    ```
+
 
 ## Contribution Guidelines
 
