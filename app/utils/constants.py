@@ -17,7 +17,6 @@ MAX_GPS = 24
 MIN_SESSIONS = 1
 MAX_SESSIONS = 5
 FASTF1_CACHE_DIR = "fastf1-cache"
-DB_VOLUME_DIR = "docker/volumes/db/data"
 
 # Tables
 EVENTS_TABLE = "events"

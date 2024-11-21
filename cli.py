@@ -5,7 +5,6 @@ import typer
 from app import __version__
 from app.main import main as app_main
 from app.utils.constants import (
-    DB_VOLUME_DIR,
     FASTF1_CACHE_DIR,
     MAX_GPS,
     MAX_SESSIONS,
@@ -129,15 +128,6 @@ def clear_fastf1_cache():
     """
 
     delete_directory(FASTF1_CACHE_DIR)
-
-
-@cli.command()
-def delete_database_volume():
-    """
-    Delete the `docker/volumes/db/data` directory.
-    """
-
-    delete_directory(DB_VOLUME_DIR)
 
 
 if __name__ == "__main__":

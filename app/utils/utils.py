@@ -8,7 +8,7 @@ import psycopg2
 import typer
 from psycopg2 import sql
 
-from app.utils.constants import DB_VOLUME_DIR, EVENTS_TABLE, TELEMETRY_TABLE
+from app.utils.constants import EVENTS_TABLE, TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 from app.utils.logger import logger
 
@@ -328,24 +328,6 @@ def delete_directory(directory_path: str):
     import os
     import shutil
 
-    import docker
-    from docker.errors import NotFound
-
-    # Check if the directory is the database volume directory
-    # If it is, check if the database container is running
-    if directory_path == DB_VOLUME_DIR:
-        client = docker.from_env()  # type: ignore[attr-defined]
-        container_name = "supabase-db"
-
-        try:
-            container = client.containers.get(container_name)
-            if container.status == "running":
-                typer.echo(f"Container '{container_name}' is running. Skipping deletion.")
-                return
-        except NotFound:
-            typer.echo(f"Container '{container_name}' not found. Proceeding with deletion.")
-
-    # Delete the directory
     try:
         if os.path.exists(directory_path) and os.path.isdir(directory_path):
             shutil.rmtree(directory_path)
