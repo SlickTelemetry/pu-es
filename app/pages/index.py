@@ -1,5 +1,6 @@
 import reflex as rx
 
+from app import __version__
 from app.components.logs import logs_section
 from app.components.seasons import seasons_section
 from app.components.sessions import sessions_section
@@ -16,7 +17,7 @@ def index() -> rx.Component:
         rx.color_mode.button(position="top-right"),
         rx.vstack(
             rx.heading("Slickery & Chicanery!", size="8"),
-            rx.text("SlickTelemetry data ingestion tool."),
+            rx.text(f"🏎️ SlickTelemetry data ingestion tool v{__version__} 🏎️"),
             sessions_section(),
             rx.divider(),
             weekends_section(),
