@@ -8,7 +8,7 @@ import psycopg2
 import typer
 from psycopg2 import sql
 
-from app.utils.constants import EVENTS_TABLE, TELEMETRY_TABLE
+from app.utils.constants import TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 from app.utils.logger import logger
 
@@ -48,22 +48,6 @@ def validate_float(text: dict, key: str):
     return value
 
 
-def verify_database_access():
-    """
-    Verifies if the database is accessible by performing a simple query.
-
-    Raises:
-    - Exception: If the database is not accessible, an exception is logged.
-    """
-
-    supabase = supabase = SupabaseClient.get_client()
-    try:
-        # Perform a simple query to check if the database is accessible
-        supabase.table(EVENTS_TABLE).select("*").limit(1).execute()
-    except Exception as e:
-        logger.error(f"Database is not accessible: {e}")
-
-
 def clean_slate():
     """
     Resets the database to a clean state by executing the SQL commands
@@ -74,17 +58,16 @@ def clean_slate():
     connection or execution of the SQL commands.
     """
 
-    conn = None
     try:
         conn = DatabaseConnection.get_connection()
+        if conn is not None:
+            cursor = conn.cursor()
 
-        cursor = conn.cursor()
+            with open("scripts/clean_slate.sql", "r", encoding="utf-8") as file:
+                clean_slate_sql = file.read()
 
-        with open("scripts/clean_slate.sql", "r") as file:
-            clean_slate_sql = file.read()
-
-        cursor.execute(sql.SQL(clean_slate_sql))
-        conn.commit()
+            cursor.execute(sql.SQL(clean_slate_sql))
+            conn.commit()
     except (Exception, psycopg2.DatabaseError) as error:
         print(f"Error: {error}")
     finally:
@@ -103,28 +86,27 @@ def working_state():
     - psycopg2.DatabaseError: If there is an issue with the database connection or execution of SQL scripts.
     """
 
-    conn = None
     try:
         conn = DatabaseConnection.get_connection()
+        if conn is not None:
+            cursor = conn.cursor()
 
-        cursor = conn.cursor()
+            # Run clean_slate.sql
+            with open("scripts/clean_slate.sql", "r", encoding="utf-8") as file:
+                clean_slate_sql = file.read()
+            cursor.execute(sql.SQL(clean_slate_sql))
+            conn.commit()
 
-        # Run clean_slate.sql
-        with open("scripts/clean_slate.sql", "r", encoding="utf-8") as file:
-            clean_slate_sql = file.read()
-        cursor.execute(sql.SQL(clean_slate_sql))
-        conn.commit()
-
-        # Run PUES.sql
-        with open("scripts/PUES.sql", "r", encoding="utf-8") as file:
-            pues_sql = file.read()
-        cursor.execute(sql.SQL(pues_sql))
-        conn.commit()
+            # Run PUES.sql
+            with open("scripts/PUES.sql", "r", encoding="utf-8") as file:
+                pues_sql = file.read()
+            cursor.execute(sql.SQL(pues_sql))
+            conn.commit()
 
     except (Exception, psycopg2.DatabaseError) as error:
         print(f"Error: {error}")
     finally:
-        if cursor:
+        if cursor is not None:
             cursor.close()
         DatabaseConnection.close_connection()
 
@@ -183,17 +165,17 @@ def find_in_table(table_name: str, column_name: str, value: str):
     """
 
     supabase = SupabaseClient.get_client()
-
-    try:
-        response = supabase.table(table_name).select("*").eq(column_name, value).execute()
-        if hasattr(response, "error") and response.error:
-            logger.error(f"Error finding in {table_name}: {response.error}")
-        else:
-            logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
-            return response.data
-    except Exception as e:
-        logger.error(f"Exception when finding in {table_name}: {e}")
-        raise e
+    if supabase is not None:
+        try:
+            response = supabase.table(table_name).select("*").eq(column_name, value).execute()
+            if hasattr(response, "error") and response.error:
+                logger.error(f"Error finding in {table_name}: {response.error}")
+            else:
+                logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
+                return response.data
+        except Exception as e:
+            logger.error(f"Exception when finding in {table_name}: {e}")
+            raise e
 
 
 def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
@@ -209,16 +191,16 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
     """
 
     supabase = SupabaseClient.get_client()
-
-    try:
-        response = supabase.table(table_name).insert(data).execute()
-        if hasattr(response, "error") and response.error:
-            logger.error(f"Error inserting into {table_name}: {response.error}")
-        else:
-            logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
-    except Exception as e:
-        logger.error(f"Exception when inserting into {table_name}: {e}")
-        raise e
+    if supabase is not None:
+        try:
+            response = supabase.table(table_name).insert(data).execute()
+            if hasattr(response, "error") and response.error:
+                logger.error(f"Error inserting into {table_name}: {response.error}")
+            else:
+                logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
+        except Exception as e:
+            logger.error(f"Exception when inserting into {table_name}: {e}")
+            raise e
 
 
 def bulk_insert_telemetry_data(telemetry_data_list: list):
@@ -265,44 +247,45 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     buffer.seek(0)
 
     conn = DatabaseConnection.get_connection()
-    cursor = conn.cursor()
-    try:
-        # Specify the columns in the order they appear in the buffer
-        cursor.copy_from(
-            buffer,
-            TELEMETRY_TABLE,
-            sep="\t",
-            null="\\N",
-            columns=(
-                "id",
-                "date",
-                "session_time",
-                "time",
-                "source",
-                "driver_ahead",
-                "distance_to_driver_ahead",
-                "distance",
-                "relative_distance",
-                "x",
-                "y",
-                "z",
-                "status",
-                "speed",
-                "drs",
-                "rpm",
-                "gear",
-                "throttle",
-                "brake",
-                "driver_session_id",
-            ),
-        )
-        conn.commit()
-    except Exception as e:
-        conn.rollback()
-        logger.error(f"Bulk insert failed: {e}")
-        raise e
-    finally:
-        cursor.close()
+    if conn is not None:
+        cursor = conn.cursor()
+        try:
+            # Specify the columns in the order they appear in the buffer
+            cursor.copy_from(
+                buffer,
+                TELEMETRY_TABLE,
+                sep="\t",
+                null="\\N",
+                columns=(
+                    "id",
+                    "date",
+                    "session_time",
+                    "time",
+                    "source",
+                    "driver_ahead",
+                    "distance_to_driver_ahead",
+                    "distance",
+                    "relative_distance",
+                    "x",
+                    "y",
+                    "z",
+                    "status",
+                    "speed",
+                    "drs",
+                    "rpm",
+                    "gear",
+                    "throttle",
+                    "brake",
+                    "driver_session_id",
+                ),
+            )
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            logger.error(f"Bulk insert failed: {e}")
+            raise e
+        finally:
+            cursor.close()
 
 
 def validate_unique_list_items(values: List[int]) -> List[int]:
@@ -355,35 +338,37 @@ def delete_session_data(session_id: str):
     try:
         # Establish a connection to the database
         conn = DatabaseConnection.get_connection()
-        cursor = conn.cursor()
+        if conn is not None:
+            cursor = conn.cursor()
 
-        # Define the tables and their dependencies
-        dependent_tables = [
-            "telemetry",
-            "laps",
-            "results",
-            "driver_sessions",
-            "track_status",
-            "race_control_messages",
-            "weather_data",
-        ]
+            # Define the tables and their dependencies
+            dependent_tables = [
+                "telemetry",
+                "laps",
+                "results",
+                "driver_sessions",
+                "track_status",
+                "race_control_messages",
+                "weather_data",
+            ]
 
-        # Delete entries in dependent tables
-        for table in dependent_tables:
-            query = sql.SQL("DELETE FROM {} WHERE session_id = %s").format(sql.Identifier(table))
-            cursor.execute(query, (session_id,))
+            # Delete entries in dependent tables
+            for table in dependent_tables:
+                query = sql.SQL("DELETE FROM {} WHERE session_id = %s").format(sql.Identifier(table))
+                cursor.execute(query, (session_id,))
 
-        # Delete the session itself
-        cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
+            # Delete the session itself
+            cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
 
-        # Commit the transaction
-        conn.commit()
-        logger.info(f"Deleted all entries related to session_id: {session_id}")
+            # Commit the transaction
+            conn.commit()
+            logger.info(f"Deleted all entries related to session_id: {session_id}")
 
     except (Exception, psycopg2.DatabaseError) as error:
         logger.error(f"Error: {error}")
-        conn.rollback()
+        if conn is not None:
+            conn.rollback()
     finally:
-        if cursor:
+        if cursor is not None:
             cursor.close()
         DatabaseConnection.close_connection()

@@ -1,8 +1,10 @@
+from typing import Optional
+
 import psycopg2
 from psycopg2.extensions import connection as Connection
 from supabase import Client, create_client
 
-from app.utils.constants import SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
+from app.utils.constants import EVENTS_TABLE, SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
 from app.utils.logger import logger
 
 
@@ -10,7 +12,7 @@ class SupabaseClient:
     _instance = None
 
     @classmethod
-    def get_client(cls) -> Client:
+    def get_client(cls) -> Optional[Client]:
         """
         Retrieves the Supabase client instance.
 
@@ -27,7 +29,6 @@ class SupabaseClient:
                 logger.info("Supabase init successful.")
             except Exception as e:
                 logger.error(f"Failed to init Supabase client: {e}")
-                exit(1)
         return cls._instance
 
 
@@ -35,7 +36,7 @@ class DatabaseConnection:
     _instance: Connection = None
 
     @classmethod
-    def get_connection(cls) -> Connection:
+    def get_connection(cls) -> Optional[Connection]:
         """
         Establishes a connection to the database if not already connected.
 
@@ -52,7 +53,6 @@ class DatabaseConnection:
                 logger.info("Database connection established successfully.")
             except Exception as e:
                 logger.error(f"Failed to connect to the database: {e}")
-                exit(1)
         return cls._instance
 
     @classmethod
@@ -67,3 +67,47 @@ class DatabaseConnection:
             cls._instance.close()
             cls._instance = None
             logger.info("Database connection closed.")
+
+    @classmethod
+    def is_connected(cls) -> bool:
+        """
+        Checks if a database connection is currently active.
+
+        Returns:
+        - bool: True if a database connection is active, False otherwise.
+        """
+        return cls._instance is not None
+
+    # verify database access by performing a simple query
+    @classmethod
+    def verify_access(cls) -> bool:
+        """
+        Verifies database access by performing a simple query.
+
+        This method attempts to execute a simple query to verify that the database connection is active.
+        If the query is successful, it logs a success message. If the query fails, it logs an error message.
+
+        Returns:
+        - bool: True if the query was successful, False otherwise.
+        """
+        connection = cls.get_connection()
+        if connection is not None:
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute(f"""
+                        SELECT EXISTS (
+                            SELECT FROM information_schema.tables 
+                            WHERE table_schema = 'public' 
+                            AND table_name = '{EVENTS_TABLE}'
+                        );
+                    """)
+                    exists = cursor.fetchone()[0]
+                    if exists:
+                        logger.info("Database access verified.")
+                        return True
+                    else:
+                        logger.error("Database access verification failed.")
+                        return False
+            except Exception as e:
+                logger.error(f"Failed to verify database access: {e}")
+        return False
