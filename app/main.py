@@ -24,7 +24,7 @@ from app.utils.ingest_helpers import (
     update_driver_sessions_with_constructor,
 )
 from app.utils.logger import logger
-from app.utils.utils import delete_session_data, find_in_table
+from app.utils.utils import delete_session_data, find_in_table, working_state
 
 
 def main(
@@ -45,17 +45,6 @@ def main(
       If not provided, data will be populated for all sessions in the given Grand Prix.
     - cache_only: If True, only the Fast-F1 cache will be populated. Default is False.
     """
-
-    # Ensure the fastf1-cache directory exists
-    if not os.path.exists(FASTF1_CACHE_DIR):
-        os.makedirs(FASTF1_CACHE_DIR)
-
-    # Enable Fast-F1 cache
-    if force_update:
-        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=True)
-    else:
-        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
-    fastf1.logger.set_log_level(logging.ERROR)
 
     def process_session(session: fastf1.core.Session):
         """
@@ -164,6 +153,26 @@ def main(
                 session = load_session_data(year, grand_prix, session_num)
                 if not cache_only:
                     process_session(session)
+
+    # Check if database is connected
+    if DatabaseConnection.get_connection() is None:
+        exit(1)
+
+    # Check if database access is verified
+    if DatabaseConnection.verify_access() is False:
+        logger.warning("Database access is not verified. Running working state.")
+        working_state()
+
+    # Ensure the fastf1-cache directory exists
+    if not os.path.exists(FASTF1_CACHE_DIR):
+        os.makedirs(FASTF1_CACHE_DIR)
+
+    # Enable Fast-F1 cache
+    if force_update:
+        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=True)
+    else:
+        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
+    fastf1.logger.set_log_level(logging.ERROR)
 
     # Start timing
     start_time = time.time()
