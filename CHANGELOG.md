@@ -1,3 +1,15 @@
+## 0.8.7 (2024-11-30)
+
+### Fix
+
+- PUES-34 database availability sanity check
+- **gui**: incorrect button disable logic
+
+### Refactor
+
+- move logger.py to app dir
+- PUES-28 simplify folder structure
+
 ## 0.8.6 (2024-11-16)
 
 ### Fix
