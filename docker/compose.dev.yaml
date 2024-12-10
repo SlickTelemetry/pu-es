@@ -6,11 +6,11 @@ services:
 
   studio:
     container_name: supabase-studio
-    image: supabase/studio:20241106-f29003e
+    image: supabase/studio:20241202-71e5240
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "node", "-e", "require('http').get('http://localhost:3000/api/profile', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})" ]
-      timeout: 5s
+      test: [ "CMD", "node", "-e", "fetch('http://studio:3000/api/profile').then((r) => {if (r.status !== 200) throw new Error(r.status)})" ]
+      timeout: 10s
       interval: 5s
       retries: 3
     depends_on:
@@ -160,7 +160,7 @@ services:
   realtime:
     # This container name looks inconsistent but is correct because realtime constructs tenant id by parsing the subdomain
     container_name: realtime-dev.supabase-realtime
-    image: supabase/realtime:v2.30.34
+    image: supabase/realtime:v2.33.58
     depends_on:
       db:
         # Disable this if you are using an external Postgres database
@@ -202,7 +202,7 @@ services:
       imgproxy:
         condition: service_started
     healthcheck:
-      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status" ]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://storage:5000/status" ]
       timeout: 5s
       interval: 5s
       retries: 3
@@ -261,7 +261,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.62.2
+    image: supabase/edge-runtime:v1.65.3
     restart: unless-stopped
     depends_on:
       analytics:
@@ -392,7 +392,7 @@ services:
       - ${DOCKER_SOCKET_LOCATION}:/var/run/docker.sock:ro
     environment:
       LOGFLARE_API_KEY: ${LOGFLARE_API_KEY}
-    command: [ "--config", "etc/vector/vector.yml" ]
+    command: [ "--config", "/etc/vector/vector.yml" ]
 
   supavisor:
     container_name: supabase-pooler
@@ -441,7 +441,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.44.0
+    image: hasura/graphql-engine:v2.45.1
     ports:
       - "8080:8080"
     restart: unless-stopped
@@ -467,7 +467,7 @@ services:
 
   data-connector-agent:
     container_name: hasura-data-connector-agent
-    image: hasura/graphql-data-connector:v2.44.0
+    image: hasura/graphql-data-connector:v2.45.1
     restart: unless-stopped
     ports:
       - 8081:8081
