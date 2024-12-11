@@ -1,3 +1,9 @@
+## 0.8.8 (2024-12-11)
+
+### Fix
+
+- use date to identify a unique session instead of name
+
 ## 0.8.7 (2024-11-30)
 
 ### Fix
