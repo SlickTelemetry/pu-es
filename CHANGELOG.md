@@ -1,3 +1,9 @@
+## 0.8.9 (2024-12-11)
+
+### Fix
+
+- handle incorrect/missing stint and compound values
+
 ## 0.8.8 (2024-12-11)
 
 ### Fix
