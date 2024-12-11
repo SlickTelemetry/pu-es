@@ -402,7 +402,7 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             session_time=convert_to_milliseconds(lap["Time"]),
             lap_time=convert_to_milliseconds(lap["LapTime"]),
             lap_number=int(lap["LapNumber"]),
-            stint=int(lap["Stint"]),
+            stint=validate_float(lap, "Stint"),
             pitout_time=convert_to_milliseconds(lap["PitOutTime"]),
             pitin_time=convert_to_milliseconds(lap["PitInTime"]),
             sector1=convert_to_milliseconds(lap["Sector1Time"]),
@@ -416,12 +416,20 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             speed_trap_fastest_lap=(float(lap["SpeedFL"]) if pd.notnull(lap["SpeedFL"]) else None),
             speed_trap_straight=(float(lap["SpeedST"]) if pd.notnull(lap["SpeedST"]) else None),
             is_personal_best=bool(lap["IsPersonalBest"]),
-            compound=TyreCompounds[lap["Compound"]] if lap["Compound"] else None,
+            compound=None,
             tyre_life=int(lap["TyreLife"]) if pd.notnull(lap["TyreLife"]) else None,
             fresh_tyre=bool(lap["FreshTyre"]) if pd.notnull(lap["FreshTyre"]) else None,
             is_accurate=bool(lap["IsAccurate"]),
             driver_session_id=driver_session_id,
         )
+        # Set the compound attribute separately
+        if pd.notnull(lap["Compound"]):
+            try:
+                lap_data.compound = TyreCompounds[lap["Compound"]]
+            except KeyError:
+                lap_data.compound = None
+        else:
+            lap_data.compound = None
         lap_data_list.append(lap_data.model_dump())
 
     # bulk insert

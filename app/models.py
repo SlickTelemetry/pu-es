@@ -166,7 +166,7 @@ class Lap(BaseModel):
     session_time: int
     lap_time: Optional[int]
     lap_number: int
-    stint: int
+    stint: Optional[int]
     pitout_time: Optional[int]
     pitin_time: Optional[int]
     sector1: Optional[int]
