@@ -56,7 +56,7 @@ def main(
 
         if session is not None:
             # Check if the session is already in the database
-            existing_session = find_in_table(SESSIONS_TABLE, "date", session.date)
+            existing_session = find_in_table(SESSIONS_TABLE, "date", session.date.tz_localize("UTC").isoformat())
             if existing_session and len(existing_session) > 0:
                 if force_update:
                     # Retrieve session_id from the database
