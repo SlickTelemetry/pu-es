@@ -1,3 +1,9 @@
+## 0.8.10 (2024-12-11)
+
+### Fix
+
+- issue persists, need to format date the same as db format
+
 ## 0.8.9 (2024-12-11)
 
 ### Fix
