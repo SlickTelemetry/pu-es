@@ -23,6 +23,7 @@ class SupabaseClient:
         Returns:
         - Client: The Supabase client instance.
         """
+        
         if cls._instance is None:
             try:
                 cls._instance = create_client(SUPABASE_URL, SUPABASE_KEY)
@@ -47,6 +48,7 @@ class DatabaseConnection:
         Returns:
         - Connection: The established database connection.
         """
+        
         if cls._instance is None:
             try:
                 cls._instance = psycopg2.connect(SUPABASE_CONNECTION_STRING)
@@ -63,6 +65,7 @@ class DatabaseConnection:
         This method checks if a database connection is currently active, closes it, and sets the instance to None.
         It also logs a message indicating that the connection has been closed.
         """
+        
         if cls._instance is not None:
             cls._instance.close()
             cls._instance = None
@@ -76,6 +79,7 @@ class DatabaseConnection:
         Returns:
         - bool: True if a database connection is active, False otherwise.
         """
+        
         return cls._instance is not None
 
     # verify database access by performing a simple query
@@ -90,6 +94,7 @@ class DatabaseConnection:
         Returns:
         - bool: True if the query was successful, False otherwise.
         """
+        
         connection = cls.get_connection()
         if connection is not None:
             try:

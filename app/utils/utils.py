@@ -214,6 +214,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     - Exception: If the bulk insert fails.
 
     """
+    
     buffer = StringIO()
 
     # Prepare data for copy_from
