@@ -1,7 +1,7 @@
 from typing import Optional
 
-import psycopg2
-from psycopg2.extensions import connection as Connection
+import psycopg
+from psycopg import Connection
 from supabase import Client, create_client
 
 from app.utils.constants import EVENTS_TABLE, SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
@@ -23,7 +23,7 @@ class SupabaseClient:
         Returns:
         - Client: The Supabase client instance.
         """
-        
+
         if cls._instance is None:
             try:
                 cls._instance = create_client(SUPABASE_URL, SUPABASE_KEY)
@@ -34,7 +34,7 @@ class SupabaseClient:
 
 
 class DatabaseConnection:
-    _instance: Connection = None
+    _instance: Optional[Connection] = None
 
     @classmethod
     def get_connection(cls) -> Optional[Connection]:
@@ -42,16 +42,15 @@ class DatabaseConnection:
         Establishes a connection to the database if not already connected.
 
         This method attempts to connect to the database using the connection string defined in the constants.
-        If the connection is successful, it logs a success message. If the connection fails, it logs an error message
-        and exits the program.
+        If the connection is successful, it logs a success message. If the connection fails, it logs an error message.
 
         Returns:
         - Connection: The established database connection.
         """
-        
+
         if cls._instance is None:
             try:
-                cls._instance = psycopg2.connect(SUPABASE_CONNECTION_STRING)
+                cls._instance = psycopg.connect(SUPABASE_CONNECTION_STRING)
                 logger.info("Database connection established successfully.")
             except Exception as e:
                 logger.error(f"Failed to connect to the database: {e}")
@@ -65,7 +64,7 @@ class DatabaseConnection:
         This method checks if a database connection is currently active, closes it, and sets the instance to None.
         It also logs a message indicating that the connection has been closed.
         """
-        
+
         if cls._instance is not None:
             cls._instance.close()
             cls._instance = None
@@ -79,7 +78,7 @@ class DatabaseConnection:
         Returns:
         - bool: True if a database connection is active, False otherwise.
         """
-        
+
         return cls._instance is not None
 
     # verify database access by performing a simple query
@@ -94,20 +93,22 @@ class DatabaseConnection:
         Returns:
         - bool: True if the query was successful, False otherwise.
         """
-        
+
         connection = cls.get_connection()
         if connection is not None:
             try:
                 with connection.cursor() as cursor:
-                    cursor.execute(f"""
+                    cursor.execute(
+                        f"""
                         SELECT EXISTS (
                             SELECT FROM information_schema.tables 
                             WHERE table_schema = 'public' 
                             AND table_name = '{EVENTS_TABLE}'
                         );
-                    """)
-                    exists = cursor.fetchone()[0]
-                    if exists:
+                    """
+                    )
+                    result = cursor.fetchone()
+                    if result and result[0]:
                         logger.info("Database access verified.")
                         return True
                     else:

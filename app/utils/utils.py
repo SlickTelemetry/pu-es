@@ -4,9 +4,9 @@ from typing import List, Union
 
 import fastf1
 import pandas as pd
-import psycopg2
+import psycopg
 import typer
-from psycopg2 import sql
+from psycopg import sql
 
 from app.utils.constants import TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
@@ -68,10 +68,10 @@ def clean_slate():
 
             cursor.execute(sql.SQL(clean_slate_sql))
             conn.commit()
-    except (Exception, psycopg2.DatabaseError) as error:
+    except (Exception, psycopg.DatabaseError) as error:
         print(f"Error: {error}")
     finally:
-        if cursor:
+        if cursor is not None:
             cursor.close()
         DatabaseConnection.close_connection()
 
@@ -103,7 +103,7 @@ def working_state():
             cursor.execute(sql.SQL(pues_sql))
             conn.commit()
 
-    except (Exception, psycopg2.DatabaseError) as error:
+    except (Exception, psycopg.DatabaseError) as error:
         print(f"Error: {error}")
     finally:
         if cursor is not None:
@@ -214,7 +214,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     - Exception: If the bulk insert fails.
 
     """
-    
+
     buffer = StringIO()
 
     # Prepare data for copy_from
@@ -252,34 +252,15 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
         cursor = conn.cursor()
         try:
             # Specify the columns in the order they appear in the buffer
-            cursor.copy_from(
-                buffer,
-                TELEMETRY_TABLE,
-                sep="\t",
-                null="\\N",
-                columns=(
-                    "id",
-                    "date",
-                    "session_time",
-                    "time",
-                    "source",
-                    "driver_ahead",
-                    "distance_to_driver_ahead",
-                    "distance",
-                    "relative_distance",
-                    "x",
-                    "y",
-                    "z",
-                    "status",
-                    "speed",
-                    "drs",
-                    "rpm",
-                    "gear",
-                    "throttle",
-                    "brake",
-                    "driver_session_id",
-                ),
+            copy_sql = (
+                f"COPY {TELEMETRY_TABLE} ("
+                "id, date, session_time, time, source, driver_ahead, "
+                "distance_to_driver_ahead, distance, relative_distance, x, y, z, "
+                "status, speed, drs, rpm, gear, throttle, brake, driver_session_id"
+                ") FROM STDIN WITH (FORMAT text, DELIMITER E'\\t', NULL '\\N')"
             )
+            with cursor.copy(copy_sql) as copy:
+                copy.write(buffer.read())
             conn.commit()
         except Exception as e:
             conn.rollback()
@@ -365,7 +346,7 @@ def delete_session_data(session_id: str):
             conn.commit()
             logger.info(f"Deleted all entries related to session_id: {session_id}")
 
-    except (Exception, psycopg2.DatabaseError) as error:
+    except (Exception, psycopg.DatabaseError) as error:
         logger.error(f"Error: {error}")
         if conn is not None:
             conn.rollback()
