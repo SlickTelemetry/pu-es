@@ -1,3 +1,9 @@
+## 0.8.11 (2024-12-20)
+
+### Fix
+
+- PUES-2 better duplicate finding logic
+
 ## 0.8.10 (2024-12-11)
 
 ### Fix
