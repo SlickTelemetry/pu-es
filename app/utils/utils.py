@@ -59,6 +59,7 @@ def clean_slate():
     """
 
     try:
+        logger.info("Cleaning the database...")
         conn = DatabaseConnection.get_connection()
         if conn is not None:
             cursor = conn.cursor()
@@ -68,8 +69,9 @@ def clean_slate():
 
             cursor.execute(sql.SQL(clean_slate_sql))
             conn.commit()
+            logger.info("Database cleaned successfully.")
     except (Exception, psycopg.DatabaseError) as error:
-        print(f"Error: {error}")
+        logger.error(f"Error: {error}")
     finally:
         if cursor is not None:
             cursor.close()
@@ -87,6 +89,7 @@ def working_state():
     """
 
     try:
+        logger.info("Putting the database in a working state...")
         conn = DatabaseConnection.get_connection()
         if conn is not None:
             cursor = conn.cursor()
@@ -102,9 +105,9 @@ def working_state():
                 pues_sql = file.read()
             cursor.execute(sql.SQL(pues_sql))
             conn.commit()
-
+            logger.info("Database is now in a working state.")
     except (Exception, psycopg.DatabaseError) as error:
-        print(f"Error: {error}")
+        logger.error(f"Error: {error}")
     finally:
         if cursor is not None:
             cursor.close()
@@ -263,11 +266,13 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
                 copy.write(buffer.read())
             conn.commit()
         except Exception as e:
-            conn.rollback()
-            logger.error(f"Bulk insert failed: {e}")
+            if conn is not None:
+                conn.rollback()
+            logger.error(f"Telemetry bulk insert failed: {e}")
             raise e
         finally:
-            cursor.close()
+            if cursor is not None:
+                cursor.close()
 
 
 def validate_unique_list_items(values: List[int]) -> List[int]:
@@ -344,7 +349,6 @@ def delete_session_data(session_id: str):
 
             # Commit the transaction
             conn.commit()
-            logger.info(f"Deleted all entries related to session_id: {session_id}")
 
     except (Exception, psycopg.DatabaseError) as error:
         logger.error(f"Error: {error}")

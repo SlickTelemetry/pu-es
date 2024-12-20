@@ -27,7 +27,7 @@ class SupabaseClient:
         if cls._instance is None:
             try:
                 cls._instance = create_client(SUPABASE_URL, SUPABASE_KEY)
-                logger.info("Supabase init successful.")
+                logger.debug("Supabase init successful.")
             except Exception as e:
                 logger.error(f"Failed to init Supabase client: {e}")
         return cls._instance
@@ -51,7 +51,7 @@ class DatabaseConnection:
         if cls._instance is None:
             try:
                 cls._instance = psycopg.connect(SUPABASE_CONNECTION_STRING)
-                logger.info("Database connection established successfully.")
+                logger.debug("Database connection established successfully.")
             except Exception as e:
                 logger.error(f"Failed to connect to the database: {e}")
         return cls._instance
@@ -68,7 +68,7 @@ class DatabaseConnection:
         if cls._instance is not None:
             cls._instance.close()
             cls._instance = None
-            logger.info("Database connection closed.")
+            logger.debug("Database connection closed.")
 
     @classmethod
     def is_connected(cls) -> bool:
@@ -109,7 +109,7 @@ class DatabaseConnection:
                     )
                     result = cursor.fetchone()
                     if result and result[0]:
-                        logger.info("Database access verified.")
+                        logger.debug("Database access verified.")
                         return True
                     else:
                         logger.error("Database access verification failed.")

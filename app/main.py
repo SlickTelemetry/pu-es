@@ -62,9 +62,11 @@ def main(
                     # Retrieve session_id from the database
                     session_id = existing_session[0]["id"]
                     # Delete existing session data
+                    logger.warning(f"Force update enabled. Deleting existing data for session {session_id}.")
                     delete_session_data(session_id)
+                    logger.warning(f"Existing data for session {session_id} deleted.")
                 else:
-                    logger.warning(f"Session {session.name} already exists in the database. Skipping ingestion.")
+                    logger.error(f"Session {session.name} already exists in the database. Skipping ingestion.")
                     return
 
             # Insert data into 'events' table
@@ -116,15 +118,25 @@ def main(
         if grand_prix:
             # Process specific grand prix or a list of grand prix
             if isinstance(grand_prix, list):
+                logger.info(f"Processing Grands Prix {grand_prix} for {year}...")
                 for gp in grand_prix:
+                    logger.info(f"Processing Grand Prix {gp}...")
                     process_sessions_for_grand_prix(year, gp, session_number)
+                    logger.info(f"Grand Prix {gp} processing complete.")
+                logger.info(f"Grands Prix {grand_prix} for {year} processed.")
             else:
+                logger.info(f"Processing Grand Prix {grand_prix} for {year}...")
                 process_sessions_for_grand_prix(year, grand_prix, session_number)
+                logger.info(f"Grand Prix {grand_prix} for {year} processed.")
         else:
             # Process all grand prix for the year
+            logger.info(f"Processing all Grands Prix for {year}...")
             event_schedule = fastf1.get_event_schedule(year, include_testing=False)
             for gp in range(1, len(event_schedule) + 1):
+                logger.info(f"Processing Grand Prix {gp}...")
                 process_sessions_for_grand_prix(year, gp, session_number)
+                logger.info(f"Grand Prix {gp} processing complete.")
+            logger.info(f"All Grands Prix for {year} processed.")
 
     def process_sessions_for_grand_prix(year: int, grand_prix: int, session_number: Optional[Union[int, List[int]]]):
         """
@@ -139,28 +151,41 @@ def main(
         if session_number:
             # Process specific session(s)
             if isinstance(session_number, list):
+                logger.info(f"Processing sessions {session_number} for Grand Prix {grand_prix}...")
                 for session_num in session_number:
+                    logger.info(f"Processing session {session_num}...")
                     session = load_session_data(year, grand_prix, session_num)
                     if not cache_only:
                         process_session(session)
+                    logger.info(f"Session {session_num} processing complete.")
+                logger.info(f"Sessions {session_number} for Grand Prix {grand_prix} processed.")
             else:
+                logger.info(f"Processing session {session_number}...")
                 session = load_session_data(year, grand_prix, session_number)
                 if not cache_only:
                     process_session(session)
+                logger.info(f"Session {session_number} processing complete.")
         else:
             # Process all sessions (1 to 5) for the grand prix
+            logger.info(f"Processing all sessions for Grand Prix {grand_prix}...")
             for session_num in range(1, 6):
+                logger.info(f"Processing session {session_num}...")
                 session = load_session_data(year, grand_prix, session_num)
                 if not cache_only:
                     process_session(session)
+                logger.info(f"Session {session_num} processing complete.")
+            logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
+
+    logger.info(f"Year: {year}, Grand Prix: {grand_prix}, Session: {session_number}")
 
     # Check if database is connected
     if DatabaseConnection.get_connection() is None:
+        logger.error("Database connection is not established. Exiting.")
         exit(1)
 
     # Check if database access is verified
     if DatabaseConnection.verify_access() is False:
-        logger.warning("Database access is not verified. Running working state.")
+        logger.warning("Database access is not verified. Running working-state script.")
         working_state()
 
     # Ensure the fastf1-cache directory exists
@@ -177,13 +202,21 @@ def main(
     # Start timing
     start_time = time.time()
 
+    logger.info("Starting data population...")
+
     if isinstance(year, list):
-        # Handle case when multiple years are provided
+        # Handle case when a list of years is provided
+        logger.info(f"Processing years {year}...")
         for y in year:
+            logger.info(f"Processing year {y}...")
             process_grand_prix_year(y, grand_prix, session_number)
+            logger.info(f"Year {y} processing complete.")
+        logger.info(f"Years {year} processed.")
     else:
         # Handle a single year
+        logger.info(f"Processing year {year}...")
         process_grand_prix_year(year, grand_prix, session_number)
+        logger.info(f"Year {year} processing complete.")
 
     # Close database connection
     DatabaseConnection.close_connection()

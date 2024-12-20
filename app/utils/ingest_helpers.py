@@ -69,6 +69,7 @@ def load_session_data(year: int, grand_prix: int, session_number: int):
         if check_round_exists(year, grand_prix):
             session = fastf1.get_session(year, grand_prix, session_number)
             session.load()
+
             return session
         else:
             logger.error(f"No data available for round {grand_prix} in the year {year}.")
@@ -98,9 +99,11 @@ def insert_event_data(session: fastf1.core.Session):
     existing_event = find_in_table(EVENTS_TABLE, "date", date_str)
 
     if existing_event and len(existing_event) > 0:
-        logger.warning(f"Event on {date_str} already exists.")
+        logger.warning(f"Event data for {session.event['OfficialEventName']} already exists.")
+
         return str(existing_event[0]["id"])
     else:
+        logger.debug(f"Inserting event data for {session.event['OfficialEventName']}")
         event_data = Event(
             id=event_id,
             round_number=int(session.event["RoundNumber"]),
@@ -114,6 +117,8 @@ def insert_event_data(session: fastf1.core.Session):
             f1_api_support=session.event["F1ApiSupport"],
         )
         insert_into_table(EVENTS_TABLE, event_data.model_dump())
+        logger.debug(f"Event data inserted for {session.event['OfficialEventName']}")
+
         return event_id
 
 
@@ -136,9 +141,10 @@ def insert_circuit_data(session: fastf1.core.Session):
 
     if existing_circuit and len(existing_circuit) > 0:
         logger.warning(f"Circuit with F1 key {circuit_key} already exists.")
+
         return str(existing_circuit[0]["id"])
     else:
-        # Insert into 'circuits' table
+        logger.debug(f"Inserting circuit data for {session.event['Location']}")
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
@@ -147,6 +153,8 @@ def insert_circuit_data(session: fastf1.core.Session):
             location=session.event["Location"],
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
+        logger.debug(f"Circuit data inserted for {session.event['Location']}")
+
         return circuit_id
 
 
@@ -170,6 +178,8 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
     if scheduled_start.tzinfo is None:
         scheduled_start = scheduled_start.tz_localize("UTC")  # or appropriate timezone
     scheduled_start_utc = scheduled_start.astimezone(datetime.timezone.utc)
+
+    logger.debug(f"Inserting session data for {session.name}")
     session_data = Session(
         id=session_id,
         date=scheduled_start.isoformat(),
@@ -183,6 +193,7 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
         circuit_id=circuit_id,
     )
     insert_into_table(SESSIONS_TABLE, session_data.model_dump())
+    logger.debug(f"Session data inserted for {session.name}")
 
     return session_id
 
@@ -219,6 +230,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             logger.warning(f"Driver with number {driver_info['DriverNumber']} already exists.")
         else:
             # Insert into 'drivers' table
+            logger.debug(f"Inserting driver data for {driver_info['FullName']}")
             driver_data = Driver(
                 id=driver_id,
                 number=driver_info["DriverNumber"],
@@ -234,8 +246,10 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
                 nationality=None,  # If available
             )
             insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
+            logger.debug(f"Driver data inserted for {driver_info['FullName']}")
 
         # Insert into 'driver_sessions' table
+        logger.debug(f"Inserting driver session data for {driver_info['FullName']}")
         driver_session_id = str(uuid.uuid4())
         driver_session_data = DriverSession(
             id=driver_session_id,
@@ -244,6 +258,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             constructor_id=None,  # Will handle constructors next
         )
         insert_into_table(DRIVER_SESSIONS_TABLE, driver_session_data.model_dump())
+        logger.debug(f"Driver session data inserted for {driver_info['FullName']}")
         driver_session_map[drv] = driver_session_id
 
     return driver_map, driver_session_map
@@ -280,7 +295,6 @@ def insert_constructors(session: fastf1.core.Session):
             constructor_map[constructor_name] = existing_constructor[0]["id"]
             logger.warning(f"Constructor with name {constructor_name} already exists.")
         else:
-            # Insert into 'constructors' table
             constructor_data = Constructor(
                 id=constructor_id,
                 name=constructor_name,
@@ -294,7 +308,9 @@ def insert_constructors(session: fastf1.core.Session):
 
     # bulk insert if there are any new constructors
     if len(constructor_data_list) > 0:
+        logger.debug("Inserting constructor data")
         insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
+        logger.debug("Constructor data inserted")
 
     return constructor_map
 
@@ -324,6 +340,7 @@ def update_driver_sessions_with_constructor(
 
             # Update 'driver_sessions' table
             try:
+                logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
                 response = (
                     supabase.table(DRIVER_SESSIONS_TABLE)
                     .update({"constructor_id": constructor_id})
@@ -334,7 +351,7 @@ def update_driver_sessions_with_constructor(
                 if hasattr(response, "error") and response.error:
                     logger.error(f"Error updating driver_sessions for driver {driver_id}: {response.error}")
                 else:
-                    logger.debug(f"Updated driver_sessions for driver {driver_id} with constructor {constructor_id}")
+                    logger.debug(f"Driver {driver_id} updated with constructor {constructor_id}")
             except Exception as e:
                 logger.error(f"Exception when updating driver_sessions: {e}")
 
@@ -349,7 +366,8 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
     """
 
     if session.results.empty:
-        logger.warning("No results data available.")
+        logger.error("No results data available.")
+
         return
 
     results_list = []
@@ -373,7 +391,9 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
         results_list.append(result_data.model_dump())
 
     # bulk insert
+    logger.debug("Inserting results data")
     insert_into_table(RESULTS_TABLE, results_list)
+    logger.debug("Results data inserted")
 
 
 def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
@@ -387,7 +407,8 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
 
     laps = session.laps
     if laps.empty:
-        logger.warning("No lap data available.")
+        logger.error("No lap data available.")
+
         return
     laps = laps.reset_index(drop=True)
 
@@ -433,7 +454,9 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
         lap_data_list.append(lap_data.model_dump())
 
     # bulk insert
+    logger.debug("Inserting lap data")
     insert_into_table(LAPS_TABLE, lap_data_list)
+    logger.debug("Lap data inserted")
 
 
 def insert_weather_data(session: fastf1.core.Session, session_id: str):
@@ -447,7 +470,8 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
 
     weather = session.weather_data
     if weather.empty:
-        logger.warning("No weather data available.")
+        logger.error("No weather data available.")
+
         return
     weather = weather.reset_index(drop=True)
 
@@ -469,7 +493,9 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
         weather_data_list.append(weather_data.model_dump())
 
     # bulk insert
+    logger.debug("Inserting weather data")
     insert_into_table(WEATHER_TABLE, weather_data_list)
+    logger.debug("Weather data inserted")
 
 
 def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict):
@@ -497,18 +523,19 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     ) as progress:
         task = progress.add_task("Inserting telemetry data", total=total_rows)
 
+        logger.debug("Inserting telemetry data")
         for drv in session.drivers:
             driver_session_id = driver_session_map[drv]
 
             if session.laps.pick_drivers(drv).empty:
-                logger.warning(f"No telemetry data for driver {drv}")
+                logger.error(f"No telemetry data for driver {drv}")
                 continue
 
             # Get telemetry data
             try:
                 tel = session.laps.pick_drivers(drv).get_telemetry()
             except Exception as e:
-                logger.warning(f"No telemetry data for driver {drv}: {e}")
+                logger.error(f"No telemetry data for driver {drv}: {e}")
                 continue
 
             tel = tel.reset_index(drop=True)
@@ -559,6 +586,8 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
             progress.update(task, advance=len(telemetry_data_list))
             telemetry_data_list = []
 
+        logger.debug("Telemetry data inserted")
+
 
 def insert_track_status(session: fastf1.core.Session, session_id: str):
     """
@@ -571,6 +600,7 @@ def insert_track_status(session: fastf1.core.Session, session_id: str):
 
     if session.track_status.empty:
         logger.warning("No track status data available.")
+
         return
 
     track_status_list = []
@@ -586,7 +616,9 @@ def insert_track_status(session: fastf1.core.Session, session_id: str):
         track_status_list.append(track_status_data.model_dump())
 
     # bulk insert
+    logger.debug("Inserting track status data")
     insert_into_table(TRACK_STATUS_TABLE, track_status_list)
+    logger.debug("Track status data inserted")
 
 
 def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
@@ -600,6 +632,7 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
 
     if session.race_control_messages.empty:
         logger.warning("No race control messages available.")
+
         return
 
     race_control_messages_list = []
@@ -620,4 +653,6 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
         race_control_messages_list.append(race_control_message.model_dump())
 
     # bulk insert
+    logger.debug("Inserting race control messages")
     insert_into_table("race_control_messages", race_control_messages_list)
+    logger.debug("Race control messages inserted")
