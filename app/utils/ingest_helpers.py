@@ -211,12 +211,12 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         driver_map[drv] = driver_id  # Map for later use
 
         # Check if driver already exists
-        existing_driver = find_in_table(DRIVERS_TABLE, "ergast_id", driver_info["DriverId"])
+        existing_driver = find_in_table(DRIVERS_TABLE, "number", driver_info["DriverNumber"])
 
         if existing_driver and len(existing_driver) > 0:
             driver_id = existing_driver[0]["id"]
             driver_map[drv] = driver_id
-            logger.warning(f"Driver with ergast_id {driver_info['DriverId']} already exists.")
+            logger.warning(f"Driver with number {driver_info['DriverNumber']} already exists.")
         else:
             # Insert into 'drivers' table
             driver_data = Driver(
@@ -274,11 +274,11 @@ def insert_constructors(session: fastf1.core.Session):
         ergast_id = constructor_row.get("TeamId", None)
 
         # Check if constructor already exists
-        existing_constructor = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", ergast_id)
+        existing_constructor = find_in_table(CONSTRUCTORS_TABLE, "name", constructor_name)
 
         if existing_constructor and len(existing_constructor) > 0:
             constructor_map[constructor_name] = existing_constructor[0]["id"]
-            logger.warning(f"Constructor with ergast_id {ergast_id} already exists.")
+            logger.warning(f"Constructor with name {constructor_name} already exists.")
         else:
             # Insert into 'constructors' table
             constructor_data = Constructor(
