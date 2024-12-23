@@ -1,0 +1,11 @@
+__pycache__/
+.github
+.mypy_cache
+.ruff_cache
+.venv
+.vscode
+.web
+!.web/bun.lockb
+!.web/package.json
+docker/
+fastf1-cache/
