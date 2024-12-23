@@ -310,6 +310,7 @@ def delete_session_data(session_id: str):
     try:
         # Establish a connection to the database
         conn = DatabaseConnection.get_connection()
+        cursor = None
         if conn is not None:
             cursor = conn.cursor()
 

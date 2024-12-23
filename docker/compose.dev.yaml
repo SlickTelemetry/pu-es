@@ -1,5 +1,26 @@
 name: slickery-and-chicanery
 services:
+
+  # Reflex app
+  reflex-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: reflex-gui
+    ports: 
+      - "54321:54321"
+      - "54322:54322"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:54322/ping"]
+      interval: 10s
+      timeout: 30s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   # SUPABASE
   # https://supabase.com/docs/guides/self-hosting/docker
   # https://github.com/supabase/supabase/tree/master/docker
