@@ -9,9 +9,11 @@ Table of Contents:
   - [Virtual environment sanity check](#virtual-environment-sanity-check)
   - [Installing dependencies](#installing-dependencies)
   - [Installing git hooks](#installing-git-hooks)
-  - [Poe the Poet (info)](#poe-the-poet-info)
+  - [Installing Poetry plugins](#installing-poetry-plugins)
+  - [Exporting requirements.txt](#exporting-requirementstxt)
+- [Poe the Poet (info)](#poe-the-poet-info)
 - [Docker](#docker)
-- [Services](#services)
+  - [Services](#services)
 - [Prep for data ingestion](#prep-for-data-ingestion)
 - [CLI](#cli)
 - [GUI](#gui)
@@ -52,7 +54,19 @@ poetry install --sync --no-root --with dev,lint
 poetry run poe git-hooks-setup
 ```
 
-### Poe the Poet (info)
+### Installing Poetry plugins
+
+```sh
+poetry self add poetry-plugin-export
+```
+
+### Exporting requirements.txt
+
+```sh
+poetry export -f requirements.txt --without-hashes -o requirements.txt
+```
+
+## Poe the Poet (info)
 
 https://github.com/nat-n/poethepoet
 
@@ -84,18 +98,9 @@ https://github.com/nat-n/poethepoet
   docker compose --file compose.dev.yaml up --build --detach
   ```
 
-## Services
+### Services
 
-- Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
-  - Username: `supabase`
-  - Password: `this_password_is_insecure_and_should_be_updated`
-- Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
-  - Admin secret: `myadminsecretkey`
-  - Add the supabase db from the data tab with this psql connection string - `postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
-- Apache Dataset - [http://localhost:8088](http://localhost:8088)
-  - Username: `admin`
-  - Password - `admin`
-  - Add the supabase db with this psql connection string - `postgres+psycopg2://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
+[`docker/README.md`](docker/README.md)
 
 ## Prep for data ingestion
 
