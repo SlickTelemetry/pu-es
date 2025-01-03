@@ -437,6 +437,10 @@ def set_enum_tables():
     ]
 
     for payload in payloads:
-        response = requests.post(url, json=payload, headers=headers)
-        table_name = payload["args"]["table"]["name"]
-        print(f"Table: {table_name}, Status Code: {response.status_code}, Response: {response.json()}")
+        try:
+            response = requests.post(url, json=payload, headers=headers)
+            table_name = payload["args"]["table"]["name"]
+            print(f"Table: {table_name}, Status Code: {response.status_code}, Response: {response.json()}")
+        except requests.exceptions.RequestException as e:
+            table_name = payload["args"]["table"]["name"]
+            print(f"Failed to set table {table_name} as enum. Error: {e}")
