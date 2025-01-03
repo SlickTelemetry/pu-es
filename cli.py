@@ -102,7 +102,7 @@ def seasons(
 @cli.command()
 def clean_slate():
     """
-    Drop PUES tables and enums.
+    Drop PUES tables.
     """
 
     from app.utils.utils import clean_slate as db_clean_slate
@@ -113,7 +113,7 @@ def clean_slate():
 @cli.command()
 def working_state():
     """
-    Drop PUES tables and enums and then re-create them.
+    Drop PUES tables and then re-create them.
     """
 
     from app.utils.utils import working_state as db_working_state
@@ -128,6 +128,23 @@ def clear_fastf1_cache():
     """
 
     delete_directory(FASTF1_CACHE_DIR)
+
+
+@cli.command()
+def set_enum_tables():
+    """
+    Set enum tables in Hasura.
+    """
+
+    confirm = typer.confirm("Have you tracked all tables and relationships in Hasura console?")
+
+    if not confirm:
+        typer.echo("Please track all tables and relationships in Hasura console.")
+        raise typer.Abort()
+
+    from app.utils.utils import set_enum_tables as db_set_enum_tables
+
+    db_set_enum_tables()
 
 
 if __name__ == "__main__":

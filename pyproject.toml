@@ -24,6 +24,7 @@ typer = "^0.15.1"
 commitizen = "*"
 pre-commit = "*"
 poethepoet = "*"
+types-requests = "*"
 
 [tool.poetry.group.lint.dependencies]
 mypy = "*"

@@ -10,7 +10,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
-      "args": ["sessions", "2023", "1", "5"]
+      "args": ["sessions", "2024", "1", "5"]
     },
     {
       "name": "debug weekends",
@@ -18,7 +18,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
-      "args": ["weekends", "2023", "1"]
+      "args": ["weekends", "2024", "5"]
     },
     {
       "name": "debug seasons",
@@ -26,7 +26,7 @@
       "request": "launch",
       "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
-      "args": ["seasons", "2023"]
+      "args": ["seasons", "2024"]
     }
   ]
 }
