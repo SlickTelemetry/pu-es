@@ -361,6 +361,14 @@ def delete_session_data(session_id: str):
 
 
 def set_enum_tables():
+    """
+    Sets specified tables as enum tables in the Hasura metadata.
+
+    This function sends a series of HTTP POST requests to the Hasura metadata API to set
+    certain tables as enum tables. The tables are specified in the payloads list, and each
+    request is sent with the necessary headers and payload.
+    """
+
     import requests
 
     url = "http://localhost:8080/v1/metadata"
