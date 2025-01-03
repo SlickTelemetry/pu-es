@@ -82,7 +82,7 @@ def working_state():
     """
     Resets the database to a clean state by executing the SQL commands
     from the 'clean_slate.sql' script file. Then it re-creates the tables
-    and enums from the 'PUES.sql' script file.
+    from the 'PUES.sql' script file.
 
     Raises:
     - psycopg2.DatabaseError: If there is an issue with the database connection or execution of SQL scripts.
@@ -228,7 +228,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
             data["date"],
             data["session_time"],
             data["time"],
-            data["source"].value,  # enum
+            data["source"],
             data["driver_ahead"],
             data["distance_to_driver_ahead"],
             data["distance"],
@@ -236,7 +236,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
             data["x"],
             data["y"],
             data["z"],
-            data["status"].value,  # enum
+            data["status"],
             data["speed"],
             data["drs"],
             data["rpm"],
@@ -358,3 +358,77 @@ def delete_session_data(session_id: str):
         if cursor is not None:
             cursor.close()
         DatabaseConnection.close_connection()
+
+
+def set_enum_tables():
+    import requests
+
+    url = "http://localhost:8080/v1/metadata"
+    headers = {
+        "Content-Type": "application/json",
+        "X-Hasura-Role": "admin",
+        "x-hasura-admin-secret": "myadminsecretkey",
+    }
+    payloads: list = [
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {
+                "source": "supabase",
+                "table": {"schema": "public", "name": "event_format_choices"},
+                "is_enum": True,
+            },
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {
+                "source": "supabase",
+                "table": {"schema": "public", "name": "race_control_messages_categories"},
+                "is_enum": True,
+            },
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {
+                "source": "supabase",
+                "table": {"schema": "public", "name": "race_control_messages_flags"},
+                "is_enum": True,
+            },
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {
+                "source": "supabase",
+                "table": {"schema": "public", "name": "race_control_messages_scopes"},
+                "is_enum": True,
+            },
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {
+                "source": "supabase",
+                "table": {"schema": "public", "name": "session_name_choices"},
+                "is_enum": True,
+            },
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {
+                "source": "supabase",
+                "table": {"schema": "public", "name": "telemetry_car_status"},
+                "is_enum": True,
+            },
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {"source": "supabase", "table": {"schema": "public", "name": "telemetry_sources"}, "is_enum": True},
+        },
+        {
+            "type": "pg_set_table_is_enum",
+            "args": {"source": "supabase", "table": {"schema": "public", "name": "tyre_compounds"}, "is_enum": True},
+        },
+    ]
+
+    for payload in payloads:
+        response = requests.post(url, json=payload, headers=headers)
+        table_name = payload["args"]["table"]["name"]
+        print(f"Table: {table_name}, Status Code: {response.status_code}, Response: {response.json()}")

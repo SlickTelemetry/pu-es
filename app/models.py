@@ -1,78 +1,8 @@
-from enum import Enum
 from typing import Optional
 
 from pydantic import BaseModel, Field
 
-
-# 1. Enum Types
-class EventFormatChoices(str, Enum):
-    conventional = "conventional"
-    sprint_shootout = "sprint_shootout"
-    sprint_qualifying = "sprint_qualifying"
-    testing = "testing"
-
-
-class TyreCompounds(str, Enum):
-    HYPERSOFT = "HYPERSOFT"
-    ULTRASOFT = "ULTRASOFT"
-    SUPERSOFT = "SUPERSOFT"
-    SOFT = "SOFT"
-    MEDIUM = "MEDIUM"
-    HARD = "HARD"
-    INTERMEDIATE = "INTERMEDIATE"
-    WET = "WET"
-    UNKNOWN = "UNKNOWN"
-
-
-class SessionNameChoices(str, Enum):
-    practice1 = "Practice 1"
-    practice2 = "Practice 2"
-    practice3 = "Practice 3"
-    qualifying = "Qualifying"
-    sprint_shootout = "Sprint Shootout"
-    sprint_qualifying = "Sprint Qualifying"
-    sprint = "Sprint"
-    race = "Race"
-    test_session = "Test Session"
-
-
-class RaceControlMessagesCategories(str, Enum):
-    other = "Other"
-    flag = "Flag"
-    drs = "Drs"
-    car_event = "CarEvent"
-    safety_car = "SafetyCar"
-
-
-class RaceControlMessagesFlags(str, Enum):
-    green = "GREEN"
-    red = "RED"
-    yellow = "YELLOW"
-    blue = "BLUE"
-    black_and_white = "BLACK AND WHITE"
-    double_yellow = "DOUBLE YELLOW"
-    clear = "CLEAR"
-    chequered = "CHEQUERED"
-
-
-class RaceControlMessagesScopes(str, Enum):
-    track = "Track"
-    sector = "Sector"
-    driver = "Driver"
-
-
-class TelemetrySources(str, Enum):
-    car = "car"
-    pos = "pos"
-    interpolation = "interpolation"
-
-
-class TelemetryCarStatus(str, Enum):
-    OnTrack = "OnTrack"
-    OffTrack = "OffTrack"
-
-
-# 2. Base Models
+# 1. Base Models
 
 
 class Event(BaseModel):
@@ -84,7 +14,7 @@ class Event(BaseModel):
     name: str
     date: str
     year: int
-    format: EventFormatChoices
+    format: str
     f1_api_support: bool
 
 
@@ -121,13 +51,13 @@ class Constructor(BaseModel):
     nationality: Optional[str]
 
 
-# 3. Dependent Tables
+# 2. Dependent Tables
 
 
 class Session(BaseModel):
     id: str
     date: str
-    name: SessionNameChoices
+    name: str
     scheduled_start_time: str
     scheduled_start_time_utc: str
     scheduled_laps: int
@@ -180,7 +110,7 @@ class Lap(BaseModel):
     speed_trap_fastest_lap: Optional[float]
     speed_trap_straight: Optional[float]
     is_personal_best: bool
-    compound: Optional[TyreCompounds]
+    compound: Optional[str]
     tyre_life: Optional[int]
     fresh_tyre: Optional[bool]
     is_accurate: bool
@@ -192,7 +122,7 @@ class Telemetry(BaseModel):
     date: str
     session_time: int
     time: int
-    source: TelemetrySources
+    source: str
     driver_ahead: Optional[str]
     distance_to_driver_ahead: Optional[float]
     distance: float
@@ -200,7 +130,7 @@ class Telemetry(BaseModel):
     x: float
     y: float
     z: float
-    status: TelemetryCarStatus
+    status: str
     speed: float
     drs: int
     rpm: int
@@ -221,11 +151,11 @@ class TrackStatus(BaseModel):
 class RaceControlMessage(BaseModel):
     id: str
     time: str
-    category: RaceControlMessagesCategories
+    category: str
     message: str
     status: Optional[str]
-    flag: Optional[RaceControlMessagesFlags]
-    scope: Optional[RaceControlMessagesScopes]
+    flag: Optional[str]
+    scope: Optional[str]
     sector: Optional[float]
     racing_number: Optional[str]
     session_id: str

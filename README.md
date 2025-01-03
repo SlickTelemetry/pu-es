@@ -88,8 +88,10 @@ poetry export -f requirements.txt --without-hashes -o requirements.txt
 ## Prep for data ingestion
 
 **Create db tables**
-- Open Supabase Dashboard and navigate to the [SQL Editor](http://localhost:8000/project/default/sql/1)
-  - Copy and paste the content of [`scripts/PU ES.sql`](scripts/PU%20ES.sql) into the editor and run the command.
+
+```sh
+python cli.py working-state
+```
 
 ## CLI
 This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).
@@ -108,11 +110,11 @@ reflex run # http://localhost:54321/
 ## Supabase clean slate
 If you find yourself in need of starting from scratch or just need a clean slate when working with Supabase, you can leverage any of the options below.
 
-1. Dropping tables and enums (clean slate)
+1. Dropping tables (clean slate)
     ```sh
     python cli.py clean-slate
     ```
-2. Dropping tables and enums and recreating them (working state)
+2. Dropping tables and recreating them (working state)
     ```sh
     python cli.py working-state
     ```

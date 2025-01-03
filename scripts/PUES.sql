@@ -1,74 +1,172 @@
--- 1. Create Enum Types
-CREATE TYPE "event_format_choices" AS ENUM (
-  'conventional',
-  'sprint_shootout',
-  'sprint_qualifying',
-  'testing'
+-- 1. Create Enum Tables
+-- https://hasura.io/docs/2.0/schema/postgres/enums/#enums-in-the-hasura-graphql-engine
+
+-- CREATE TYPE "event_format_choices" AS ENUM (
+--   'conventional',
+--   'sprint_shootout',
+--   'sprint_qualifying',
+--   'testing'
+-- );
+
+CREATE TABLE event_format_choices (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "tyre_compounds" AS ENUM (
-  'HYPERSOFT',
-  'ULTRASOFT',
-  'SUPERSOFT',
-  'SOFT',
-  'MEDIUM',
-  'HARD',
-  'INTERMEDIATE',
-  'WET',
-  'UNKNOWN'
+INSERT INTO event_format_choices (value, comment) VALUES
+  ('conventional', 'Conventional event format'),
+  ('sprint_shootout', 'Sprint shootout event format'),
+  ('sprint_qualifying', 'Sprint qualifying event format'),
+  ('testing', 'Testing event format');
+
+-- CREATE TYPE "tyre_compounds" AS ENUM (
+--   'HYPERSOFT',
+--   'ULTRASOFT',
+--   'SUPERSOFT',
+--   'SOFT',
+--   'MEDIUM',
+--   'HARD',
+--   'INTERMEDIATE',
+--   'WET',
+--   'UNKNOWN'
+-- );
+
+CREATE TABLE tyre_compounds (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "session_name_choices" AS ENUM (
-  'Practice 1',
-  'Practice 2',
-  'Practice 3',
-  'Qualifying',
-  'Sprint Shootout',
-  'Sprint Qualifying',
-  'Sprint',
-  'Race',
-  'Test Session'
+INSERT INTO tyre_compounds (value, comment) VALUES
+  ('HYPERSOFT', 'Hypersoft tyre compound'),
+  ('ULTRASOFT', 'Ultrasoft tyre compound'),
+  ('SUPERSOFT', 'Supersoft tyre compound'),
+  ('SOFT', 'Soft tyre compound'),
+  ('MEDIUM', 'Medium tyre compound'),
+  ('HARD', 'Hard tyre compound'),
+  ('INTERMEDIATE', 'Intermediate tyre compound'),
+  ('WET', 'Wet tyre compound'),
+  ('UNKNOWN', 'Unknown tyre compound');
+
+-- CREATE TYPE "session_name_choices" AS ENUM (
+--   'Practice 1',
+--   'Practice 2',
+--   'Practice 3',
+--   'Qualifying',
+--   'Sprint Shootout',
+--   'Sprint Qualifying',
+--   'Sprint',
+--   'Race',
+--   'Test Session'
+-- );
+
+CREATE TABLE session_name_choices (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "data_source_types" AS ENUM (
-  'car'
+INSERT INTO session_name_choices (value, comment) VALUES
+  ('Practice_1', 'Practice 1 session'),
+  ('Practice_2', 'Practice 2 session'),
+  ('Practice_3', 'Practice 3 session'),
+  ('Qualifying', 'Qualifying session'),
+  ('Sprint_Shootout', 'Sprint Shootout session'),
+  ('Sprint_Qualifying', 'Sprint Qualifying session'),
+  ('Sprint', 'Sprint session'),
+  ('Race', 'Race session'),
+  ('Test_Session', 'Test session');
+
+-- CREATE TYPE "race_control_messages_categories" AS ENUM (
+--   'Other',
+--   'Flag',
+--   'Drs',
+--   'CarEvent',
+--   'SafetyCar'
+-- );
+
+CREATE TABLE race_control_messages_categories (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "race_control_messages_categories" AS ENUM (
-  'Other',
-  'Flag',
-  'Drs',
-  'CarEvent',
-  'SafetyCar'
+INSERT INTO race_control_messages_categories (value, comment) VALUES
+  ('Other', 'Other category'),
+  ('Flag', 'Flag category'),
+  ('Drs', 'DRS category'),
+  ('CarEvent', 'Car event category'),
+  ('SafetyCar', 'Safety car category');
+
+-- CREATE TYPE "race_control_messages_flags" AS ENUM (
+--   'GREEN',
+--   'RED',
+--   'YELLOW',
+--   'BLUE',
+--   'BLACK AND WHITE',
+--   'DOUBLE YELLOW',
+--   'CLEAR',
+--   'CHEQUERED'
+-- );
+
+CREATE TABLE race_control_messages_flags (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "race_control_messages_flags" AS ENUM (
-  'GREEN',
-  'RED',
-  'YELLOW',
-  'BLUE',
-  'BLACK AND WHITE',
-  'DOUBLE YELLOW',
-  'CLEAR',
-  'CHEQUERED'
+INSERT INTO race_control_messages_flags (value, comment) VALUES
+  ('GREEN', 'Green flag'),
+  ('RED', 'Red flag'),
+  ('YELLOW', 'Yellow flag'),
+  ('BLUE', 'Blue flag'),
+  ('BLACK_AND_WHITE', 'Black and white flag'),
+  ('DOUBLE_YELLOW', 'Double yellow flag'),
+  ('BLACK', 'Black flag'),
+  ('CLEAR', 'Clear flag'),
+  ('CHEQUERED', 'Chequered flag');
+
+-- CREATE TYPE "race_control_messages_scopes" AS ENUM (
+--   'Track',
+--   'Sector',
+--   'Driver'
+-- );
+
+CREATE TABLE race_control_messages_scopes (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "race_control_messages_scopes" AS ENUM (
-  'Track',
-  'Sector',
-  'Driver'
+INSERT INTO race_control_messages_scopes (value, comment) VALUES
+  ('Track', 'Track scope'),
+  ('Sector', 'Sector scope'),
+  ('Driver', 'Driver scope');
+
+-- CREATE TYPE "telemetry_sources" AS ENUM (
+--   'car',
+--   'pos',
+--   'interpolation'
+-- );
+
+CREATE TABLE telemetry_sources (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "telemetry_sources" AS ENUM (
-  'car',
-  'pos',
-  'interpolation'
+INSERT INTO telemetry_sources (value, comment) VALUES
+  ('car', 'Car telemetry source'),
+  ('pos', 'Position telemetry source'),
+  ('interpolation', 'Interpolation telemetry source');
+
+-- CREATE TYPE "telemetry_car_status" AS ENUM (
+--   'OnTrack',
+--   'OffTrack'
+-- );
+
+CREATE TABLE telemetry_car_status (
+  value text PRIMARY KEY,
+  comment text
 );
 
-CREATE TYPE "telemetry_car_status" AS ENUM (
-  'OnTrack',
-  'OffTrack'
-);
+INSERT INTO telemetry_car_status (value, comment) VALUES
+  ('OnTrack', 'Car is on track'),
+  ('OffTrack', 'Car is off track');
 
 -- 2. Create Base Tables
 CREATE TABLE "events" (
@@ -80,11 +178,13 @@ CREATE TABLE "events" (
   "name" text,
   "date" text,
   "year" integer,
-  "format" event_format_choices,
+  "format" text,
   "f1_api_support" boolean
 );
 
 COMMENT ON COLUMN "events"."round_number" IS 'All test sessions = 0';
+
+ALTER TABLE "events" ADD FOREIGN KEY ("format") REFERENCES "event_format_choices" ("value");
 
 CREATE TABLE "circuits" (
   "id" text PRIMARY KEY,
@@ -123,7 +223,7 @@ CREATE TABLE "constructors" (
 CREATE TABLE "sessions" (
   "id" text PRIMARY KEY,
   "date" text,
-  "name" session_name_choices,
+  "name" text,
   "scheduled_start_time" text,
   "scheduled_start_time_utc" text,
   "scheduled_laps" integer,
@@ -135,6 +235,7 @@ CREATE TABLE "sessions" (
 
 ALTER TABLE "sessions" ADD FOREIGN KEY ("event_id") REFERENCES "events" ("id");
 ALTER TABLE "sessions" ADD FOREIGN KEY ("circuit_id") REFERENCES "circuits" ("id");
+ALTER TABLE "sessions" ADD FOREIGN KEY ("name") REFERENCES "session_name_choices" ("value");
 
 CREATE TABLE "driver_sessions" (
   "id" text PRIMARY KEY,
@@ -185,7 +286,7 @@ CREATE TABLE "laps" (
   "speed_trap_fastest_lap" numeric,
   "speed_trap_straight" numeric,
   "is_personal_best" boolean,
-  "compound" tyre_compounds,
+  "compound" text,
   "tyre_life" integer,
   "fresh_tyre" boolean,
   "is_accurate" boolean,
@@ -193,13 +294,14 @@ CREATE TABLE "laps" (
 );
 
 ALTER TABLE "laps" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
+ALTER TABLE "laps" ADD FOREIGN KEY ("compound") REFERENCES "tyre_compounds" ("value");
 
 CREATE TABLE "telemetry" (
   "id" text PRIMARY KEY,
   "date" text,
   "session_time" bigint,
   "time" bigint,
-  "source" telemetry_sources,
+  "source" text,
   "driver_ahead" text,
   "distance_to_driver_ahead" numeric,
   "distance" numeric,
@@ -207,7 +309,7 @@ CREATE TABLE "telemetry" (
   "x" numeric,
   "y" numeric,
   "z" numeric,
-  "status" telemetry_car_status,
+  "status" text,
   "speed" numeric,
   "drs" integer,
   "rpm" integer,
@@ -218,6 +320,8 @@ CREATE TABLE "telemetry" (
 );
 
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
+ALTER TABLE "telemetry" ADD FOREIGN KEY ("source") REFERENCES "telemetry_sources" ("value");
+ALTER TABLE "telemetry" ADD FOREIGN KEY ("status") REFERENCES "telemetry_car_status" ("value");
 
 CREATE TABLE "track_status" (
   "id" text PRIMARY KEY,
@@ -232,17 +336,20 @@ ALTER TABLE "track_status" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" 
 CREATE TABLE "race_control_messages" (
   "id" text PRIMARY KEY,
   "time" text,
-  "category" race_control_messages_categories,
+  "category" text,
   "message" text,
   "status" text,
-  "flag" race_control_messages_flags,
-  "scope" race_control_messages_scopes,
+  "flag" text,
+  "scope" text,
   "sector" numeric,
   "racing_number" text,
   "session_id" text
 );
 
 ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
+ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("category") REFERENCES "race_control_messages_categories" ("value");
+ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("flag") REFERENCES "race_control_messages_flags" ("value");
+ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("scope") REFERENCES "race_control_messages_scopes" ("value");
 
 CREATE TABLE "weather_data" (
   "id" text PRIMARY KEY,

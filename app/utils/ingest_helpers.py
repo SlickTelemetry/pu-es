@@ -33,10 +33,7 @@ from ..models import (
     Result,
     Session,
     Telemetry,
-    TelemetryCarStatus,
-    TelemetrySources,
     TrackStatus,
-    TyreCompounds,
     Weather,
 )
 from .utils import (
@@ -180,10 +177,12 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
     scheduled_start_utc = scheduled_start.astimezone(datetime.timezone.utc)
 
     logger.debug(f"Inserting session data for {session.name}")
+
+    name = str(session.name).strip().replace(" ", "_")
     session_data = Session(
         id=session_id,
         date=scheduled_start.isoformat(),
-        name=session.name,
+        name=name,
         scheduled_start_time=scheduled_start.isoformat(),
         scheduled_start_time_utc=scheduled_start_utc.isoformat(),
         scheduled_laps=int(session.event.get("NumberOfLaps", 0)),
@@ -446,8 +445,8 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
         # Set the compound attribute separately
         if pd.notnull(lap["Compound"]):
             try:
-                lap_data.compound = TyreCompounds[lap["Compound"]]
-            except KeyError:
+                lap_data.compound = str(lap["Compound"])
+            except Exception:
                 lap_data.compound = None
         else:
             lap_data.compound = None
@@ -546,7 +545,7 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
                     date=row["Date"].to_pydatetime().isoformat(),
                     session_time=convert_to_milliseconds(row["SessionTime"]),
                     time=convert_to_milliseconds(row["Time"]),
-                    source=TelemetrySources[row["Source"]],
+                    source=str(row["Source"]),
                     driver_ahead=str(row["DriverAhead"]),
                     distance_to_driver_ahead=float(row["DistanceToDriverAhead"]),
                     distance=float(row["Distance"]),
@@ -554,7 +553,7 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
                     x=float(row["X"]),
                     y=float(row["Y"]),
                     z=float(row["Z"]),
-                    status=TelemetryCarStatus[row["Status"]],
+                    status=str(row["Status"]),
                     speed=float(row["Speed"]),
                     drs=int(row["DRS"]),
                     rpm=int(row["RPM"]),
@@ -638,13 +637,17 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
     race_control_messages_list = []
     for _, message in session.race_control_messages.iterrows():
         race_control_message_id = str(uuid.uuid4())
+        flag = message.get("Flag", None)
+        if flag is not None:
+            flag = str(flag).strip().replace(" ", "_")
+
         race_control_message = RaceControlMessage(
             id=race_control_message_id,
             time=message["Time"].to_pydatetime().isoformat(),
             category=message.get("Category", None),
             message=message["Message"],
             status=message.get("Status", None),
-            flag=message.get("Flag", None),
+            flag=flag,
             scope=message.get("Scope", None),
             sector=validate_float(message, "Sector"),
             racing_number=message.get("RacingNumber", None),
