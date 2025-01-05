@@ -1,18 +1,21 @@
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
-
-[tool.poetry]
+[project]
 name = "pu-es"
 version = "0.8.11"
 description = "Slick Telemetry Database Ingestor"
-authors = ["Slick Telemetry <contact@slicktelemetry.com>"]
+authors = [{ name = "Slick Telemetry", email = "contact@slicktelemetry.com" }]
 readme = "README.md"
+requires-python = "==3.13.1"
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+requires-poetry = ">=2.0"
 
 [tool.poetry.dependencies]
 fastf1 = "^3.4.4"
 psycopg = { extras = ["binary"], version = "^3.2.3" }
-python = "3.13.1"
 reflex = "^0.6.7"
 supabase = "^2.11.0"
 typer = "^0.15.1"

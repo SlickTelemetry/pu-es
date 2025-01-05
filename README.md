@@ -36,7 +36,7 @@ Table of Contents:
 - If it doesn't, you can follow either of these steps:
   - Check the path of poetry env - `poetry env info`.
   -  Set poetry [python interpreter path in VS Code](https://code.visualstudio.com/docs/python/environments#_working-with-python-interpreters) <u> ***OR*** </u>
-  -  Run `poetry shell` <u> ***OR*** </u>
+  -  Run `poetry env activate` <u> ***OR*** </u>
   -  Execute the `/Scripts/Activate` script from the virtual environment located [here](https://python-poetry.org/docs/configuration/#cache-directory).
 
 ### Installing dependencies
