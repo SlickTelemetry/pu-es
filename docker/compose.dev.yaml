@@ -2,6 +2,7 @@ name: slickery-and-chicanery
 services:
 
   # Reflex app
+  # https://reflex.dev/docs/hosting/self-hosting/
   reflex-app:
     build:
       context: ..
