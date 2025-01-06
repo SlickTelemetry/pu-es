@@ -11,7 +11,6 @@ Table of Contents:
   - [Installing git hooks](#installing-git-hooks)
   - [Installing Poetry plugins](#installing-poetry-plugins)
   - [Exporting requirements.txt](#exporting-requirementstxt)
-- [Poe the Poet (info)](#poe-the-poet-info)
 - [Docker](#docker)
   - [Services](#services)
 - [Prep for data ingestion](#prep-for-data-ingestion)
@@ -36,14 +35,14 @@ Table of Contents:
 - If it doesn't, you can follow either of these steps:
   - Check the path of poetry env - `poetry env info`.
   -  Set poetry [python interpreter path in VS Code](https://code.visualstudio.com/docs/python/environments#_working-with-python-interpreters) <u> ***OR*** </u>
-  -  Run `poetry env activate` <u> ***OR*** </u>
+  -  Run `poetry shell` (see *Installing Poetry plugins* section below ) <u> ***OR*** </u>
   -  Execute the `/Scripts/Activate` script from the virtual environment located [here](https://python-poetry.org/docs/configuration/#cache-directory).
 
 ### Installing dependencies
 
 ```sh
-# poetry install --sync --no-root --with dev,lint,test # no test dependencies yet
-poetry install --sync --no-root --with dev,lint
+# poetry sync --no-root --with dev,lint,test # no test dependencies yet
+poetry sync --no-root --with dev,lint
 ```
 
 **Note**: Ensure that the python interpreter in your IDE is set to the newly created virtual environment by poetry. If you have not modified poetry configuration, you can find the virtual environment location as stated [here](https://python-poetry.org/docs/configuration/#cache-directory).
@@ -58,6 +57,7 @@ poetry run poe git-hooks-setup
 
 ```sh
 poetry self add poetry-plugin-export
+poetry self add poetry-plugin-shell
 ```
 
 ### Exporting requirements.txt
@@ -65,23 +65,6 @@ poetry self add poetry-plugin-export
 ```sh
 poetry export -f requirements.txt --without-hashes -o requirements.txt
 ```
-
-## Poe the Poet (info)
-
-https://github.com/nat-n/poethepoet
-
-1. Check available tasks:
-   ```sh
-   poetry run poe
-   ```
-2. Execute a task:
-   ```sh
-   poetry run poe <task-name>
-   ```
-    For example, running `ruff`:
-    ```sh
-    poetry run poe ruff
-    ```
 
 ## Docker
 
