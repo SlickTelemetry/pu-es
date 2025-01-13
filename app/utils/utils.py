@@ -377,70 +377,35 @@ def set_enum_tables():
         "X-Hasura-Role": "admin",
         "x-hasura-admin-secret": "myadminsecretkey",
     }
+
+    table_names = [
+        "event_format_choices",
+        "race_control_messages_categories",
+        "race_control_messages_flags",
+        "race_control_messages_scopes",
+        "session_name_choices",
+        "telemetry_car_status",
+        "telemetry_sources",
+        "tyre_compounds",
+    ]
+
     payloads: list = [
         {
             "type": "pg_set_table_is_enum",
             "args": {
                 "source": "supabase",
-                "table": {"schema": "public", "name": "event_format_choices"},
+                "table": {"schema": "public", "name": table_name},
                 "is_enum": True,
             },
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {
-                "source": "supabase",
-                "table": {"schema": "public", "name": "race_control_messages_categories"},
-                "is_enum": True,
-            },
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {
-                "source": "supabase",
-                "table": {"schema": "public", "name": "race_control_messages_flags"},
-                "is_enum": True,
-            },
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {
-                "source": "supabase",
-                "table": {"schema": "public", "name": "race_control_messages_scopes"},
-                "is_enum": True,
-            },
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {
-                "source": "supabase",
-                "table": {"schema": "public", "name": "session_name_choices"},
-                "is_enum": True,
-            },
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {
-                "source": "supabase",
-                "table": {"schema": "public", "name": "telemetry_car_status"},
-                "is_enum": True,
-            },
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {"source": "supabase", "table": {"schema": "public", "name": "telemetry_sources"}, "is_enum": True},
-        },
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {"source": "supabase", "table": {"schema": "public", "name": "tyre_compounds"}, "is_enum": True},
-        },
+        }
+        for table_name in table_names
     ]
 
     for payload in payloads:
         try:
             response = requests.post(url, json=payload, headers=headers)
             table_name = payload["args"]["table"]["name"]
-            print(f"Table: {table_name}, Status Code: {response.status_code}, Response: {response.json()}")
+            print(f"Table: {table_name}, Status: {response.status_code}, Response: {response.json()}")
         except requests.exceptions.RequestException as e:
             table_name = payload["args"]["table"]["name"]
             print(f"Failed to set table {table_name} as enum. Error: {e}")
