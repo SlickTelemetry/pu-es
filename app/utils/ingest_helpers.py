@@ -1,4 +1,5 @@
 import datetime
+import time
 import uuid
 
 import fastf1
@@ -96,11 +97,11 @@ def insert_event_data(session: fastf1.core.Session):
     existing_event = find_in_table(EVENTS_TABLE, "date", date_str)
 
     if existing_event and len(existing_event) > 0:
-        logger.warning(f"Event data for {session.event['OfficialEventName']} already exists.")
+        logger.debug(f"Event data for {session.event['OfficialEventName']} already exists. Skipping ingestion.")
 
         return str(existing_event[0]["id"])
     else:
-        logger.debug(f"Inserting event data for {session.event['OfficialEventName']}")
+        logger.info(f"Inserting event data for {session.event['OfficialEventName']} ...")
         event_data = Event(
             id=event_id,
             round_number=int(session.event["RoundNumber"]),
@@ -114,7 +115,7 @@ def insert_event_data(session: fastf1.core.Session):
             f1_api_support=session.event["F1ApiSupport"],
         )
         insert_into_table(EVENTS_TABLE, event_data.model_dump())
-        logger.debug(f"Event data inserted for {session.event['OfficialEventName']}")
+        logger.info(f"Event data inserted for {session.event['OfficialEventName']}")
 
         return event_id
 
@@ -137,11 +138,11 @@ def insert_circuit_data(session: fastf1.core.Session):
     existing_circuit = find_in_table(CIRCUITS_TABLE, "f1_key", circuit_key)
 
     if existing_circuit and len(existing_circuit) > 0:
-        logger.warning(f"Circuit with F1 key {circuit_key} already exists.")
+        logger.warning(f"Circuit with F1 key {circuit_key} already exists. Skipping ingestion.")
 
         return str(existing_circuit[0]["id"])
     else:
-        logger.debug(f"Inserting circuit data for {session.event['Location']}")
+        logger.info(f"Inserting circuit data for {session.event['Location']} ...")
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
@@ -150,7 +151,7 @@ def insert_circuit_data(session: fastf1.core.Session):
             location=session.event["Location"],
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
-        logger.debug(f"Circuit data inserted for {session.event['Location']}")
+        logger.info(f"Circuit data inserted for {session.event['Location']}")
 
         return circuit_id
 
@@ -176,7 +177,7 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
         scheduled_start = scheduled_start.tz_localize("UTC")  # or appropriate timezone
     scheduled_start_utc = scheduled_start.astimezone(datetime.timezone.utc)
 
-    logger.debug(f"Inserting session data for {session.name}")
+    logger.info(f"Inserting session data for {session.name} ...")
 
     name = str(session.name).strip().replace(" ", "_")
     session_data = Session(
@@ -192,7 +193,7 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
         circuit_id=circuit_id,
     )
     insert_into_table(SESSIONS_TABLE, session_data.model_dump())
-    logger.debug(f"Session data inserted for {session.name}")
+    logger.info(f"Session data inserted for {session.name}")
 
     return session_id
 
@@ -226,10 +227,10 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         if existing_driver and len(existing_driver) > 0:
             driver_id = existing_driver[0]["id"]
             driver_map[drv] = driver_id
-            logger.warning(f"Driver with number {driver_info['DriverNumber']} already exists.")
+            logger.debug(f"Driver with number {driver_info['DriverNumber']} already exists. Skipping ingestion.")
         else:
             # Insert into 'drivers' table
-            logger.debug(f"Inserting driver data for {driver_info['FullName']}")
+            logger.debug(f"Inserting driver data for {driver_info['FullName']} ...")
             driver_data = Driver(
                 id=driver_id,
                 number=driver_info["DriverNumber"],
@@ -248,7 +249,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             logger.debug(f"Driver data inserted for {driver_info['FullName']}")
 
         # Insert into 'driver_sessions' table
-        logger.debug(f"Inserting driver session data for {driver_info['FullName']}")
+        logger.debug(f"Inserting driver session data for {driver_info['FullName']} ...")
         driver_session_id = str(uuid.uuid4())
         driver_session_data = DriverSession(
             id=driver_session_id,
@@ -292,7 +293,7 @@ def insert_constructors(session: fastf1.core.Session):
 
         if existing_constructor and len(existing_constructor) > 0:
             constructor_map[constructor_name] = existing_constructor[0]["id"]
-            logger.warning(f"Constructor with name {constructor_name} already exists.")
+            logger.debug(f"Constructor with name {constructor_name} already exists. Skipping ingestion.")
         else:
             constructor_data = Constructor(
                 id=constructor_id,
@@ -307,9 +308,9 @@ def insert_constructors(session: fastf1.core.Session):
 
     # bulk insert if there are any new constructors
     if len(constructor_data_list) > 0:
-        logger.debug("Inserting constructor data")
+        logger.info("Inserting constructor data ...")
         insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
-        logger.debug("Constructor data inserted")
+        logger.info("Constructor data inserted")
 
     return constructor_map
 
@@ -390,9 +391,9 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
         results_list.append(result_data.model_dump())
 
     # bulk insert
-    logger.debug("Inserting results data")
+    logger.info("Inserting results data ...")
     insert_into_table(RESULTS_TABLE, results_list)
-    logger.debug("Results data inserted")
+    logger.info("Results data inserted")
 
 
 def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
@@ -443,9 +444,9 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             driver_session_id=driver_session_id,
         )
         # Set the compound attribute separately
-        if pd.notnull(lap["Compound"]):
+        if lap["Compound"] != "nan" and pd.notnull(lap["Compound"]):
             try:
-                lap_data.compound = str(lap["Compound"])
+                lap_data.compound = lap["Compound"]
             except Exception:
                 lap_data.compound = None
         else:
@@ -453,9 +454,9 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
         lap_data_list.append(lap_data.model_dump())
 
     # bulk insert
-    logger.debug("Inserting lap data")
+    logger.info("Inserting laps data ...")
     insert_into_table(LAPS_TABLE, lap_data_list)
-    logger.debug("Lap data inserted")
+    logger.info("Laps data inserted")
 
 
 def insert_weather_data(session: fastf1.core.Session, session_id: str):
@@ -492,100 +493,95 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
         weather_data_list.append(weather_data.model_dump())
 
     # bulk insert
-    logger.debug("Inserting weather data")
+    logger.info("Inserting weather data ...")
     insert_into_table(WEATHER_TABLE, weather_data_list)
-    logger.debug("Weather data inserted")
+    logger.info("Weather data inserted")
 
 
 def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict):
     """
-    Insert telemetry data into the database.
+    Inserts telemetry data for all laps in a given session into the database.
 
     Args:
-    - session: The session object containing the telemetry data.
-    - driver_session_map: A dictionary mapping driver objects to session IDs.
+    - session: The session object containing lap data.
+    - driver_session_map: A dictionary mapping driver identifiers to their corresponding session IDs.
     """
 
+    telemetry_by_driver = []
+    total_rows = 0
+
+    for drv in session.drivers:
+        laps_for_d = session.laps.pick_drivers(drv)
+        if laps_for_d.empty:
+            logger.debug(f"No laps for driver {drv}, skipping.")
+            continue
+        try:
+            tel_data = laps_for_d.get_telemetry().reset_index(drop=True)
+            if tel_data.empty:
+                logger.debug(f"No telemetry rows for driver {drv}, skipping.")
+                continue
+            telemetry_by_driver.append((drv, tel_data))
+            total_rows += len(tel_data)
+        except Exception as e:
+            logger.warning(f"Skipping driver {drv}, unable to fetch telemetry: {e}")
+
+    if total_rows == 0:
+        logger.error("No telemetry data found for any driver.")
+        return
+
+    logger.info(f"Inserting telemetry data - {total_rows} rows ...")
+    start_time = time.time()
+
+    inserted_rows = 0
     telemetry_data_list = []
 
-    total_rows = sum(
-        len(session.laps.pick_drivers(drv).get_telemetry())
-        for drv in session.drivers
-        if not session.laps.pick_drivers(drv).empty
-    )
+    for drv, tel_data in telemetry_by_driver:
+        if drv not in driver_session_map:
+            logger.error(f"Driver {drv} not found in driver_session_map.")
+            continue
 
-    with Progress(
-        TextColumn("[progress.description]{task.description}"),
-        BarColumn(),
-        TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
-        TextColumn("{task.completed:,}/{task.total:,} rows"),
-    ) as progress:
-        task = progress.add_task("Inserting telemetry data", total=total_rows)
+        driver_session_id = driver_session_map[drv]
+        for _, row in tel_data.iterrows():
+            telemetry_id = str(uuid.uuid4())
+            telemetry_data = Telemetry(
+                id=telemetry_id,
+                date=row["Date"].to_pydatetime().isoformat(),
+                session_time=convert_to_milliseconds(row["SessionTime"]),
+                time=convert_to_milliseconds(row["Time"]),
+                source=str(row["Source"]),
+                driver_ahead=str(row["DriverAhead"]),
+                distance_to_driver_ahead=float(row["DistanceToDriverAhead"]),
+                distance=float(row["Distance"]),
+                relative_distance=float(row["RelativeDistance"]),
+                x=float(row["X"]),
+                y=float(row["Y"]),
+                z=float(row["Z"]),
+                status=str(row["Status"]),
+                speed=float(row["Speed"]),
+                drs=int(row["DRS"]),
+                rpm=int(row["RPM"]),
+                gear=int(row["nGear"]),
+                throttle=float(row["Throttle"]),
+                brake=bool(row["Brake"]),
+                driver_session_id=driver_session_id,
+            )
+            telemetry_data_list.append(telemetry_data.model_dump())
 
-        logger.debug("Inserting telemetry data")
-        for drv in session.drivers:
-            driver_session_id = driver_session_map[drv]
-
-            if session.laps.pick_drivers(drv).empty:
-                logger.error(f"No telemetry data for driver {drv}")
-                continue
-
-            # Get telemetry data
-            try:
-                tel = session.laps.pick_drivers(drv).get_telemetry()
-            except Exception as e:
-                logger.error(f"No telemetry data for driver {drv}: {e}")
-                continue
-
-            tel = tel.reset_index(drop=True)
-            for _, row in tel.iterrows():
-                telemetry_id = str(uuid.uuid4())
-                telemetry_data = Telemetry(
-                    id=telemetry_id,
-                    date=row["Date"].to_pydatetime().isoformat(),
-                    session_time=convert_to_milliseconds(row["SessionTime"]),
-                    time=convert_to_milliseconds(row["Time"]),
-                    source=str(row["Source"]),
-                    driver_ahead=str(row["DriverAhead"]),
-                    distance_to_driver_ahead=float(row["DistanceToDriverAhead"]),
-                    distance=float(row["Distance"]),
-                    relative_distance=float(row["RelativeDistance"]),
-                    x=float(row["X"]),
-                    y=float(row["Y"]),
-                    z=float(row["Z"]),
-                    status=str(row["Status"]),
-                    speed=float(row["Speed"]),
-                    drs=int(row["DRS"]),
-                    rpm=int(row["RPM"]),
-                    gear=int(row["nGear"]),
-                    throttle=float(row["Throttle"]),
-                    brake=bool(row["Brake"]),
-                    driver_session_id=driver_session_id,
-                )
-                telemetry_data_list.append(telemetry_data.model_dump())
-
-                # Insert in batches of batch_size
-                if len(telemetry_data_list) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
-                    # insert_into_table("telemetry", telemetry_data_list)
-                    bulk_insert_telemetry_data(telemetry_data_list)
-                    progress.update(task, advance=len(telemetry_data_list))
-                    telemetry_data_list = []
-
-            # Insert any remaining data (ie 0 < len < 10000) after each driver's telemertry data
-            if len(telemetry_data_list) > 0:
-                # insert_into_table("telemetry", telemetry_data_list)
+            if len(telemetry_data_list) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
                 bulk_insert_telemetry_data(telemetry_data_list)
-                progress.update(task, advance=len(telemetry_data_list))
+                inserted_rows += len(telemetry_data_list)
+                logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
                 telemetry_data_list = []
 
-        # Final check for any leftover data
-        if len(telemetry_data_list) > 0:
-            # insert_into_table("telemetry", telemetry_data_list)
-            bulk_insert_telemetry_data(telemetry_data_list)
-            progress.update(task, advance=len(telemetry_data_list))
-            telemetry_data_list = []
+    if telemetry_data_list:
+        bulk_insert_telemetry_data(telemetry_data_list)
+        inserted_rows += len(telemetry_data_list)
+        logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
 
-        logger.debug("Telemetry data inserted")
+    logger.info("Telemetry data insertion complete.")
+    end_time = time.time()
+    time_taken = end_time - start_time
+    logger.info(f"Telemetry data inserted in {time_taken:.2f} seconds")
 
 
 def insert_track_status(session: fastf1.core.Session, session_id: str):
@@ -615,9 +611,9 @@ def insert_track_status(session: fastf1.core.Session, session_id: str):
         track_status_list.append(track_status_data.model_dump())
 
     # bulk insert
-    logger.debug("Inserting track status data")
+    logger.info("Inserting track status data ...")
     insert_into_table(TRACK_STATUS_TABLE, track_status_list)
-    logger.debug("Track status data inserted")
+    logger.info("Track status data inserted")
 
 
 def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
@@ -656,6 +652,6 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
         race_control_messages_list.append(race_control_message.model_dump())
 
     # bulk insert
-    logger.debug("Inserting race control messages")
+    logger.info("Inserting race control messages ...")
     insert_into_table("race_control_messages", race_control_messages_list)
-    logger.debug("Race control messages inserted")
+    logger.info("Race control messages inserted")
