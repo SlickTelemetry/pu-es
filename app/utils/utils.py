@@ -58,6 +58,7 @@ def clean_slate():
     connection or execution of the SQL commands.
     """
 
+    cursor = None
     try:
         logger.info("Cleaning the database...")
         conn = DatabaseConnection.get_connection()
@@ -88,6 +89,7 @@ def working_state():
     - psycopg2.DatabaseError: If there is an issue with the database connection or execution of SQL scripts.
     """
 
+    cursor = None
     try:
         logger.info("Putting the database in a working state...")
         conn = DatabaseConnection.get_connection()
@@ -322,6 +324,8 @@ def delete_session_data(session_id: str):
     - psycopg2.DatabaseError: If there is an error with the database operation.
     """
 
+    conn = None
+    cursor = None
     try:
         # Establish a connection to the database
         conn = DatabaseConnection.get_connection()

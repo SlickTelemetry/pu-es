@@ -1,13 +1,6 @@
 -- 1. Create Enum Tables
 -- https://hasura.io/docs/2.0/schema/postgres/enums/#enums-in-the-hasura-graphql-engine
 
--- CREATE TYPE "event_format_choices" AS ENUM (
---   'conventional',
---   'sprint_shootout',
---   'sprint_qualifying',
---   'testing'
--- );
-
 CREATE TABLE event_format_choices (
   value text PRIMARY KEY,
   comment text
@@ -18,18 +11,6 @@ INSERT INTO event_format_choices (value, comment) VALUES
   ('sprint_shootout', 'Sprint shootout event format'),
   ('sprint_qualifying', 'Sprint qualifying event format'),
   ('testing', 'Testing event format');
-
--- CREATE TYPE "tyre_compounds" AS ENUM (
---   'HYPERSOFT',
---   'ULTRASOFT',
---   'SUPERSOFT',
---   'SOFT',
---   'MEDIUM',
---   'HARD',
---   'INTERMEDIATE',
---   'WET',
---   'UNKNOWN'
--- );
 
 CREATE TABLE tyre_compounds (
   value text PRIMARY KEY,
@@ -45,19 +26,8 @@ INSERT INTO tyre_compounds (value, comment) VALUES
   ('HARD', 'Hard tyre compound'),
   ('INTERMEDIATE', 'Intermediate tyre compound'),
   ('WET', 'Wet tyre compound'),
+  ('TEST_UNKNOWN', 'Unknown test tyre compound'),
   ('UNKNOWN', 'Unknown tyre compound');
-
--- CREATE TYPE "session_name_choices" AS ENUM (
---   'Practice 1',
---   'Practice 2',
---   'Practice 3',
---   'Qualifying',
---   'Sprint Shootout',
---   'Sprint Qualifying',
---   'Sprint',
---   'Race',
---   'Test Session'
--- );
 
 CREATE TABLE session_name_choices (
   value text PRIMARY KEY,
@@ -75,14 +45,6 @@ INSERT INTO session_name_choices (value, comment) VALUES
   ('Race', 'Race session'),
   ('Test_Session', 'Test session');
 
--- CREATE TYPE "race_control_messages_categories" AS ENUM (
---   'Other',
---   'Flag',
---   'Drs',
---   'CarEvent',
---   'SafetyCar'
--- );
-
 CREATE TABLE race_control_messages_categories (
   value text PRIMARY KEY,
   comment text
@@ -94,17 +56,6 @@ INSERT INTO race_control_messages_categories (value, comment) VALUES
   ('Drs', 'DRS category'),
   ('CarEvent', 'Car event category'),
   ('SafetyCar', 'Safety car category');
-
--- CREATE TYPE "race_control_messages_flags" AS ENUM (
---   'GREEN',
---   'RED',
---   'YELLOW',
---   'BLUE',
---   'BLACK AND WHITE',
---   'DOUBLE YELLOW',
---   'CLEAR',
---   'CHEQUERED'
--- );
 
 CREATE TABLE race_control_messages_flags (
   value text PRIMARY KEY,
@@ -122,12 +73,6 @@ INSERT INTO race_control_messages_flags (value, comment) VALUES
   ('CLEAR', 'Clear flag'),
   ('CHEQUERED', 'Chequered flag');
 
--- CREATE TYPE "race_control_messages_scopes" AS ENUM (
---   'Track',
---   'Sector',
---   'Driver'
--- );
-
 CREATE TABLE race_control_messages_scopes (
   value text PRIMARY KEY,
   comment text
@@ -138,12 +83,6 @@ INSERT INTO race_control_messages_scopes (value, comment) VALUES
   ('Sector', 'Sector scope'),
   ('Driver', 'Driver scope');
 
--- CREATE TYPE "telemetry_sources" AS ENUM (
---   'car',
---   'pos',
---   'interpolation'
--- );
-
 CREATE TABLE telemetry_sources (
   value text PRIMARY KEY,
   comment text
@@ -153,11 +92,6 @@ INSERT INTO telemetry_sources (value, comment) VALUES
   ('car', 'Car telemetry source'),
   ('pos', 'Position telemetry source'),
   ('interpolation', 'Interpolation telemetry source');
-
--- CREATE TYPE "telemetry_car_status" AS ENUM (
---   'OnTrack',
---   'OffTrack'
--- );
 
 CREATE TABLE telemetry_car_status (
   value text PRIMARY KEY,
