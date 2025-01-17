@@ -15,8 +15,8 @@ requires-poetry = ">=2.0"
 
 [tool.poetry.dependencies]
 fastf1 = "^3.4.4"
-psycopg = { extras = ["binary"], version = "^3.2.3" }
-reflex = "^0.6.7"
+psycopg = { extras = ["binary"], version = "^3.2.4" }
+reflex = "^0.6.8"
 supabase = "^2.11.0"
 typer = "^0.15.1"
 
