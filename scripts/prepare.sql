@@ -6,11 +6,13 @@ CREATE TABLE event_format_choices (
   comment text
 );
 
+-- https://docs.fastf1.dev/events.html#event-formats
 INSERT INTO event_format_choices (value, comment) VALUES
-  ('conventional', 'Conventional event format'),
-  ('sprint_shootout', 'Sprint shootout event format'),
-  ('sprint_qualifying', 'Sprint qualifying event format'),
-  ('testing', 'Testing event format');
+  ('conventional', 'Practice 1, Practice 2, Practice 3, Qualifying, Race'),
+  ('sprint', 'Practice 1, Qualifying, Practice 2, Sprint, Race'),
+  ('sprint_shootout', 'Practice 1, Qualifying, Sprint Shootout, Sprint, Race'),
+  ('sprint_qualifying', 'Practice 1, Sprint Qualifying, Sprint, Qualifying, Race'),
+  ('testing', 'no fixed session order; mostly Practice sessions');
 
 CREATE TABLE tyre_compounds (
   value text PRIMARY KEY,

@@ -83,7 +83,7 @@ def working_state():
     """
     Resets the database to a clean state by executing the SQL commands
     from the 'clean_slate.sql' script file. Then it re-creates the tables
-    from the 'PUES.sql' script file.
+    from the 'prepare.sql' script file.
 
     Raises:
     - psycopg2.DatabaseError: If there is an issue with the database connection or execution of SQL scripts.
@@ -102,10 +102,10 @@ def working_state():
             cursor.execute(sql.SQL(clean_slate_sql))
             conn.commit()
 
-            # Run PUES.sql
-            with open("scripts/PUES.sql", "r", encoding="utf-8") as file:
-                pues_sql = file.read()
-            cursor.execute(sql.SQL(pues_sql))
+            # Run prepare.sql
+            with open("scripts/prepare.sql", "r", encoding="utf-8") as file:
+                prepare_sql = file.read()
+            cursor.execute(sql.SQL(prepare_sql))
             conn.commit()
             logger.info("Database is now in a working state.")
     except (Exception, psycopg.DatabaseError) as error:
