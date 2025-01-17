@@ -1,10 +1,12 @@
 import logging
 import os
+import sys
 import time
 from typing import List, Optional, Union
 
 import fastf1
 import fastf1.logger
+from loguru import logger
 
 from app.utils.constants import FASTF1_CACHE_DIR, SESSIONS_TABLE
 from app.utils.db_clients import DatabaseConnection
@@ -23,8 +25,10 @@ from app.utils.ingest_helpers import (
     load_session_data,
     update_driver_sessions_with_constructor,
 )
-from app.utils.logger import logger
 from app.utils.utils import delete_session_data, find_in_table, working_state
+
+logger.remove(0)
+logger.add(sys.stderr, level="INFO")
 
 
 def main(

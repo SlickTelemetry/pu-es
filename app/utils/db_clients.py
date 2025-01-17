@@ -1,11 +1,11 @@
 from typing import Optional
 
 import psycopg
+from loguru import logger
 from psycopg import Connection
 from supabase import Client, create_client
 
 from app.utils.constants import EVENTS_TABLE, SUPABASE_CONNECTION_STRING, SUPABASE_KEY, SUPABASE_URL
-from app.utils.logger import logger
 
 
 class SupabaseClient:

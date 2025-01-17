@@ -6,11 +6,11 @@ import fastf1
 import pandas as pd
 import psycopg
 import typer
+from loguru import logger
 from psycopg import sql
 
 from app.utils.constants import TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
-from app.utils.logger import logger
 
 
 def convert_to_milliseconds(time_str: str):

@@ -1,5 +1,3 @@
-import logging
-
 import reflex as rx
 
 from app.main import main
@@ -11,31 +9,19 @@ from app.utils.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
 )
-from app.utils.custom_handler import ReflexLogHandler
 
 
 class AppState(rx.State):
     is_running: bool = False
     current_operation: str = ""
     logs: str = ""
-    _logger: logging.Logger
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Configure the logger
-        self._logger = logging.getLogger("app_logger")
-        self._logger.setLevel(logging.INFO)
 
-        # Create a custom handler and set the level to info
-        custom_handler = ReflexLogHandler(self)
-        custom_handler.setLevel(logging.INFO)
+        from loguru import logger
 
-        # Create a formatter and set it for the handler
-        formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-        custom_handler.setFormatter(formatter)
-
-        # Add the handler to the logger
-        self._logger.addHandler(custom_handler)
+        logger.add(self.logs, level="INFO")
 
     @rx.event(background=True)
     async def run_operation_from_gui(self, operation_name: str):
