@@ -5,6 +5,7 @@ import uuid
 import fastf1
 import fastf1.core
 import pandas as pd
+from loguru import logger
 from rich.progress import BarColumn, Progress, TextColumn
 
 from app.utils.constants import (
@@ -21,7 +22,6 @@ from app.utils.constants import (
     WEATHER_TABLE,
 )
 from app.utils.db_clients import SupabaseClient
-from app.utils.logger import logger
 
 from ..models import (
     Circuit,
@@ -443,7 +443,7 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             is_accurate=bool(lap["IsAccurate"]),
             driver_session_id=driver_session_id,
         )
-        
+
         # Set the compound value separately
         if not lap["Compound"] or lap["Compound"] == "nan" or pd.isnull(lap["Compound"]):
             lap_data.compound = None
@@ -452,7 +452,7 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
                 lap_data.compound = lap["Compound"]
             except Exception:
                 lap_data.compound = None
-        
+
         lap_data_list.append(lap_data.model_dump())
 
     # bulk insert
