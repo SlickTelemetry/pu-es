@@ -21,7 +21,12 @@ class AppState(rx.State):
 
         from loguru import logger
 
-        logger.add(self.logs, level="INFO")
+        # Custom log handler to update the logs attribute
+        def log_handler(message):
+            self.logs += message + "\n"
+
+        # Add the custom log handler to Loguru
+        logger.add(log_handler, level="INFO")
 
     @rx.event(background=True)
     async def run_operation_from_gui(self, operation_name: str):
