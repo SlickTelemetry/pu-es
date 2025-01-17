@@ -46,63 +46,6 @@ def main(
     - cache_only: If True, only the Fast-F1 cache will be populated. Default is False.
     """
 
-    def process_session(session: fastf1.core.Session):
-        """
-        Processes the given session data and inserts it into the respective database tables.
-
-        Args:
-        - session: The session data to be processed.
-        """
-
-        if session is not None:
-            # Check if the session is already in the database
-            existing_session = find_in_table(SESSIONS_TABLE, "date", session.date.tz_localize("UTC").isoformat())
-            if existing_session and len(existing_session) > 0:
-                if force_update:
-                    # Retrieve session_id from the database
-                    session_id = existing_session[0]["id"]
-                    # Delete existing session data
-                    logger.warning(f"Force update enabled. Deleting existing data for session {session_id}.")
-                    delete_session_data(session_id)
-                    logger.warning(f"Existing data for session {session_id} deleted.")
-                else:
-                    logger.error(f"Session {session.name} already exists in the database. Skipping ingestion.")
-                    return
-
-            # Insert data into 'events' table
-            event_id = insert_event_data(session)
-
-            # Insert data into 'circuits' table
-            circuit_id = insert_circuit_data(session)
-
-            # Insert data into 'sessions' table
-            session_id = insert_session_data(session, event_id, circuit_id)
-
-            # Insert drivers and driver_sessions
-            driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
-
-            # Insert constructors and update driver_sessions
-            constructor_map = insert_constructors(session)
-            update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map)
-
-            # Insert results data
-            insert_results(session, driver_session_map)
-
-            # Insert laps data
-            insert_laps_data(session, driver_session_map)
-
-            # Insert weather data
-            insert_weather_data(session, session_id)
-
-            # Insert telemetry data
-            insert_telemetry_data(session, driver_session_map)
-
-            # Insert track status data
-            insert_track_status(session, session_id)
-
-            # Insert race control messages
-            insert_race_control_messages(session, session_id)
-
     def process_grand_prix_year(
         year: int, grand_prix: Optional[Union[int, List[int]]], session_number: Optional[Union[int, List[int]]]
     ):
@@ -175,6 +118,67 @@ def main(
                     process_session(session)
                 logger.info(f"Session {session_num} processing complete.")
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
+
+    def process_session(session: fastf1.core.Session):
+        """
+        Processes the given session data and inserts it into the respective database tables.
+
+        Args:
+        - session: The session data to be processed.
+        """
+
+        if session is not None:
+            try:
+                # Check if the session is already in the database
+                existing_session = find_in_table(SESSIONS_TABLE, "date", session.date.tz_localize("UTC").isoformat())
+                if existing_session and len(existing_session) > 0:
+                    if force_update:
+                        # Retrieve session_id from the database
+                        session_id = existing_session[0]["id"]
+                        # Delete existing session data
+                        logger.warning(f"Force update enabled. Deleting existing data for session {session_id}.")
+                        delete_session_data(session_id)
+                        logger.warning(f"Existing data for session {session_id} deleted.")
+                    else:
+                        logger.error(f"Session {session.name} already exists in the database. Skipping ingestion.")
+                        return
+
+                # Insert data into 'events' table
+                event_id = insert_event_data(session)
+
+                # Insert data into 'circuits' table
+                circuit_id = insert_circuit_data(session)
+
+                # Insert data into 'sessions' table
+                session_id = insert_session_data(session, event_id, circuit_id)
+
+                # Insert drivers and driver_sessions
+                driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
+
+                # Insert constructors and update driver_sessions
+                constructor_map = insert_constructors(session)
+                update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map)
+
+                # Insert results data
+                insert_results(session, driver_session_map)
+
+                # Insert laps data
+                insert_laps_data(session, driver_session_map)
+
+                # Insert weather data
+                insert_weather_data(session, session_id)
+
+                # Insert telemetry data
+                insert_telemetry_data(session, driver_session_map)
+
+                # Insert track status data
+                insert_track_status(session, session_id)
+
+                # Insert race control messages
+                insert_race_control_messages(session, session_id)
+            except Exception as e:
+                logger.error(f"Error processing session {session.name}: {e}")
+                exit(1)
 
     logger.info(f"Year: {year}, Grand Prix: {grand_prix}, Session: {session_number}")
 
