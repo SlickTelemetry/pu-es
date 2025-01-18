@@ -5,8 +5,8 @@ import uuid
 import fastf1
 import fastf1.core
 import pandas as pd
+from fastf1.ergast import Ergast
 from loguru import logger
-from rich.progress import BarColumn, Progress, TextColumn
 
 from app.utils.constants import (
     CIRCUITS_TABLE,
@@ -120,7 +120,7 @@ def insert_event_data(session: fastf1.core.Session):
         return event_id
 
 
-def insert_circuit_data(session: fastf1.core.Session):
+def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int):
     """
     Inserts circuit data into the database.
 
@@ -143,12 +143,27 @@ def insert_circuit_data(session: fastf1.core.Session):
         return str(existing_circuit[0]["id"])
     else:
         logger.info(f"Inserting circuit data for {session.event['Location']} ...")
+
+        latitude = None
+        longitude = None
+
+        try:
+            ergast = Ergast(result_type="raw")
+            ergast_circuit = ergast.get_circuits(season=year, round=grand_prix)
+            if ergast_circuit and len(ergast_circuit) > 0:
+                latitude = ergast_circuit[0].get("Location", {}).get("lat", None)
+                longitude = ergast_circuit[0].get("Location", {}).get("long", None)
+        except Exception as e:
+            logger.error(f"Failed to fetch circuit lat/long data from Ergast: {e}")
+
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
             name=session.event["Location"],
             country=session.event["Country"],
             location=session.event["Location"],
+            latitude=latitude,
+            longitude=longitude,
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
         logger.info(f"Circuit data inserted for {session.event['Location']}")

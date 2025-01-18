@@ -127,7 +127,9 @@ CREATE TABLE "circuits" (
   "f1_key" integer,
   "name" text,
   "country" text,
-  "location" text
+  "location" text,
+  "latitude" numeric,
+  "longitude" numeric
 );
 
 CREATE TABLE "drivers" (

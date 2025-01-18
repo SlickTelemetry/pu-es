@@ -24,6 +24,8 @@ class Circuit(BaseModel):
     name: str
     country: str
     location: str
+    latitude: Optional[float]
+    longitude: Optional[float]
 
 
 class Driver(BaseModel):

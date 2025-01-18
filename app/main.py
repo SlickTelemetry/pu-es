@@ -43,10 +43,10 @@ def main(
 
     Args:
     - year: The year or list of years for the data to be populated.
-    - grand_prix: The number or list of Grand Prix.
-      If not provided, data will be populated for all Grands Prix in the given year(s).
-    - session_number: The number or list of session numbers.
-      If not provided, data will be populated for all sessions in the given Grand Prix.
+    - grand_prix: The number or list of Grand Prix. If not provided, data will be populated for all Grands Prix in the \
+        given year(s).
+    - session_number: The number or list of session numbers. If not provided, data will be populated for all sessions \
+        in the given Grand Prix.
     - cache_only: If True, only the Fast-F1 cache will be populated. Default is False.
     """
 
@@ -103,14 +103,14 @@ def main(
                     logger.info(f"Processing session {session_num}...")
                     session = load_session_data(year, grand_prix, session_num)
                     if not cache_only:
-                        process_session(session)
+                        process_session(session, year, grand_prix)
                     logger.info(f"Session {session_num} processing complete.")
                 logger.info(f"Sessions {session_number} for Grand Prix {grand_prix} processed.")
             else:
                 logger.info(f"Processing session {session_number}...")
                 session = load_session_data(year, grand_prix, session_number)
                 if not cache_only:
-                    process_session(session)
+                    process_session(session, year, grand_prix)
                 logger.info(f"Session {session_number} processing complete.")
         else:
             # Process all sessions (1 to 5) for the grand prix
@@ -119,11 +119,11 @@ def main(
                 logger.info(f"Processing session {session_num}...")
                 session = load_session_data(year, grand_prix, session_num)
                 if not cache_only:
-                    process_session(session)
+                    process_session(session, year, grand_prix)
                 logger.info(f"Session {session_num} processing complete.")
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
 
-    def process_session(session: fastf1.core.Session):
+    def process_session(session: fastf1.core.Session, year: int, grand_prix: int):
         """
         Processes the given session data and inserts it into the respective database tables.
 
@@ -151,7 +151,7 @@ def main(
                 event_id = insert_event_data(session)
 
                 # Insert data into 'circuits' table
-                circuit_id = insert_circuit_data(session)
+                circuit_id = insert_circuit_data(session, year, grand_prix)
 
                 # Insert data into 'sessions' table
                 session_id = insert_session_data(session, event_id, circuit_id)
