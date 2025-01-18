@@ -420,11 +420,17 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
     - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
     """
 
-    laps = session.laps
-    if laps.empty:
-        logger.error("No lap data available.")
+    try:
+        laps = session.laps
+        if laps.empty:
+            logger.warning("No lap data available. Skipping ingestion.")
+
+            return
+    except Exception:
+        logger.warning("Error fetching lap data. Skipping ingestion.")
 
         return
+
     laps = laps.reset_index(drop=True)
 
     lap_data_list = []
@@ -528,14 +534,14 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     total_rows = 0
 
     for drv in session.drivers:
-        laps_for_d = session.laps.pick_drivers(drv)
-        if laps_for_d.empty:
-            logger.debug(f"No laps for driver {drv}, skipping.")
-            continue
         try:
+            laps_for_d = session.laps.pick_drivers(drv)
+            if laps_for_d.empty:
+                logger.debug(f"No laps for driver {drv}.")
+                continue
             tel_data = laps_for_d.get_telemetry().reset_index(drop=True)
             if tel_data.empty:
-                logger.debug(f"No telemetry rows for driver {drv}, skipping.")
+                logger.debug(f"No telemetry rows for driver {drv}.")
                 continue
             telemetry_by_driver.append((drv, tel_data))
             total_rows += len(tel_data)
@@ -543,7 +549,7 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
             logger.warning(f"Skipping driver {drv}, unable to fetch telemetry: {e}")
 
     if total_rows == 0:
-        logger.error("No telemetry data found for any driver.")
+        logger.warning("No telemetry data found for any driver.")
         return
 
     logger.info(f"Inserting telemetry data - {total_rows} rows ...")
