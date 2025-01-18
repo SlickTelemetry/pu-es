@@ -70,11 +70,11 @@ def load_session_data(year: int, grand_prix: int, session_number: int):
 
             return session
         else:
-            logger.error(f"No data available for round {grand_prix} in the year {year}.")
+            logger.warning(f"No data available for round {grand_prix} in the year {year}.")
             return None
     except Exception as e:
-        logger.error(f"Failed to load session data: {e}")
-        exit(1)
+        logger.warning(f"Failed to load session data: {e}")
+        return None
 
 
 def insert_event_data(session: fastf1.core.Session):
