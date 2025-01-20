@@ -596,7 +596,7 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
                 logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
                 telemetry_data_list = []
 
-    if telemetry_data_list:
+    if len(telemetry_data_list) > 0:
         bulk_insert_telemetry_data(telemetry_data_list)
         inserted_rows += len(telemetry_data_list)
         logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
