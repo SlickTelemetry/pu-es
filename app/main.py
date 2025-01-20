@@ -182,7 +182,7 @@ def main(
                 insert_race_control_messages(session, session_id)
             except Exception as e:
                 logger.error(f"Error processing session {session.name}: {e}")
-                exit(1)
+                return
 
     logger.info(f"Year: {year}, Grand Prix: {grand_prix}, Session: {session_number}")
 
