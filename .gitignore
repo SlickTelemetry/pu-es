@@ -173,3 +173,5 @@ fastf1-cache/
 *.db
 assets/external/
 .web
+
+.DS_Store
