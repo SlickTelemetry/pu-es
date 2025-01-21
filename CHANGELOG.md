@@ -1,3 +1,13 @@
+## 0.9.0 (2025-01-21)
+
+### Feat
+
+- PUES-37 migrate from enums to enum tables
+
+### Fix
+
+- guard against session load failure
+
 ## 0.8.11 (2024-12-20)
 
 ### Fix
