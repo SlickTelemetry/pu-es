@@ -332,21 +332,34 @@ def delete_session_data(session_id: str):
         if conn is not None:
             cursor = conn.cursor()
 
+            # Fetch driver_session_id for the given session_id
+            cursor.execute("SELECT id FROM driver_sessions WHERE session_id = %s", (session_id,))
+            driver_session_ids = [row[0] for row in cursor.fetchall()]
+
             # Define the tables and their dependencies
             dependent_tables = [
-                "telemetry",
-                "laps",
-                "results",
-                "driver_sessions",
-                "track_status",
-                "race_control_messages",
-                "weather_data",
+                ("track_status", "session_id"),
+                ("race_control_messages", "session_id"),
+                ("weather_data", "session_id"),
+                ("telemetry", "driver_session_id"),
+                ("laps", "driver_session_id"),
+                ("results", "driver_session_id"),
+                ("driver_sessions", "session_id"),
             ]
 
             # Delete entries in dependent tables
-            for table in dependent_tables:
-                query = sql.SQL("DELETE FROM {} WHERE session_id = %s").format(sql.Identifier(table))
-                cursor.execute(query, (session_id,))
+            for table, column in dependent_tables:
+                if column == "driver_session_id":
+                    for driver_session_id in driver_session_ids:
+                        query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
+                            sql.Identifier(table), sql.Identifier(column)
+                        )
+                        cursor.execute(query, (driver_session_id,))
+                else:
+                    query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
+                        sql.Identifier(table), sql.Identifier(column)
+                    )
+                    cursor.execute(query, (session_id,))
 
             # Delete the session itself
             cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
