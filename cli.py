@@ -1,4 +1,4 @@
-from typing import Annotated, List
+from typing import Annotated
 
 import typer
 
@@ -26,7 +26,7 @@ def sessions(
         typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season"),
     ],
     sessions: Annotated[
-        List[int],
+        list[int],
         typer.Argument(
             min=MIN_SESSIONS,
             max=MAX_SESSIONS,
@@ -81,7 +81,7 @@ def sessions(
 def weekends(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gps: Annotated[
-        List[int],
+        list[int],
         typer.Argument(
             min=MIN_GPS,
             max=MAX_GPS,
@@ -128,7 +128,7 @@ def weekends(
 @cli.command(no_args_is_help=True)
 def seasons(
     years: Annotated[
-        List[int],
+        list[int],
         typer.Argument(
             min=MIN_YEAR,
             max=MAX_YEAR,

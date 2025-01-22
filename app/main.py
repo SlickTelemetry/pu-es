@@ -2,7 +2,7 @@ import logging
 import os
 import sys
 import time
-from typing import List, Optional, Union
+from typing import Optional, Union
 
 import fastf1
 import fastf1.logger
@@ -38,9 +38,9 @@ logger.add(sys.stderr, level="INFO")
 
 
 def main(
-    year: Union[int, List[int]],
-    grand_prix: Optional[Union[int, List[int]]] = None,
-    session_number: Optional[Union[int, List[int]]] = None,
+    year: Union[int, list[int]],
+    grand_prix: Optional[Union[int, list[int]]] = None,
+    session_number: Optional[Union[int, list[int]]] = None,
     cache_only: bool = False,
     force_update: bool = False,
     drop_telemetry_indexes: bool = False,
@@ -60,7 +60,7 @@ def main(
     """
 
     def process_grand_prix_year(
-        year: int, grand_prix: Optional[Union[int, List[int]]], session_number: Optional[Union[int, List[int]]]
+        year: int, grand_prix: Optional[Union[int, list[int]]], session_number: Optional[Union[int, list[int]]]
     ):
         """
         Handles processing for a specific year, grand prix, and session.
@@ -94,7 +94,7 @@ def main(
                 logger.info(f"Grand Prix {gp} processing complete.")
             logger.info(f"All Grands Prix for {year} processed.")
 
-    def process_sessions_for_grand_prix(year: int, grand_prix: int, session_number: Optional[Union[int, List[int]]]):
+    def process_sessions_for_grand_prix(year: int, grand_prix: int, session_number: Optional[Union[int, list[int]]]):
         """
         Processes sessions for a specific grand prix and session number or all sessions.
 

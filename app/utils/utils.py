@@ -408,7 +408,7 @@ def check_round_exists(year: int, grand_prix: int):
         if event is not None:
             return True
     else:
-        logger.error(f"Invalid round number: {grand_prix} in the year {year}.")
+        logger.warning(f"Invalid round number: {grand_prix} in the year {year}.")
         return False
 
 
