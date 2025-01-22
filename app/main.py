@@ -19,6 +19,7 @@ from app.utils.ingest_helpers import (
     insert_race_control_messages,
     insert_results,
     insert_session_data,
+    insert_standings,
     insert_telemetry_data,
     insert_track_status,
     insert_weather_data,
@@ -174,6 +175,10 @@ def main(
 
                 # Insert results data
                 insert_results(session, driver_session_map)
+
+                if session.name == "Race":
+                    # Insert standings
+                    insert_standings(year, grand_prix)
 
                 # Insert laps data
                 insert_laps_data(session, driver_session_map)
