@@ -35,11 +35,19 @@ def sessions(
         ),
     ],
     cache_only: Annotated[
-        bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
+        bool,
+        typer.Option(
+            "--cache-only", "-c", help="Populate FastF1 cache only", rich_help_panel="Customization and Utils"
+        ),
     ] = False,
     force_update: Annotated[
         bool,
-        typer.Option(help="Force update FastF1 cache and database entries", rich_help_panel="Customization and Utils"),
+        typer.Option(
+            "--force-update",
+            "-f",
+            help="Force update FastF1 cache and database entries",
+            rich_help_panel="Customization and Utils",
+        ),
     ] = False,
 ):
     """
@@ -61,11 +69,19 @@ def weekends(
         ),
     ],
     cache_only: Annotated[
-        bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
+        bool,
+        typer.Option(
+            "--cache-only", "-c", help="Populate FastF1 cache only", rich_help_panel="Customization and Utils"
+        ),
     ] = False,
     force_update: Annotated[
         bool,
-        typer.Option(help="Force update FastF1 cache and database entries", rich_help_panel="Customization and Utils"),
+        typer.Option(
+            "--force-update",
+            "-f",
+            help="Force update FastF1 cache and database entries",
+            rich_help_panel="Customization and Utils",
+        ),
     ] = False,
 ):
     """
@@ -86,11 +102,19 @@ def seasons(
         ),
     ],
     cache_only: Annotated[
-        bool, typer.Option(help="Populate FastF1 cache only", rich_help_panel="Customization and Utils")
+        bool,
+        typer.Option(
+            "--cache-only", "-c", help="Populate FastF1 cache only", rich_help_panel="Customization and Utils"
+        ),
     ] = False,
     force_update: Annotated[
         bool,
-        typer.Option(help="Force update FastF1 cache and database entries", rich_help_panel="Customization and Utils"),
+        typer.Option(
+            "--force-update",
+            "-f",
+            help="Force update FastF1 cache and database entries",
+            rich_help_panel="Customization and Utils",
+        ),
     ] = False,
 ):
     """
