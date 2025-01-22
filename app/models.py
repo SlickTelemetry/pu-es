@@ -183,6 +183,7 @@ class DriverStanding(BaseModel):
     points: float
     wins: int
     season: int
+    round: int
     driver_id: str
 
 
@@ -193,4 +194,5 @@ class ConstructorStanding(BaseModel):
     points: float
     wins: int
     season: int
+    round: int
     constructor_id: str

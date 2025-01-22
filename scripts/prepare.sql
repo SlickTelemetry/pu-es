@@ -138,7 +138,7 @@ CREATE TABLE "drivers" (
   "broadcast_name" text,
   "full_name" text,
   "abbreviation" text,
-  "ergast_id" text,
+  "ergast_id" text UNIQUE,
   "first_name" text,
   "last_name" text,
   "headshot_url" text,
@@ -151,7 +151,7 @@ CREATE TABLE "constructors" (
   "id" text PRIMARY KEY,
   "name" text,
   "color" text,
-  "ergast_id" text,
+  "ergast_id" text UNIQUE,
   "start_year" int,
   "engine" text,
   "nationality" text
@@ -311,10 +311,11 @@ CREATE TABLE "driver_standings" (
   "points" numeric,
   "wins" integer,
   "season" integer,
+  "round" integer,
   "driver_id" text
 );
 
-ALTER TABLE "driver_standings" ADD FOREIGN KEY ("driver_id") REFERENCES "drivers" ("id");
+ALTER TABLE "driver_standings" ADD FOREIGN KEY ("driver_id") REFERENCES "drivers" ("ergast_id");
 
 CREATE TABLE "constructor_standings" (
   "id" text PRIMARY KEY,
@@ -323,7 +324,8 @@ CREATE TABLE "constructor_standings" (
   "points" numeric,
   "wins" integer,
   "season" integer,
+  "round" integer,
   "constructor_id" text
 );
 
-ALTER TABLE "constructor_standings" ADD FOREIGN KEY ("constructor_id") REFERENCES "constructors" ("id");
+ALTER TABLE "constructor_standings" ADD FOREIGN KEY ("constructor_id") REFERENCES "constructors" ("ergast_id");
