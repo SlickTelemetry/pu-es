@@ -1,3 +1,9 @@
+## 0.9.1 (2025-01-22)
+
+### Fix
+
+- **utils**: driver_session_id handled incorrectly
+
 ## 0.9.0 (2025-01-21)
 
 ### Feat
