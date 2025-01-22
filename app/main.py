@@ -25,7 +25,13 @@ from app.utils.ingest_helpers import (
     load_session_data,
     update_driver_sessions_with_constructor,
 )
-from app.utils.utils import delete_session_data, find_in_table, working_state
+from app.utils.utils import (
+    create_telemetry_indexes as utils_create_telemetry_indexes,
+    delete_session_data,
+    drop_telemetry_indexes as utils_drop_telemetry_indexes,
+    find_in_table,
+    working_state,
+)
 
 logger.remove(0)
 logger.add(sys.stderr, level="INFO")
@@ -37,6 +43,7 @@ def main(
     session_number: Optional[Union[int, List[int]]] = None,
     cache_only: bool = False,
     force_update: bool = False,
+    drop_telemetry_indexes: bool = False,
 ):
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
@@ -47,7 +54,9 @@ def main(
         given year(s).
     - session_number: The number or list of session numbers. If not provided, data will be populated for all sessions \
         in the given Grand Prix.
-    - cache_only: If True, only the Fast-F1 cache will be populated. Default is False.
+    - cache_only: If True, only the Fast-F1 cache will be populated.
+    - force_update: If True, existing (fastf1 cache and database) data will be deleted and re-populated.
+    - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
     """
 
     def process_grand_prix_year(
@@ -212,6 +221,10 @@ def main(
 
     logger.info("Starting data population...")
 
+    # Drop telemetry indexes for performance
+    if drop_telemetry_indexes:
+        utils_drop_telemetry_indexes()
+
     if isinstance(year, list):
         # Handle case when a list of years is provided
         logger.info(f"Processing years {year}...")
@@ -225,6 +238,10 @@ def main(
         logger.info(f"Processing year {year}...")
         process_grand_prix_year(year, grand_prix, session_number)
         logger.info(f"Year {year} processing complete.")
+
+    # Create telemetry indexes
+    if drop_telemetry_indexes:
+        utils_create_telemetry_indexes()
 
     # Close database connection
     DatabaseConnection.close_connection()

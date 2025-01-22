@@ -98,6 +98,14 @@ class AppState(rx.State):
                 from app.utils.utils import delete_directory
 
                 delete_directory(FASTF1_CACHE_DIR)
+            case "drop-telemetry-indexes":
+                from app.utils.utils import drop_telemetry_indexes
+
+                drop_telemetry_indexes()
+            case "create-telemetry-indexes":
+                from app.utils.utils import create_telemetry_indexes
+
+                create_telemetry_indexes()
             case _:
                 yield rx.toast.error("Invalid operation selected.")
 

@@ -12,6 +12,8 @@ from psycopg import sql
 from app.utils.constants import TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 
+# region general utilities
+
 
 def convert_to_milliseconds(time_str: str):
     """
@@ -48,164 +50,127 @@ def validate_float(text: dict, key: str):
     return value
 
 
+def validate_unique_list_items(values: List[int]) -> List[int]:
+    """
+    Validates that all items in the provided list are unique.
+
+    Args:
+    - values: A list of integers to be validated.
+
+    Returns:
+    - values: The original list if all items are unique.
+
+    Raises:
+    - typer.BadParameter: If the list contains duplicate items.
+    """
+
+    if len(values) != len(set(values)):
+        raise typer.BadParameter("Numbers must be unique.")
+    return values
+
+
+def delete_directory(directory_path: str):
+    import os
+    import shutil
+
+    try:
+        if os.path.exists(directory_path) and os.path.isdir(directory_path):
+            shutil.rmtree(directory_path)
+            typer.echo(f"Deleted {directory_path}")
+        else:
+            typer.echo(f"{directory_path} does not exist")
+    except Exception as e:
+        typer.echo(f"Failed to delete {directory_path}. Reason: {e}")
+
+
+# endregion general utilities
+
+
+# region SQL
+
+
+def _execute_sql_script(script_path: str):
+    """
+    Executes an SQL script from a given file path.
+
+    This function reads an SQL script from the specified file path and executes it
+    using a database connection. It ensures that the connection is properly managed
+    and closed after execution.
+
+    Args:
+    - script_path (str): The file path to the SQL script to be executed.
+
+    Raises:
+    - Exception: If there is an error during the execution of the SQL script.
+        psycopg.DatabaseError: If there is a database-related error during execution.
+    """
+    conn = None
+    cursor = None
+    try:
+        conn = DatabaseConnection.get_connection()
+        if conn is not None:
+            cursor = conn.cursor()
+            with open(script_path, "r", encoding="utf-8") as file:
+                script_content = file.read()
+            cursor.execute(sql.SQL(script_content))
+            conn.commit()
+    except (Exception, psycopg.DatabaseError) as error:
+        logger.error(f"Error: {error}")
+        raise error
+    finally:
+        if cursor is not None:
+            cursor.close()
+        DatabaseConnection.close_connection()
+
+
 def clean_slate():
     """
     Resets the database to a clean state by executing the SQL commands
     from the 'clean_slate.sql' script file.
-
-    Raises:
-    - psycopg2.DatabaseError: If there is an error with the database
-    connection or execution of the SQL commands.
     """
 
-    cursor = None
-    try:
-        logger.info("Cleaning the database...")
-        conn = DatabaseConnection.get_connection()
-        if conn is not None:
-            cursor = conn.cursor()
-
-            with open("scripts/clean_slate.sql", "r", encoding="utf-8") as file:
-                clean_slate_sql = file.read()
-
-            cursor.execute(sql.SQL(clean_slate_sql))
-            conn.commit()
-            logger.info("Database cleaned successfully.")
-    except (Exception, psycopg.DatabaseError) as error:
-        logger.error(f"Error: {error}")
-    finally:
-        if cursor is not None:
-            cursor.close()
-        DatabaseConnection.close_connection()
+    logger.info("Cleaning the database...")
+    _execute_sql_script("scripts/clean_slate.sql")
+    logger.info("Database cleaned successfully.")
 
 
 def working_state():
     """
-    Resets the database to a clean state by executing the SQL commands
-    from the 'clean_slate.sql' script file. Then it re-creates the tables
-    from the 'prepare.sql' script file.
-
-    Raises:
-    - psycopg2.DatabaseError: If there is an issue with the database connection or execution of SQL scripts.
+    Resets the database to a clean state, then re-creates the tables
+    from 'prepare.sql'.
     """
 
-    cursor = None
-    try:
-        logger.info("Putting the database in a working state...")
-        conn = DatabaseConnection.get_connection()
-        if conn is not None:
-            cursor = conn.cursor()
-
-            # Run clean_slate.sql
-            with open("scripts/clean_slate.sql", "r", encoding="utf-8") as file:
-                clean_slate_sql = file.read()
-            cursor.execute(sql.SQL(clean_slate_sql))
-            conn.commit()
-
-            # Run prepare.sql
-            with open("scripts/prepare.sql", "r", encoding="utf-8") as file:
-                prepare_sql = file.read()
-            cursor.execute(sql.SQL(prepare_sql))
-            conn.commit()
-            logger.info("Database is now in a working state.")
-    except (Exception, psycopg.DatabaseError) as error:
-        logger.error(f"Error: {error}")
-    finally:
-        if cursor is not None:
-            cursor.close()
-        DatabaseConnection.close_connection()
+    logger.info("Putting the database in a working state...")
+    _execute_sql_script("scripts/clean_slate.sql")
+    _execute_sql_script("scripts/prepare.sql")
+    logger.info("Database is now in a working state.")
 
 
-def check_round_validity(year: int, round: int):
+def drop_telemetry_indexes():
     """
-    Check the validity of a round for a given year.
-
-    Args:
-    - year: The year of the Formula 1 season.
-    - round: The round number to check.
-
-    Returns:
-    - bool: True if the round is valid, False otherwise.
+    Drops the indexes from telemetry, telemetry_sources and telemetry_car_status
+    tables to improve performance during bulk insert operations.
     """
 
-    event_schedule = fastf1.get_event_schedule(year, include_testing=False)
-    return 1 <= round <= len(event_schedule)
+    logger.info("Dropping telemetry indexes...")
+    _execute_sql_script("scripts/drop_telemetry_indexes.sql")
+    logger.info("Telemetry indexes dropped successfully.")
 
 
-def check_round_exists(year: int, grand_prix: int):
+def create_telemetry_indexes():
     """
-    Check if a round exists for a given year and grand prix.
-
-    Args:
-    - year: The year of the round.
-    - grand_prix: The name of the grand prix.
-
-    Returns:
-    - bool: True if the round exists, False otherwise.
+    Creates the indexes on telemetry, telemetry_sources and telemetry_car_status tables.
     """
 
-    if check_round_validity(year, grand_prix):
-        event = fastf1.get_event(year, grand_prix)
-        if event is not None:
-            return True
-    else:
-        logger.error(f"Invalid round number: {grand_prix} in the year {year}.")
-        return False
+    logger.info("Creating telemetry indexes...")
 
+    # Recreate constraints
+    _execute_sql_script("scripts/create_telemetry_constraints.sql")
 
-def find_in_table(table_name: str, column_name: str, value: str):
-    """
-    Find rows in a table based on a specific column value.
+    # Create indexes concurrently
+    _execute_sql_script("scripts/create_telemetry_indexes.sql")
 
-    Args:
-    - table_name: The name of the table to search in.
-    - column_name: The name of the column to search in.
-    - value: The value to search for in the specified column.
-
-    Returns:
-    - List: A list of rows matching the search criteria.
-
-    Raises:
-    - Exception: If an error occurs during the search process.
-    """
-
-    supabase = SupabaseClient.get_client()
-    if supabase is not None:
-        try:
-            response = supabase.table(table_name).select("*").eq(column_name, value).execute()
-            if hasattr(response, "error") and response.error:
-                logger.error(f"Error finding in {table_name}: {response.error}")
-            else:
-                logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
-                return response.data
-        except Exception as e:
-            logger.error(f"Exception when finding in {table_name}: {e}")
-            raise e
-
-
-def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
-    """
-    Insert data into the specified table.
-
-    Args:
-    - table_name: The name of the table to insert data into.
-    - data: The data to be inserted into the table.
-
-    Raises:
-    - Exception: If an error occurs while inserting data into the table.
-    """
-
-    supabase = SupabaseClient.get_client()
-    if supabase is not None:
-        try:
-            response = supabase.table(table_name).insert(data).execute()
-            if hasattr(response, "error") and response.error:
-                logger.error(f"Error inserting into {table_name}: {response.error}")
-            else:
-                logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
-        except Exception as e:
-            logger.error(f"Exception when inserting into {table_name}: {e}")
-            raise e
+    logger.info("Telemetry indexes created successfully.")
 
 
 def bulk_insert_telemetry_data(telemetry_data_list: list):
@@ -277,39 +242,6 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
                 cursor.close()
 
 
-def validate_unique_list_items(values: List[int]) -> List[int]:
-    """
-    Validates that all items in the provided list are unique.
-
-    Args:
-    - values: A list of integers to be validated.
-
-    Returns:
-    - values: The original list if all items are unique.
-
-    Raises:
-    - typer.BadParameter: If the list contains duplicate items.
-    """
-
-    if len(values) != len(set(values)):
-        raise typer.BadParameter("Numbers must be unique.")
-    return values
-
-
-def delete_directory(directory_path: str):
-    import os
-    import shutil
-
-    try:
-        if os.path.exists(directory_path) and os.path.isdir(directory_path):
-            shutil.rmtree(directory_path)
-            typer.echo(f"Deleted {directory_path}")
-        else:
-            typer.echo(f"{directory_path} does not exist")
-    except Exception as e:
-        typer.echo(f"Failed to delete {directory_path}. Reason: {e}")
-
-
 def delete_session_data(session_id: str):
     """
     Deletes all data related to a specific session from the database.
@@ -377,6 +309,115 @@ def delete_session_data(session_id: str):
         DatabaseConnection.close_connection()
 
 
+# endregion SQL
+
+
+# region supabase
+
+
+def find_in_table(table_name: str, column_name: str, value: str):
+    """
+    Find rows in a table based on a specific column value.
+
+    Args:
+    - table_name: The name of the table to search in.
+    - column_name: The name of the column to search in.
+    - value: The value to search for in the specified column.
+
+    Returns:
+    - List: A list of rows matching the search criteria.
+
+    Raises:
+    - Exception: If an error occurs during the search process.
+    """
+
+    supabase = SupabaseClient.get_client()
+    if supabase is not None:
+        try:
+            response = supabase.table(table_name).select("*").eq(column_name, value).execute()
+            if hasattr(response, "error") and response.error:
+                logger.error(f"Error finding in {table_name}: {response.error}")
+            else:
+                logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
+                return response.data
+        except Exception as e:
+            logger.error(f"Exception when finding in {table_name}: {e}")
+            raise e
+
+
+def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
+    """
+    Insert data into the specified table.
+
+    Args:
+    - table_name: The name of the table to insert data into.
+    - data: The data to be inserted into the table.
+
+    Raises:
+    - Exception: If an error occurs while inserting data into the table.
+    """
+
+    supabase = SupabaseClient.get_client()
+    if supabase is not None:
+        try:
+            response = supabase.table(table_name).insert(data).execute()
+            if hasattr(response, "error") and response.error:
+                logger.error(f"Error inserting into {table_name}: {response.error}")
+            else:
+                logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
+        except Exception as e:
+            logger.error(f"Exception when inserting into {table_name}: {e}")
+            raise e
+
+
+# endregion supabase
+
+# region fastf1
+
+
+def check_round_validity(year: int, round: int):
+    """
+    Check the validity of a round for a given year.
+
+    Args:
+    - year: The year of the Formula 1 season.
+    - round: The round number to check.
+
+    Returns:
+    - bool: True if the round is valid, False otherwise.
+    """
+
+    event_schedule = fastf1.get_event_schedule(year, include_testing=False)
+    return 1 <= round <= len(event_schedule)
+
+
+def check_round_exists(year: int, grand_prix: int):
+    """
+    Check if a round exists for a given year and grand prix.
+
+    Args:
+    - year: The year of the round.
+    - grand_prix: The name of the grand prix.
+
+    Returns:
+    - bool: True if the round exists, False otherwise.
+    """
+
+    if check_round_validity(year, grand_prix):
+        event = fastf1.get_event(year, grand_prix)
+        if event is not None:
+            return True
+    else:
+        logger.error(f"Invalid round number: {grand_prix} in the year {year}.")
+        return False
+
+
+# endregion fastf1
+
+
+# region hasura
+
+
 def set_enum_tables():
     """
     Sets specified tables as enum tables in the Hasura metadata.
@@ -426,3 +467,6 @@ def set_enum_tables():
         except requests.exceptions.RequestException as e:
             table_name = payload["args"]["table"]["name"]
             print(f"Failed to set table {table_name} as enum. Error: {e}")
+
+
+# endregion hasura

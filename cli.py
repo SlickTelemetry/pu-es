@@ -49,11 +49,32 @@ def sessions(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    drop_telemetry_indexes: Annotated[
+        bool,
+        typer.Option(
+            "--drop-telemetry-indexes",
+            "-d",
+            help=(
+                "Drop telemetry, telemetry_sources and telemetry_car_status indexes "
+                "(and recreate after ingestion.) This option can be enabled for better "
+                "ingestion performance."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
 ):
     """
     Populate data for specific sessions in a weekend in a season.
     """
-    app_main(year, gp, sessions, cache_only=cache_only, force_update=force_update)
+
+    app_main(
+        year,
+        gp,
+        sessions,
+        cache_only=cache_only,
+        force_update=force_update,
+        drop_telemetry_indexes=drop_telemetry_indexes,
+    )
 
 
 @cli.command(no_args_is_help=True)
@@ -83,11 +104,25 @@ def weekends(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    drop_telemetry_indexes: Annotated[
+        bool,
+        typer.Option(
+            "--drop-telemetry-indexes",
+            "-d",
+            help=(
+                "Drop telemetry, telemetry_sources and telemetry_car_status indexes "
+                "(and recreate after ingestion.) This option can be enabled for better "
+                "ingestion performance."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
 ):
     """
     Populate data for specific weekends in a season.
     """
-    app_main(year, gps, cache_only=cache_only, force_update=force_update)
+
+    app_main(year, gps, cache_only=cache_only, force_update=force_update, drop_telemetry_indexes=drop_telemetry_indexes)
 
 
 @cli.command(no_args_is_help=True)
@@ -116,11 +151,25 @@ def seasons(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    drop_telemetry_indexes: Annotated[
+        bool,
+        typer.Option(
+            "--drop-telemetry-indexes",
+            "-d",
+            help=(
+                "Drop telemetry, telemetry_sources and telemetry_car_status indexes "
+                "(and recreate after ingestion.) This option can be enabled for better "
+                "ingestion performance."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
 ):
     """
     Populate data for specific seasons.
     """
-    app_main(years, cache_only=cache_only, force_update=force_update)
+
+    app_main(years, cache_only=cache_only, force_update=force_update, drop_telemetry_indexes=drop_telemetry_indexes)
 
 
 @cli.command()
@@ -152,6 +201,28 @@ def clear_fastf1_cache():
     """
 
     delete_directory(FASTF1_CACHE_DIR)
+
+
+@cli.command()
+def drop_telemetry_indexes():
+    """
+    Drop telemetry, telemetry_sources and telemetry_car_status indexes.
+    """
+
+    from app.utils.utils import drop_telemetry_indexes as db_drop_telemetry_indexes
+
+    db_drop_telemetry_indexes()
+
+
+@cli.command()
+def create_telemetry_indexes():
+    """
+    Create telemetry, telemetry_sources and telemetry_car_status indexes.
+    """
+
+    from app.utils.utils import create_telemetry_indexes as db_create_telemetry_indexes
+
+    db_create_telemetry_indexes()
 
 
 @cli.command()
