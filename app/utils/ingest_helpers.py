@@ -242,12 +242,17 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         driver_map[drv] = driver_id  # Map for later use
 
         # Check if driver already exists
-        existing_driver = find_in_table(DRIVERS_TABLE, "number", driver_info["DriverNumber"])
+        existing_driver_by_number = find_in_table(DRIVERS_TABLE, "number", driver_info["DriverNumber"])
+        existing_driver_by_ergast_id = find_in_table(DRIVERS_TABLE, "ergast_id", driver_info["DriverId"])
 
-        if existing_driver and len(existing_driver) > 0:
-            driver_id = existing_driver[0]["id"]
+        if existing_driver_by_number and len(existing_driver_by_number) > 0:
+            driver_id = existing_driver_by_number[0]["id"]
             driver_map[drv] = driver_id
             logger.debug(f"Driver with number {driver_info['DriverNumber']} already exists. Skipping ingestion.")
+        elif existing_driver_by_ergast_id and len(existing_driver_by_ergast_id) > 0:
+            driver_id = existing_driver_by_ergast_id[0]["id"]
+            driver_map[drv] = driver_id
+            logger.debug(f"Driver with id {driver_info['DriverId']} already exists. Skipping ingestion.")
         else:
             # Insert into 'drivers' table
             logger.debug(f"Inserting driver data for {driver_info['FullName']} ...")
@@ -309,11 +314,15 @@ def insert_constructors(session: fastf1.core.Session):
         ergast_id = constructor_row.get("TeamId", None)
 
         # Check if constructor already exists
-        existing_constructor = find_in_table(CONSTRUCTORS_TABLE, "name", constructor_name)
+        existing_constructor_by_name = find_in_table(CONSTRUCTORS_TABLE, "name", constructor_name)
+        existing_constructor_by_ergast_id = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", ergast_id)
 
-        if existing_constructor and len(existing_constructor) > 0:
-            constructor_map[constructor_name] = existing_constructor[0]["id"]
+        if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
+            constructor_map[constructor_name] = existing_constructor_by_name[0]["id"]
             logger.debug(f"Constructor with name {constructor_name} already exists. Skipping ingestion.")
+        elif existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
+            constructor_map[constructor_name] = existing_constructor_by_ergast_id[0]["id"]
+            logger.debug(f"Constructor with id {ergast_id} already exists. Skipping ingestion.")
         else:
             constructor_data = Constructor(
                 id=constructor_id,
