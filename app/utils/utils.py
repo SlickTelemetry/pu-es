@@ -334,7 +334,7 @@ def find_in_table(table_name: str, column_name: str, value: str):
     supabase = SupabaseClient.get_client()
     if supabase is not None:
         try:
-            response = supabase.table(table_name).select("*").eq(column_name, value).execute()
+            response = supabase.table(table_name).select("*").eq(column_name, value).limit(1).execute()
             if hasattr(response, "error") and response.error:
                 logger.error(f"Error finding in {table_name}: {response.error}")
             else:
@@ -342,7 +342,6 @@ def find_in_table(table_name: str, column_name: str, value: str):
                 return response.data
         except Exception as e:
             logger.error(f"Exception when finding in {table_name}: {e}")
-            raise e
 
 
 def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
@@ -367,7 +366,6 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
                 logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
         except Exception as e:
             logger.error(f"Exception when inserting into {table_name}: {e}")
-            raise e
 
 
 # endregion supabase
