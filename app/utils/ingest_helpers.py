@@ -259,14 +259,16 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             driver_data = Driver(
                 id=driver_id,
                 number=driver_info["DriverNumber"],
-                broadcast_name=driver_info["BroadcastName"],
+                broadcast_name=driver_info["BroadcastName"] if driver_info["BroadcastName"] != "nan" else None,
                 full_name=driver_info["FullName"],
                 abbreviation=driver_info["Abbreviation"],
-                ergast_id=driver_info["DriverId"],
+                ergast_id=driver_info["DriverId"] if driver_info["DriverId"] != "nan" else None,
                 first_name=driver_info["FirstName"],
                 last_name=driver_info["LastName"],
-                headshot_url=driver_info["HeadshotUrl"],
-                country_code=driver_info["CountryCode"],
+                headshot_url=driver_info["HeadshotUrl"]
+                if driver_info["HeadshotUrl"] != "nan" and driver_info["HeadshotUrl"] != "None"
+                else None,
+                country_code=driver_info["CountryCode"] if driver_info["CountryCode"] != "nan" else None,
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
             )
@@ -300,38 +302,37 @@ def insert_constructors(session: fastf1.core.Session):
     - constructor_map: A dictionary mapping constructor names to constructor IDs.
     """
 
-    constructors = session.results["TeamName"].unique()
-    constructor_map = {}  # Map constructor name to constructor ID
+    # Filter out rows using boolean indexing
+    constructor_ids = session.results["TeamId"][session.results["TeamId"] != "nan"].unique()
+    constructor_map = {}  # Maps constructor name to constructor ID
     constructor_data_list = []
 
-    for constructor_name in constructors:
+    for constructor_ergast_id in constructor_ids:
         constructor_id = str(uuid.uuid4())
-        constructor_map[constructor_name] = constructor_id
 
-        # Get constructor details from session.results
-        constructor_row = session.results[session.results["TeamName"] == constructor_name].iloc[0]
+        constructor_row = session.results[session.results["TeamId"] == constructor_ergast_id].iloc[0]
+        constructor_name = constructor_row.get("TeamName", None)
         color = constructor_row.get("TeamColor", None)
-        ergast_id = constructor_row.get("TeamId", None)
 
-        # Check if constructor already exists
         existing_constructor_by_name = find_in_table(CONSTRUCTORS_TABLE, "name", constructor_name)
-        existing_constructor_by_ergast_id = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", ergast_id)
+        existing_constructor_by_ergast_id = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", constructor_ergast_id)
 
         if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
-            constructor_map[constructor_name] = existing_constructor_by_name[0]["id"]
+            constructor_map[constructor_ergast_id] = existing_constructor_by_name[0]["id"]
             logger.debug(f"Constructor with name {constructor_name} already exists. Skipping ingestion.")
         elif existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
-            constructor_map[constructor_name] = existing_constructor_by_ergast_id[0]["id"]
-            logger.debug(f"Constructor with id {ergast_id} already exists. Skipping ingestion.")
+            constructor_map[constructor_ergast_id] = existing_constructor_by_ergast_id[0]["id"]
+            logger.debug(f"Constructor with id {constructor_ergast_id} already exists. Skipping ingestion.")
         else:
+            constructor_map[constructor_ergast_id] = constructor_id
             constructor_data = Constructor(
                 id=constructor_id,
                 name=constructor_name,
                 color=color,
-                ergast_id=ergast_id,
-                start_year=None,  # If available
-                engine=None,  # If available
-                nationality=None,  # If available
+                ergast_id=constructor_ergast_id,
+                start_year=None,
+                engine=None,
+                nationality=None,
             )
             constructor_data_list.append(constructor_data.model_dump())
 
@@ -364,8 +365,11 @@ def update_driver_sessions_with_constructor(
         for drv in session.drivers:
             driver_info = session.get_driver(drv)
             driver_id = driver_map[drv]
-            constructor_name = driver_info["TeamName"]
-            constructor_id = constructor_map[constructor_name]
+            constructor_ergast_id = driver_info["TeamId"]
+            if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
+                logger.warning(f"No constructor data available for driver {driver_info['FullName']}. Skipping.")
+                continue
+            constructor_id = constructor_map[constructor_ergast_id]
 
             # Update 'driver_sessions' table
             try:

@@ -31,14 +31,14 @@ class Circuit(BaseModel):
 class Driver(BaseModel):
     id: str
     number: str
-    broadcast_name: str
+    broadcast_name: Optional[str]
     full_name: str
     abbreviation: str
-    ergast_id: str
+    ergast_id: Optional[str]
     first_name: str
     last_name: str
-    headshot_url: str
-    country_code: str
+    headshot_url: Optional[str]
+    country_code: Optional[str]
     date_of_birth: Optional[str]
     nationality: Optional[str]
 
