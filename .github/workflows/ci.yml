@@ -3,6 +3,8 @@ name: Lint, Release
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   test:
@@ -35,8 +37,8 @@ jobs:
         run: poetry run poe typings
 
   release:
-    # create a release if the head commit's commit message does NOT starts with `bump:`
-    if: ${{ ! startsWith(github.event.head_commit.message , 'bump:') }}
+    # run release if event is push and the head commit's commit message does NOT starts with `bump:`
+    if: ${{ github.event_name == 'push' && ! startsWith(github.event.head_commit.message , 'bump:') }}
     name: ⬆️ Bump version and create changelog with a GitHub release
     needs: test
     runs-on: ubuntu-latest
