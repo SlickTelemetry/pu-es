@@ -15,7 +15,9 @@ from app.utils.constants import (
 )
 from app.utils.utils import delete_directory, validate_unique_list_items
 
-cli = typer.Typer(help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True)
+cli = typer.Typer(
+    help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True, rich_markup_mode="rich"
+)
 
 
 @cli.command(no_args_is_help=True)
@@ -172,7 +174,7 @@ def seasons(
     app_main(years, cache_only=cache_only, force_update=force_update, drop_telemetry_indexes=drop_telemetry_indexes)
 
 
-@cli.command()
+@cli.command(rich_help_panel="Utils and Configs")
 def clean_slate():
     """
     Drop PUES tables.
@@ -183,7 +185,7 @@ def clean_slate():
     db_clean_slate()
 
 
-@cli.command()
+@cli.command(rich_help_panel="Utils and Configs")
 def working_state():
     """
     Drop PUES tables and then re-create them.
@@ -194,7 +196,7 @@ def working_state():
     db_working_state()
 
 
-@cli.command()
+@cli.command(rich_help_panel="Utils and Configs")
 def clear_fastf1_cache():
     """
     Clear FastF1 cache.
@@ -203,7 +205,7 @@ def clear_fastf1_cache():
     delete_directory(FASTF1_CACHE_DIR)
 
 
-@cli.command()
+@cli.command(rich_help_panel="Utils and Configs")
 def drop_telemetry_indexes():
     """
     Drop telemetry, telemetry_sources and telemetry_car_status indexes.
@@ -214,7 +216,7 @@ def drop_telemetry_indexes():
     db_drop_telemetry_indexes()
 
 
-@cli.command()
+@cli.command(rich_help_panel="Utils and Configs")
 def create_telemetry_indexes():
     """
     Create telemetry, telemetry_sources and telemetry_car_status indexes.
@@ -225,7 +227,7 @@ def create_telemetry_indexes():
     db_create_telemetry_indexes()
 
 
-@cli.command()
+@cli.command(rich_help_panel="Utils and Configs")
 def set_enum_tables():
     """
     Set enum tables in Hasura.
