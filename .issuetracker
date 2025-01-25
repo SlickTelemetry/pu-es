@@ -1,0 +1,7 @@
+# Integration with Issue Tracker
+#
+# (note that '\' need to be escaped).
+
+[issuetracker "YouTrack Rule"]
+  regex = "PUES-(\\d+)"
+  url = "https://slicktelemetry.youtrack.cloud/issue/PUES-$1"
