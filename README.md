@@ -68,17 +68,16 @@ poetry export -f requirements.txt --without-hashes -o requirements.txt
 
 ## Docker
 
-- cd into `/docker`
 - Copy .env.example into .env
   ```sh
-  cp .env.example .env
+  cp docker/.env.example docker/.env
   ```
   ```pwsh
-  copy .env.example .env # pwsh
+  copy docker/.env.example docker/.env # pwsh
   ```
 - Bring up the services
   ```sh
-  docker compose --file compose.dev.yaml up --build --detach
+  docker compose --file docker/compose.dev.yaml up --build --detach
   ```
 
 ### Services
