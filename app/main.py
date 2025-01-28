@@ -221,14 +221,14 @@ def main(
         fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
     fastf1.logger.set_log_level(logging.ERROR)
 
+    # Drop telemetry indexes for performance
+    if drop_telemetry_indexes:
+        utils_drop_telemetry_indexes()
+
     # Start timing
     start_time = time.time()
 
     logger.info("Starting data population...")
-
-    # Drop telemetry indexes for performance
-    if drop_telemetry_indexes:
-        utils_drop_telemetry_indexes()
 
     if isinstance(year, list):
         # Handle case when a list of years is provided
@@ -244,10 +244,6 @@ def main(
         process_grand_prix_year(year, grand_prix, session_number)
         logger.info(f"Year {year} processing complete.")
 
-    # Create telemetry indexes
-    if drop_telemetry_indexes:
-        utils_create_telemetry_indexes()
-
     # Close database connection
     DatabaseConnection.close_connection()
 
@@ -257,6 +253,20 @@ def main(
     # Calculate duration
     duration = end_time - start_time
     logger.info(f"Data population complete. Duration: {duration:.2f} seconds.")
+
+    # Start timing
+    start_time = time.time()
+
+    # Create telemetry indexes
+    if drop_telemetry_indexes:
+        utils_create_telemetry_indexes()
+
+    # End timing
+    end_time = time.time()
+
+    # Calculate duration
+    duration = end_time - start_time
+    logger.info(f"Telemetry table indexing complete. Duration: {duration:.2f} seconds.")
 
 
 if __name__ == "__main__":
