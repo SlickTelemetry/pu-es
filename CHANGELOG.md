@@ -1,3 +1,9 @@
+## 0.9.2 (2025-01-29)
+
+### Refactor
+
+- **utils**: use kwargs for supabase filtering
+
 ## 0.9.1 (2025-01-22)
 
 ### Fix
