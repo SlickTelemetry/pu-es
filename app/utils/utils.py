@@ -315,14 +315,13 @@ def delete_session_data(session_id: str):
 # region supabase
 
 
-def find_in_table(table_name: str, column_name: str, value: str):
+def find_in_table(table_name: str, **kwargs):
     """
-    Find rows in a table based on a specific column value.
+    Find rows in a table based on specific column values.
 
     Args:
     - table_name: The name of the table to search in.
-    - column_name: The name of the column to search in.
-    - value: The value to search for in the specified column.
+    - kwargs: Column-value pairs to search for in the specified table.
 
     Returns:
     - List: A list of rows matching the search criteria.
@@ -334,7 +333,10 @@ def find_in_table(table_name: str, column_name: str, value: str):
     supabase = SupabaseClient.get_client()
     if supabase is not None:
         try:
-            response = supabase.table(table_name).select("*").eq(column_name, value).execute()
+            query = supabase.table(table_name).select("*").limit(1)
+            for column_name, value in kwargs.items():
+                query = query.eq(column_name, value)
+            response = query.execute()
             if hasattr(response, "error") and response.error:
                 logger.error(f"Error finding in {table_name}: {response.error}")
             else:

@@ -99,7 +99,7 @@ def insert_event_data(session: fastf1.core.Session):
     year = int(event_date.year)
 
     # Check for existing event
-    existing_event = find_in_table(EVENTS_TABLE, "date", date_str)
+    existing_event = find_in_table(EVENTS_TABLE, date=date_str)
 
     if existing_event and len(existing_event) > 0:
         logger.debug(f"Event data for {session.event['OfficialEventName']} already exists. Skipping ingestion.")
@@ -140,10 +140,10 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
     circuit_key = session.session_info["Meeting"]["Circuit"]["Key"]
 
     # Check if circuit already exists
-    existing_circuit = find_in_table(CIRCUITS_TABLE, "f1_key", circuit_key)
+    existing_circuit = find_in_table(CIRCUITS_TABLE, f1_key=circuit_key)
 
     if existing_circuit and len(existing_circuit) > 0:
-        logger.warning(f"Circuit with F1 key {circuit_key} already exists. Skipping ingestion.")
+        logger.debug(f"Circuit with F1 key {circuit_key} already exists. Skipping ingestion.")
 
         return str(existing_circuit[0]["id"])
     else:
@@ -242,8 +242,8 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         driver_map[drv] = driver_id  # Map for later use
 
         # Check if driver already exists
-        existing_driver_by_number = find_in_table(DRIVERS_TABLE, "number", driver_info["DriverNumber"])
-        existing_driver_by_ergast_id = find_in_table(DRIVERS_TABLE, "ergast_id", driver_info["DriverId"])
+        existing_driver_by_number = find_in_table(DRIVERS_TABLE, number=driver_info["DriverNumber"])
+        existing_driver_by_ergast_id = find_in_table(DRIVERS_TABLE, ergast_id=driver_info["DriverId"])
 
         if existing_driver_by_number and len(existing_driver_by_number) > 0:
             driver_id = existing_driver_by_number[0]["id"]
@@ -314,8 +314,8 @@ def insert_constructors(session: fastf1.core.Session):
         constructor_name = constructor_row.get("TeamName", None)
         color = constructor_row.get("TeamColor", None)
 
-        existing_constructor_by_name = find_in_table(CONSTRUCTORS_TABLE, "name", constructor_name)
-        existing_constructor_by_ergast_id = find_in_table(CONSTRUCTORS_TABLE, "ergast_id", constructor_ergast_id)
+        existing_constructor_by_name = find_in_table(CONSTRUCTORS_TABLE, name=constructor_name)
+        existing_constructor_by_ergast_id = find_in_table(CONSTRUCTORS_TABLE, ergast_id=constructor_ergast_id)
 
         if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
             constructor_map[constructor_ergast_id] = existing_constructor_by_name[0]["id"]
@@ -431,7 +431,7 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
 
 def insert_standings(year: int, grand_prix: int):
     """
-    Inserts the driver and constgructors standings data.
+    Inserts the driver and constructors standings data.
     """
 
     fastf1.ergast.interface.BASE_URL = "https://api.jolpi.ca/ergast/f1"
