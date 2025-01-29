@@ -438,57 +438,67 @@ def insert_standings(year: int, grand_prix: int):
     ergast = Ergast(result_type="raw", auto_cast=True)
 
     try:
-        driver_standings_list = []
-        driver_standings_json = ergast.get_driver_standings(season=year, round=grand_prix)
+        # Check if driver standings already exist
+        existing_driver_standings = find_in_table(DRIVER_STANDINGS_TABLE, season=year, round=grand_prix)
+        if existing_driver_standings and len(existing_driver_standings) > 0:
+            logger.debug("Driver standings already exist. Skipping ingestion.")
+        else:
+            driver_standings_list = []
+            driver_standings_json = ergast.get_driver_standings(season=year, round=grand_prix)
 
-        driver_season_data = driver_standings_json[0]
-        for driver_standing in driver_season_data["DriverStandings"]:
-            driver = driver_standing["Driver"]
-            driver_id = driver["driverId"]
+            driver_season_data = driver_standings_json[0]
+            for driver_standing in driver_season_data["DriverStandings"]:
+                driver = driver_standing["Driver"]
+                driver_id = driver["driverId"]
 
-            driver_standing = DriverStanding(
-                id=str(uuid.uuid4()),
-                position=int(driver_standing["position"]),
-                position_text=driver_standing["positionText"],
-                points=float(driver_standing["points"]),
-                wins=int(driver_standing["wins"]),
-                season=year,
-                round=grand_prix,
-                driver_id=driver_id,
-            )
+                driver_standing = DriverStanding(
+                    id=str(uuid.uuid4()),
+                    position=int(driver_standing["position"]),
+                    position_text=driver_standing["positionText"],
+                    points=float(driver_standing["points"]),
+                    wins=int(driver_standing["wins"]),
+                    season=year,
+                    round=grand_prix,
+                    driver_id=driver_id,
+                )
 
-            driver_standings_list.append(driver_standing.model_dump())
+                driver_standings_list.append(driver_standing.model_dump())
 
-        logger.info("Inserting driver standings data ...")
-        insert_into_table(DRIVER_STANDINGS_TABLE, driver_standings_list)
-        logger.info("Driver standings data inserted")
+            logger.info("Inserting driver standings data ...")
+            insert_into_table(DRIVER_STANDINGS_TABLE, driver_standings_list)
+            logger.info("Driver standings data inserted")
     except Exception as e:
         logger.error(f"Error inserting driver standings data: {e}")
 
     try:
-        constructor_standings_list = []
-        constructor_standings_json = ergast.get_constructor_standings(season=year, round=grand_prix)
-        constructor_season_data = constructor_standings_json[0]
-        for constructor_standing in constructor_season_data["ConstructorStandings"]:
-            constructor = constructor_standing["Constructor"]
-            constructor_id = constructor["constructorId"]
+        # Check if constructor standings already exist
+        existing_constructor_standings = find_in_table(CONSTRUCTOR_STANDINGS_TABLE, season=year, round=grand_prix)
+        if existing_constructor_standings and len(existing_constructor_standings) > 0:
+            logger.debug("Constructor standings already exist. Skipping ingestion.")
+        else:
+            constructor_standings_list = []
+            constructor_standings_json = ergast.get_constructor_standings(season=year, round=grand_prix)
+            constructor_season_data = constructor_standings_json[0]
+            for constructor_standing in constructor_season_data["ConstructorStandings"]:
+                constructor = constructor_standing["Constructor"]
+                constructor_id = constructor["constructorId"]
 
-            constructor_standing = ConstructorStanding(
-                id=str(uuid.uuid4()),
-                position=int(constructor_standing["position"]),
-                position_text=constructor_standing["positionText"],
-                points=float(constructor_standing["points"]),
-                wins=int(constructor_standing["wins"]),
-                season=year,
-                round=grand_prix,
-                constructor_id=constructor_id,
-            )
+                constructor_standing = ConstructorStanding(
+                    id=str(uuid.uuid4()),
+                    position=int(constructor_standing["position"]),
+                    position_text=constructor_standing["positionText"],
+                    points=float(constructor_standing["points"]),
+                    wins=int(constructor_standing["wins"]),
+                    season=year,
+                    round=grand_prix,
+                    constructor_id=constructor_id,
+                )
 
-            constructor_standings_list.append(constructor_standing.model_dump())
+                constructor_standings_list.append(constructor_standing.model_dump())
 
-        logger.info("Inserting constructor standings data ...")
-        insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standings_list)
-        logger.info("Constructor standings data inserted")
+            logger.info("Inserting constructor standings data ...")
+            insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standings_list)
+            logger.info("Constructor standings data inserted")
     except Exception as e:
         logger.error(f"Error inserting constructor standings data: {e}")
 
