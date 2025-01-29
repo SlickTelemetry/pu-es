@@ -1,3 +1,9 @@
+## 0.9.3 (2025-01-29)
+
+### Fix
+
+- PUES-51 check for existing standings data
+
 ## 0.9.2 (2025-01-29)
 
 ### Refactor
