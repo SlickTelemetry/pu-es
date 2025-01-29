@@ -198,6 +198,7 @@ def main(
                 logger.error(f"Error processing session {session.name}: {e}")
                 return
 
+    total_time_start = time.time()
     logger.info(f"Year: {year}, Grand Prix: {grand_prix}, Session: {session_number}")
 
     # Check if database is connected
@@ -225,9 +226,8 @@ def main(
     if drop_telemetry_indexes:
         utils_drop_telemetry_indexes()
 
-    # Start timing
-    start_time = time.time()
-
+    # Start data population timing
+    data_population_start_time = time.time()
     logger.info("Starting data population...")
 
     if isinstance(year, list):
@@ -247,26 +247,26 @@ def main(
     # Close database connection
     DatabaseConnection.close_connection()
 
-    # End timing
-    end_time = time.time()
-
-    # Calculate duration
-    duration = end_time - start_time
-    logger.info(f"Data population complete. Duration: {duration:.2f} seconds.")
-
-    # Start timing
-    start_time = time.time()
+    # End database population timing
+    data_population_end_time = time.time()
+    data_population_duration = data_population_end_time - data_population_start_time
+    logger.info(f"Data population complete. Duration: {data_population_duration:.2f} seconds.")
 
     # Create telemetry indexes
     if drop_telemetry_indexes:
+        # Start telemetry indexing timing
+        telemetry_indexing_start_time = time.time()
+
         utils_create_telemetry_indexes()
 
-    # End timing
-    end_time = time.time()
+        # End telemetry indexing timing
+        telemetry_indexing_end_time = time.time()
+        telemetry_indexing_duration = telemetry_indexing_end_time - telemetry_indexing_start_time
+        logger.info(f"Telemetry table indexing complete. Duration: {telemetry_indexing_duration:.2f} seconds.")
 
-    # Calculate duration
-    duration = end_time - start_time
-    logger.info(f"Telemetry table indexing complete. Duration: {duration:.2f} seconds.")
+    total_time_end = time.time()
+    total_time = total_time_end - total_time_start
+    logger.info(f"Total time: {total_time:.2f} seconds.")
 
 
 if __name__ == "__main__":
