@@ -69,18 +69,31 @@ def validate_unique_list_items(values: List[int]) -> List[int]:
     return values
 
 
-def delete_directory(directory_path: str):
+def delete_directory(directory_path: str) -> bool:
+    """
+    Deletes the specified directory and all its contents.
+
+    Args:
+    - directory_path (str): The path to the directory to be deleted.
+
+    Returns:
+    - bool: True if the directory was successfully deleted, False otherwise.
+    """
+
     import os
     import shutil
 
     try:
         if os.path.exists(directory_path) and os.path.isdir(directory_path):
             shutil.rmtree(directory_path)
-            typer.echo(f"Deleted {directory_path}")
+            logger.debug(f"Deleted {directory_path}")
+            return True
         else:
-            typer.echo(f"{directory_path} does not exist")
+            logger.error(f"{directory_path} does not exist")
+            return False
     except Exception as e:
-        typer.echo(f"Failed to delete {directory_path}. Reason: {e}")
+        logger.error(f"Failed to delete {directory_path}. Reason: {e}")
+        return False
 
 
 # endregion general utilities
@@ -89,7 +102,7 @@ def delete_directory(directory_path: str):
 # region SQL
 
 
-def _execute_sql_script(script_path: str):
+def _execute_sql_script(script_path: str) -> bool:
     """
     Executes an SQL script from a given file path.
 
@@ -100,9 +113,8 @@ def _execute_sql_script(script_path: str):
     Args:
     - script_path (str): The file path to the SQL script to be executed.
 
-    Raises:
-    - Exception: If there is an error during the execution of the SQL script.
-        psycopg.DatabaseError: If there is a database-related error during execution.
+    Returns:
+    - bool: True if the script was executed successfully, False otherwise.
     """
     conn = None
     cursor = None
@@ -114,63 +126,100 @@ def _execute_sql_script(script_path: str):
                 script_content = file.read()
             cursor.execute(sql.SQL(script_content))
             conn.commit()
+            return True
     except (Exception, psycopg.DatabaseError) as error:
         logger.error(f"Error: {error}")
-        raise error
+        return False
     finally:
         if cursor is not None:
             cursor.close()
         DatabaseConnection.close_connection()
 
+    return False
 
-def clean_slate():
+
+def clean_slate() -> bool:
     """
     Resets the database to a clean state by executing the SQL commands
     from the 'clean_slate.sql' script file.
+
+    Returns:
+    - bool: True if the database was cleaned successfully, False otherwise.
     """
 
     logger.info("Cleaning the database...")
-    _execute_sql_script("scripts/clean_slate.sql")
-    logger.info("Database cleaned successfully.")
+    success = _execute_sql_script("scripts/clean_slate.sql")
+    if success:
+        logger.info("Database cleaned successfully.")
+        return True
+    else:
+        logger.error("Failed to clean the database.")
+        return False
 
 
-def working_state():
+def working_state() -> bool:
     """
     Resets the database to a clean state, then re-creates the tables
     from 'prepare.sql'.
+
+    Returns:
+    - bool: True if the database is in a working state, False otherwise.
     """
 
     logger.info("Putting the database in a working state...")
-    _execute_sql_script("scripts/clean_slate.sql")
-    _execute_sql_script("scripts/prepare.sql")
-    logger.info("Database is now in a working state.")
+    success_clean_slate = _execute_sql_script("scripts/clean_slate.sql")
+    success_working_state = _execute_sql_script("scripts/prepare.sql")
+
+    if success_clean_slate and success_working_state:
+        logger.info("Database is in a working state.")
+        return True
+    else:
+        logger.error("Failed to put the database in a working state.")
+        return False
 
 
-def drop_telemetry_indexes():
+def drop_telemetry_indexes() -> bool:
     """
     Drops the indexes from telemetry, telemetry_sources and telemetry_car_status
     tables to improve performance during bulk insert operations.
+
+    Returns:
+    - bool: True if the indexes were dropped successfully, False otherwise.
     """
 
     logger.info("Dropping telemetry indexes...")
-    _execute_sql_script("scripts/drop_telemetry_indexes.sql")
-    logger.info("Telemetry indexes dropped successfully.")
+    success = _execute_sql_script("scripts/drop_telemetry_indexes.sql")
+
+    if success:
+        logger.info("Telemetry indexes dropped successfully.")
+        return True
+    else:
+        logger.error("Failed to drop telemetry indexes.")
+        return False
 
 
-def create_telemetry_indexes():
+def create_telemetry_indexes() -> bool:
     """
     Creates the indexes on telemetry, telemetry_sources and telemetry_car_status tables.
+
+    Returns:
+    - bool: True if the indexes were created successfully, False otherwise.
     """
 
     logger.info("Creating telemetry indexes...")
 
     # Recreate constraints
-    _execute_sql_script("scripts/create_telemetry_constraints.sql")
+    success_drop_tel_indexes = _execute_sql_script("scripts/create_telemetry_constraints.sql")
 
-    # Create indexes concurrently
-    _execute_sql_script("scripts/create_telemetry_indexes.sql")
+    # Create indexes
+    success_create_tel_indexes = _execute_sql_script("scripts/create_telemetry_indexes.sql")
 
-    logger.info("Telemetry indexes created successfully.")
+    if success_drop_tel_indexes and success_create_tel_indexes:
+        logger.info("Telemetry indexes created successfully.")
+        return True
+    else:
+        logger.error("Failed to create telemetry indexes.")
+        return False
 
 
 def bulk_insert_telemetry_data(telemetry_data_list: list):

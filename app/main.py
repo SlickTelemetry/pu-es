@@ -45,7 +45,7 @@ def main(
     cache_only: bool = False,
     force_update: bool = False,
     drop_telemetry_indexes: bool = False,
-):
+) -> bool:
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
 
@@ -58,6 +58,9 @@ def main(
     - cache_only: If True, only the Fast-F1 cache will be populated.
     - force_update: If True, existing (fastf1 cache and database) data will be deleted and re-populated.
     - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
+    
+    Returns:
+    - True if the operation is successful, False otherwise.
     """
 
     def process_grand_prix_year(
@@ -204,7 +207,7 @@ def main(
     # Check if database is connected
     if DatabaseConnection.get_connection() is None:
         logger.error("Database connection is not established. Exiting.")
-        exit(1)
+        return False
 
     # Check if database access is verified
     if DatabaseConnection.verify_access() is False:
@@ -267,6 +270,8 @@ def main(
     total_time_end = time.time()
     total_time = total_time_end - total_time_start
     logger.info(f"Total time: {total_time:.2f} seconds.")
+
+    return True
 
 
 if __name__ == "__main__":

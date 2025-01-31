@@ -34,6 +34,8 @@ class AppState(rx.State):
         Run the operation selected in the GUI.
         """
 
+        run_operation: bool = False
+
         match operation_name:
             case "Sessions":
                 async with self:
@@ -53,7 +55,14 @@ class AppState(rx.State):
                         selected_year = sessions_year_select_state.selected_year
                         selected_weekend = sessions_weekend_select_state.selected_weekend
 
-                        main(selected_year, selected_weekend, unique_sessions_input_list)
+                        run_operation = True
+
+                if run_operation:
+                    sucess = main(selected_year, selected_weekend, unique_sessions_input_list)
+                    if sucess:
+                        yield rx.toast.success("Sessions ingested successfully.")
+                    else:
+                        yield rx.toast.error("Error ingesting sessions.")
 
                         yield rx.toast.success("Sessions ingested successfully.")
             case "Weekends":
@@ -70,7 +79,14 @@ class AppState(rx.State):
                         )
                         selected_year = weekends_year_select_state.selected_year
 
-                        main(selected_year, unique_weekends_input_list)
+                        run_operation = True
+
+                if run_operation:
+                    sucess = main(selected_year, unique_weekends_input_list)
+                    if sucess:
+                        yield rx.toast.success("Weekends ingested successfully.")
+                    else:
+                        yield rx.toast.error("Error ingesting weekends.")
 
                         yield rx.toast.success("Sessions ingested successfully.")
             case "Seasons":
@@ -82,30 +98,62 @@ class AppState(rx.State):
                         seasons_input = seasons_input_state.text
                         unique_seasons_input_list = list(set(map(int, seasons_input.split(","))))
 
-                        main(unique_seasons_input_list)
+                        run_operation = True
+
+                if run_operation:
+                    sucess = main(unique_seasons_input_list)
+                    if sucess:
+                        yield rx.toast.success("Sessions ingested successfully.")
+                    else:
+                        yield rx.toast.error("Error ingesting seasons.")
 
                         yield rx.toast.success("Sessions ingested successfully.")
             case "clean-slate":
                 from app.utils.utils import clean_slate
 
-                clean_slate()
+                success = clean_slate()
+                if success:
+                    yield rx.toast.success("Database cleaned successfully.")
+                else:
+                    yield rx.toast.error("Failed to clean the database.")
+
             case "working-state":
                 from app.utils.utils import working_state
 
-                working_state()
+                success = working_state()
+                if success:
+                    yield rx.toast.success("Database is in working state.")
+                else:
+                    yield rx.toast.error("Failed to put the database in working state.")
+
             case "clear-fastf1-cache":
                 from app.utils.constants import FASTF1_CACHE_DIR
                 from app.utils.utils import delete_directory
 
-                delete_directory(FASTF1_CACHE_DIR)
+                success = delete_directory(FASTF1_CACHE_DIR)
+                if success:
+                    yield rx.toast.success("FastF1 cache cleared successfully.")
+                else:
+                    yield rx.toast.error("Failed to clear FastF1 cache.")
+
             case "drop-telemetry-indexes":
                 from app.utils.utils import drop_telemetry_indexes
 
-                drop_telemetry_indexes()
+                success = drop_telemetry_indexes()
+                if success:
+                    yield rx.toast.success("Telemetry indexes dropped successfully.")
+                else:
+                    yield rx.toast.error("Failed to drop telemetry indexes.")
+
             case "create-telemetry-indexes":
                 from app.utils.utils import create_telemetry_indexes
 
-                create_telemetry_indexes()
+                success = create_telemetry_indexes()
+                if success:
+                    yield rx.toast.success("Telemetry indexes created successfully.")
+                else:
+                    yield rx.toast.error("Failed to create telemetry indexes.")
+
             case _:
                 yield rx.toast.error("Invalid operation selected.")
 

@@ -6,6 +6,7 @@ from app.components.start_operation_button import start_operation_button
 
 def seasons_section() -> rx.Component:
     operation_name = "Seasons"
+
     return rx.vstack(
         rx.hstack(
             rx.heading("Seasons", size="4"),

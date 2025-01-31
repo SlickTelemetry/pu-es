@@ -12,7 +12,7 @@ def logs_section() -> rx.Component:
                 size="1",
                 color_scheme="red",
                 on_click=AppState.clear_logs,
-                disabled=AppState.logs == "",
+                disabled=rx.cond((AppState.logs == "") | AppState.is_running, True, False),
             ),
         ),
         rx.text_area(

@@ -8,6 +8,7 @@ from app.utils.constants import MAX_YEAR, MIN_GPS
 
 def sessions_section() -> rx.Component:
     operation_name = "Sessions"
+
     return rx.vstack(
         rx.heading("Sessions", size="4"),
         rx.hstack(

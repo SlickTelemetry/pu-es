@@ -8,6 +8,7 @@ from app.utils.constants import MAX_YEAR
 
 def weekends_section() -> rx.Component:
     operation_name = "Weekends"
+
     return rx.vstack(
         rx.hstack(
             rx.heading("Weekends", size="4"),
