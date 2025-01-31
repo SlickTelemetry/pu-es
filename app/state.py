@@ -16,6 +16,18 @@ class AppState(rx.State):
     current_operation: str = ""
     logs: str = ""
 
+    sessions_cache_only_enabled: bool = False
+    sessions_force_update_enabled: bool = False
+    sessions_drop_telemetry_indexes_enabled: bool = False
+
+    weekends_cache_only_enabled: bool = False
+    weekends_force_update_enabled: bool = False
+    weekends_drop_telemetry_indexes_enabled: bool = False
+
+    seasons_cache_only_enabled: bool = False
+    seasons_force_update_enabled: bool = False
+    seasons_drop_telemetry_indexes_enabled: bool = False
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 

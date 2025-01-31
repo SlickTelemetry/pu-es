@@ -29,4 +29,12 @@ def sessions_section() -> rx.Component:
             ),
             sessions_input(),
         ),
+        rx.hstack(
+            rx.text("cache_only (-c)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_sessions_cache_only_enabled),
+            rx.text("force_update (-f)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_sessions_force_update_enabled),
+            rx.text("drop_telemetry_indexes (-d)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_sessions_drop_telemetry_indexes_enabled),
+        ),
     )

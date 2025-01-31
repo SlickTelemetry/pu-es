@@ -2,6 +2,7 @@ import reflex as rx
 
 from app.components.custom_inputs import seasons_input
 from app.components.start_operation_button import start_operation_button
+from app.state import AppState
 
 
 def seasons_section() -> rx.Component:
@@ -16,4 +17,12 @@ def seasons_section() -> rx.Component:
             ),
         ),
         rx.hstack(start_operation_button(operation_name), seasons_input()),
+        rx.hstack(
+            rx.text("cache_only (-c)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_cache_only_enabled),
+            rx.text("force_update (-f)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_force_update_enabled),
+            rx.text("drop_telemetry_indexes (-d)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_drop_telemetry_indexes_enabled),
+        ),
     )
