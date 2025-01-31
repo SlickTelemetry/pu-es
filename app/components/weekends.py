@@ -28,4 +28,12 @@ def weekends_section() -> rx.Component:
             ),
             weekends_input(),
         ),
+        rx.hstack(
+            rx.text("cache_only (-c)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_weekends_cache_only_enabled),
+            rx.text("force_update (-f)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_weekends_force_update_enabled),
+            rx.text("drop_telemetry_indexes (-d)"),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_weekends_drop_telemetry_indexes_enabled),
+        ),
     )
