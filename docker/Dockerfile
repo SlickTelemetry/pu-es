@@ -11,6 +11,10 @@ COPY . .
 # Install app requirements and reflex in the container
 RUN pip install -r requirements.txt
 
+# Install granian
+# https://github.com/reflex-dev/reflex/issues/4588
+RUN pip install granian
+
 # Deploy templates and prepare app
 RUN reflex init
 
