@@ -3,16 +3,18 @@ services:
 
   # Reflex app
   # https://reflex.dev/docs/hosting/self-hosting/
-  reflex-app:
+
+  frontend:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    container_name: reflex-gui
-    ports: 
+    container_name: frontend
+    restart: unless-stopped
+    ports:
       - "54321:54321"
       - "54322:54322"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:54322/ping"]
+      test: [ "CMD", "curl", "-f", "http://localhost:54322/ping" ]
       interval: 10s
       timeout: 30s
       retries: 3
@@ -20,7 +22,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    restart: unless-stopped
+    environment:
+      - REFLEX_USE_GRANIAN=1
 
   # SUPABASE
   # https://supabase.com/docs/guides/self-hosting/docker
