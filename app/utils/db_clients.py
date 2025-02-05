@@ -25,11 +25,14 @@ class SupabaseClient:
         """
 
         if cls._instance is None:
-            try:
-                cls._instance = create_client(SUPABASE_URL, SUPABASE_KEY)
-                logger.debug("Supabase init successful.")
-            except Exception as e:
-                logger.error(f"Failed to init Supabase client: {e}")
+            if SUPABASE_URL and SUPABASE_KEY:
+                try:
+                    cls._instance = create_client(SUPABASE_URL, SUPABASE_KEY)
+                    logger.debug("Supabase init successful.")
+                except Exception as e:
+                    logger.error(f"Failed to init Supabase client: {e}")
+            else:
+                logger.error("Supabase URL or Key is not set.")
         return cls._instance
 
 
@@ -49,11 +52,14 @@ class DatabaseConnection:
         """
 
         if cls._instance is None:
-            try:
-                cls._instance = psycopg.connect(SUPABASE_CONNECTION_STRING)
-                logger.debug("Database connection established successfully.")
-            except Exception as e:
-                logger.error(f"Failed to connect to the database: {e}")
+            if SUPABASE_CONNECTION_STRING:
+                try:
+                    cls._instance = psycopg.connect(SUPABASE_CONNECTION_STRING)
+                    logger.debug("Database connection established successfully.")
+                except Exception as e:
+                    logger.error(f"Failed to connect to the database: {e}")
+            else:
+                logger.error("Supabase connection string is not set.")
         return cls._instance
 
     @classmethod

@@ -3,6 +3,7 @@
 This is a Docker Compose setup for self-hosting Slick Telemetry's PU-ES infrastucture.
 
 Components:
+- [Frontend GUI](https://reflex.dev/)
 - [Supabase](https://supabase.com/docs/guides/hosting/docker)
 - [Hasura](https://hasura.io/docs/2.0/deployment/deployment-guides/docker/)
 - [Apache Superset](https://superset.apache.org/docs/installation/docker-compose)
@@ -11,6 +12,7 @@ Components:
 
 Check the [componse.dev.yaml](/docker/compose.dev.yaml) for the configuration.
 
+- Frontend GUI - [https://localhost:54321](https://localhost:54321)
 - Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
   - Username: `supabase`
   - Password: `this_password_is_insecure_and_should_be_updated`

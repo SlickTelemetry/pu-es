@@ -11,6 +11,7 @@ Table of Contents:
   - [Installing git hooks](#installing-git-hooks)
   - [Installing Poetry plugins](#installing-poetry-plugins)
   - [Exporting requirements.txt](#exporting-requirementstxt)
+  - [Environment variables (for cli)](#environment-variables-for-cli)
 - [Docker](#docker)
   - [Services](#services)
 - [Prep for data ingestion](#prep-for-data-ingestion)
@@ -66,19 +67,23 @@ poetry self add poetry-plugin-shell
 poetry export -f requirements.txt --without-hashes -o requirements.txt
 ```
 
+### Environment variables (for cli)
+
+Copy `.env.example` into `.env`
+```sh
+# Linux, MacOS, Windows WSL
+cp .env.example .env
+
+# Windows Powershell
+copy .env.example .env
+```
+
 ## Docker
 
-- Copy .env.example into .env
-  ```sh
-  cp docker/.env.example docker/.env
-  ```
-  ```pwsh
-  copy docker/.env.example docker/.env # pwsh
-  ```
-- Bring up the services
-  ```sh
-  docker compose --file docker/compose.dev.yaml up --build --detach
-  ```
+Bring up the services
+```sh
+docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build --detach
+```
 
 ### Services
 
@@ -122,15 +127,3 @@ If you find yourself in need of starting from scratch or just need a clean slate
 ## Contribution Guidelines
 
 - Follow [conventional commit format](https://www.conventionalcommits.org/en/v1.0.0/) when authoring commit messages.
-- **Branches**:
-  - `main` is the production mainline (***default branch***).
-- **PR merge strategy on Github**
-  - We'll be keeping a linear commit history by using the `Rebase and merge` merge strategy.
-    - Use `Rebase and merge` as ***default*** to ensure all commits from the branch to be merged are brought in individually to the target branch.
-  - [More information on git rebase](https://www.atlassian.com/git/tutorials/rewriting-history/git-rebase).
-  - [More information on PR merge strategies](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github).
-- **YouTrack issue linking**
-  - Commits and PRs ***must*** be linked to a YouTrack issue.
-  - To do so, include the YouTrack issue key in the PR title and/or the commit message after the conventional commit type.
-  - You can also have the YouTrack issue key in your branch title.
-  - [More information on linking commits to YouTrack](https://www.jetbrains.com/help/youtrack/server/map-issues-to-vcs-change-commit.html#VCS-integrations).

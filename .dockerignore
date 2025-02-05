@@ -9,3 +9,9 @@ __pycache__/
 !.web/package.json
 docker/
 fastf1-cache/
+.env
+.env.example
+.issuetracker
+.pre-commit-config.yaml
+.prettierignore
+CHANGELOG.md
