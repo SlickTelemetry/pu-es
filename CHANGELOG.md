@@ -1,3 +1,10 @@
+## 0.9.4 (2025-02-05)
+
+### Fix
+
+- gunicorn timeouts
+- incorrect use of background tasks
+
 ## 0.9.3 (2025-01-29)
 
 ### Fix
