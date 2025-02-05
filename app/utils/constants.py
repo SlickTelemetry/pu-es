@@ -1,12 +1,15 @@
+import os
+
+if not os.getenv("DOCKER_ENV"):
+    from dotenv import load_dotenv
+
+    load_dotenv()
+
+
 # Supabase
-SUPABASE_URL = "http://kong:8000"
-SUPABASE_KEY = (
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwK"
-    "ICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE"
-)
-SUPABASE_CONNECTION_STRING = (
-    "postgres://postgres:your-super-secret-and-long-postgres-password@supabase-db:5432/postgres"
-)
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("ANON_KEY")
+SUPABASE_CONNECTION_STRING = os.getenv("SUPABASE_CONNECTION_STRING")
 
 # Other
 TELEMETRY_DATA_UPLOAD_BATCH_SIZE = 100_000
