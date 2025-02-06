@@ -178,7 +178,7 @@ class Weather(BaseModel):
 
 class DriverStanding(BaseModel):
     id: str
-    position: int
+    position: Optional[int]
     position_text: str
     points: float
     wins: int
