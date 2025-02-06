@@ -1,3 +1,9 @@
+## 0.9.5 (2025-02-06)
+
+### Fix
+
+- PUES-52 handle missing position key
+
 ## 0.9.4 (2025-02-05)
 
 ### Fix
