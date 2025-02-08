@@ -480,7 +480,7 @@ def set_enum_tables():
 
     import requests
 
-    url = "http://localhost:8080/v1/metadata"
+    url = "http://api.localhost/v1/metadata"
     headers = {
         "Content-Type": "application/json",
         "X-Hasura-Role": "admin",

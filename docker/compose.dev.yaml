@@ -28,8 +28,15 @@ services:
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       ANON_KEY: ${ANON_KEY}
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:5432/${POSTGRES_DB}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`frontend.localhost`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.services.frontend.loadbalancer.server.port=54321"
+      - "traefik.http.services.frontend.loadbalancer.healthcheck.path=ping"
+      - "traefik.http.services.frontend.loadbalancer.healthcheck.port=54322"
 
-  # SUPABASE
+  # Supabase
   # https://supabase.com/docs/guides/self-hosting/docker
   # https://github.com/supabase/supabase/tree/master/docker
 
@@ -46,7 +53,7 @@ services:
       analytics:
         condition: service_healthy
     environment:
-      STUDIO_PG_META_URL: http://meta:8080
+      STUDIO_PG_META_URL: http://meta:7654
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
       DEFAULT_ORGANIZATION_NAME: ${STUDIO_DEFAULT_ORGANIZATION}
@@ -94,6 +101,11 @@ services:
       DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
     # https://unix.stackexchange.com/a/294837
     entrypoint: bash -c 'eval "echo \"$$(cat ~/temp.yml)\"" > ~/kong.yml && /docker-entrypoint.sh kong docker-start'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.supabase.rule=Host(`supabase.localhost`)"
+      - "traefik.http.routers.supabase.entrypoints=web"
+      - "traefik.http.services.supabase.loadbalancer.server.port=8000"
 
   auth:
     container_name: supabase-auth
@@ -287,7 +299,7 @@ services:
       analytics:
         condition: service_healthy
     environment:
-      PG_META_PORT: 8080
+      PG_META_PORT: 7654
       PG_META_DB_HOST: ${POSTGRES_HOST}
       PG_META_DB_PORT: ${POSTGRES_PORT}
       PG_META_DB_NAME: ${POSTGRES_DB}
@@ -354,6 +366,12 @@ services:
       # Uncomment to use Big Query backend for analytics
       # GOOGLE_PROJECT_ID: ${GOOGLE_PROJECT_ID}
       # GOOGLE_PROJECT_NUMBER: ${GOOGLE_PROJECT_NUMBER}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.logflare.rule=Host(`logflare.localhost`)"
+      - "traefik.http.routers.logflare.entrypoints=web"
+      - "traefik.http.services.logflare.loadbalancer.server.port=4000"
+      - "traefik.http.services.logflare.loadbalancer.healthcheck.path=health"
 
   db:
     container_name: supabase-db
@@ -458,7 +476,7 @@ services:
       POOLER_POOL_MODE: transaction
     command: [ "/bin/sh", "-c", "/app/bin/migrate && /app/bin/supavisor eval \"$$(cat /etc/pooler/pooler.exs)\" && /app/bin/server" ]
 
-  # HASURA
+  # Hasura
   # https://hasura.io/docs/2.0/deployment/deployment-guides/docker/
   # https://raw.githubusercontent.com/hasura/graphql-engine/stable/install-manifests/docker-compose/docker-compose.yaml
 
@@ -467,7 +485,7 @@ services:
     image: hasura/graphql-engine:v2.45.1
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "54323:8080"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8080/healthz" ]
       interval: 5s
@@ -475,8 +493,6 @@ services:
       retries: 5
       start_period: 5s
     depends_on:
-      data-connector-agent:
-        condition: service_healthy
       db:
         condition: service_healthy
     environment:
@@ -492,25 +508,33 @@ services:
       ## uncomment next line to run console offline (i.e load console assets from server instead of CDN)
       # HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
       HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
-      HASURA_GRAPHQL_METADATA_DEFAULTS: '{"backend_configs":{"dataconnector":{"athena":{"uri":"http://data-connector-agent:8081/api/v1/athena"},"mariadb":{"uri":"http://data-connector-agent:8081/api/v1/mariadb"},"mysql8":{"uri":"http://data-connector-agent:8081/api/v1/mysql"},"oracle":{"uri":"http://data-connector-agent:8081/api/v1/oracle"},"snowflake":{"uri":"http://data-connector-agent:8081/api/v1/snowflake"}}}}'
+      ## uncomment next line when using data connectors
+      # HASURA_GRAPHQL_METADATA_DEFAULTS: '{"backend_configs":{"dataconnector":{"athena":{"uri":"http://data-connector-agent:8081/api/v1/athena"},"mariadb":{"uri":"http://data-connector-agent:8081/api/v1/mariadb"},"mysql8":{"uri":"http://data-connector-agent:8081/api/v1/mysql"},"oracle":{"uri":"http://data-connector-agent:8081/api/v1/oracle"},"snowflake":{"uri":"http://data-connector-agent:8081/api/v1/snowflake"}}}}'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=Host(`api.localhost`)"
+      - "traefik.http.routers.api.entrypoints=web"
+      - "traefik.http.services.api.loadbalancer.server.port=8080"
+      - "traefik.http.services.api.loadbalancer.healthcheck.path=healthz"
 
-  data-connector-agent:
-    container_name: hasura-data-connector-agent
-    image: hasura/graphql-data-connector:v2.45.1
+  # Traefik
+  # https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/
+
+  traefik:
+    container_name: "traefik"
+    image: "traefik:v3.3"
     restart: unless-stopped
     ports:
-      - 8081:8081
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8081/api/v1/athena/health" ]
-      interval: 5s
-      timeout: 10s
-      retries: 5
-      start_period: 5s
-    environment:
-      QUARKUS_LOG_LEVEL: ERROR # FATAL, ERROR, WARN, INFO, DEBUG, TRACE
-      ## https://quarkus.io/guides/opentelemetry#configuration-reference
-      QUARKUS_OPENTELEMETRY_ENABLED: "false"
-      ## QUARKUS_OPENTELEMETRY_TRACER_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    command: [ "--api.insecure=true", "--providers.docker=true", "--providers.docker.exposedbydefault=false", "--entrypoints.web.address=:80" ]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.traefik.entrypoints=web"
+      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
 
 volumes:
   db-config:

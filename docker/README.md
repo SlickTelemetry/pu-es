@@ -1,25 +1,71 @@
-# PU-ES Docker Setup
+# PU-ES Docker Setup <!-- omit from toc -->
 
 This is a Docker Compose setup for self-hosting Slick Telemetry's PU-ES infrastucture.
 
-Components:
-- [Frontend GUI](https://reflex.dev/)
-- [Supabase](https://supabase.com/docs/guides/hosting/docker)
-- [Hasura](https://hasura.io/docs/2.0/deployment/deployment-guides/docker/)
-- [Apache Superset](https://superset.apache.org/docs/installation/docker-compose)
+Check the [compose.dev.yaml](/docker/compose.dev.yaml) for the configuration.
 
-## Services
+# Services <!-- omit from toc -->
 
-Check the [componse.dev.yaml](/docker/compose.dev.yaml) for the configuration.
+bring up:
+```sh
+docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build --detach
+```
 
-- Frontend GUI - [https://localhost:54321](https://localhost:54321)
-- Supabase Dashboard - [http://localhost:8000](http://localhost:8000)
-  - Username: `supabase`
-  - Password: `this_password_is_insecure_and_should_be_updated`
-- Hasura Console - [http://localhost:8080/console](http://localhost:8080/console)
-  - Admin secret: `myadminsecretkey`
-  - Add the supabase db from the data tab with this psql connection string - `postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
-- Apache Dataset - [http://localhost:8088](http://localhost:8088)
-  - Username: `admin`
-  - Password - `admin`
-  - Add the supabase db with this psql connection string - `postgres+psycopg2://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
+- [Frontend GUI](#frontend-gui)
+- [Database](#database)
+  - [Dashboard](#dashboard)
+  - [Analytics](#analytics)
+- [Graphql Engine](#graphql-engine)
+- [Proxy](#proxy)
+
+
+## Frontend GUI
+
+[Reflex](https://reflex.dev/)
+
+docs: https://reflex.dev/docs/hosting/self-hosting/
+
+http://frontend.localhost
+
+
+## Database
+
+[Supabase](https://supabase.com/)
+
+docs: https://supabase.com/docs/guides/hosting/docker
+
+
+### Dashboard
+
+http://supabase.localhost
+
+- Username: `supabase`
+- Password: `this_password_is_insecure_and_should_be_updated`
+
+
+### Analytics
+
+http://logflare.localhost
+
+docs: https://supabase.com/docs/reference/self-hosting-analytics/introduction
+
+
+## Graphql Engine
+
+[Hasura](https://hasura.io/)
+
+docs: https://hasura.io/docs/2.0/deployment/deployment-guides/docker/
+
+http://api.localhost
+
+- Admin secret: `myadminsecretkey`
+- Add the supabase db from the data tab with this psql connection string - `postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
+
+
+## Proxy
+
+[Traefik](https://traefik.io/traefik/)
+
+docs: https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/
+
+http://traefik.localhost
