@@ -228,20 +228,14 @@ def create_telemetry_indexes():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def set_enum_tables():
+def setup_hasura():
     """
-    Set enum tables in Hasura.
+    Setup Hasura.
     """
 
-    confirm = typer.confirm("Have you tracked all tables and relationships in Hasura console?")
+    from app.utils.utils import setup_hasura as db_setup_hasura
 
-    if not confirm:
-        typer.echo("Please track all tables and relationships in Hasura console.")
-        raise typer.Abort()
-
-    from app.utils.utils import set_enum_tables as db_set_enum_tables
-
-    db_set_enum_tables()
+    db_setup_hasura()
 
 
 if __name__ == "__main__":
