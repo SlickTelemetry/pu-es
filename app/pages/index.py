@@ -33,14 +33,15 @@ def index() -> rx.Component:
             rx.hstack(
                 start_operation_button_danger("clean-slate"),
                 start_operation_button_danger("working-state"),
-                start_operation_button_danger("clear-fastf1-cache"),
                 start_operation_button_danger("drop-telemetry-indexes"),
                 start_operation_button_danger("create-telemetry-indexes"),
             ),
+            rx.hstack(
+                start_operation_button_danger("clear-fastf1-cache"),
+                start_operation_button_danger("setup-hasura"),
+            ),
             rx.divider(),
             logs_section(),
-            spacing="5",
-            justify="center",
-            min_height="85vh",
+            align="center",
         ),
     )

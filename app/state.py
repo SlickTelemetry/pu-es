@@ -166,6 +166,15 @@ class AppState(rx.State):
                 else:
                     yield rx.toast.error("Failed to create telemetry indexes.")
 
+            case "setup-hasura":
+                from app.utils.utils import setup_hasura
+
+                success = setup_hasura()
+                if success:
+                    yield rx.toast.success("Telemetry indexes created successfully.")
+                else:
+                    yield rx.toast.error("Failed to create telemetry indexes.")
+
             case _:
                 yield rx.toast.error("Invalid operation selected.")
 

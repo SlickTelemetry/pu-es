@@ -469,55 +469,64 @@ def check_round_exists(year: int, grand_prix: int):
 # region hasura
 
 
-def set_enum_tables():
+def setup_hasura() -> bool:
     """
-    Sets specified tables as enum tables in the Hasura metadata.
+    Sets up Hasura by replacing its metadata with the contents of a JSON file.
 
-    This function sends a series of HTTP POST requests to the Hasura metadata API to set
-    certain tables as enum tables. The tables are specified in the payloads list, and each
-    request is sent with the necessary headers and payload.
+    This function reads metadata from a JSON file located at "docker/hasura_metadata.json",
+    constructs a payload to replace the existing metadata in Hasura, and sends a POST request
+    to the Hasura metadata API endpoint.
+
+    The metadata file is essentially a snapshot of the Hasura metadata after
+    1. tracking tables and relationships
+    2. setting relevant tables and enum tables
+
+    Restoring the metadata ensures that the Hasura instance is in a consistent state
+    and ready for GraphQL queries.
+
+    Raises:
+    - Exception: If there is an error during the request to the Hasura API.
+
+    Returns:
+    - bool: True if the Hasura setup was successful, False
     """
+
+    import json
 
     import requests
 
-    url = "http://api.localhost/v1/metadata"
+    url = "http://localhost:54323/v1/metadata"
     headers = {
         "Content-Type": "application/json",
         "X-Hasura-Role": "admin",
         "x-hasura-admin-secret": "myadminsecretkey",
     }
 
-    table_names = [
-        "event_format_choices",
-        "race_control_messages_categories",
-        "race_control_messages_flags",
-        "race_control_messages_scopes",
-        "session_name_choices",
-        "telemetry_car_status",
-        "telemetry_sources",
-        "tyre_compounds",
-    ]
+    with open("docker/hasura_metadata.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
 
-    payloads: list = [
-        {
-            "type": "pg_set_table_is_enum",
-            "args": {
-                "source": "supabase",
-                "table": {"schema": "public", "name": table_name},
-                "is_enum": True,
-            },
-        }
-        for table_name in table_names
-    ]
+    metadata_object = data.get("metadata", {})
+    payload = {
+        "type": "replace_metadata",
+        "version": 2,
+        "args": {
+            "allow_inconsistent_metadata": False,
+            "allow_warnings": False,
+            "metadata": metadata_object,
+        },
+    }
 
-    for payload in payloads:
-        try:
-            response = requests.post(url, json=payload, headers=headers)
-            table_name = payload["args"]["table"]["name"]
-            print(f"Table: {table_name}, Status: {response.status_code}, Response: {response.json()}")
-        except requests.exceptions.RequestException as e:
-            table_name = payload["args"]["table"]["name"]
-            print(f"Failed to set table {table_name} as enum. Error: {e}")
+    try:
+        response = requests.post(url, json=payload, headers=headers)
+        if response.status_code == 200:
+            logger.info("Hasura setup successful.")
+            return True
+        else:
+            logger.error(f"Failed to setup hasura. {response.status_code} - {response.text}")
+            return False
+    except Exception as e:
+        logger.error(f"Failed to setup hasura. Error: {e}")
+        return False
 
 
 # endregion hasura

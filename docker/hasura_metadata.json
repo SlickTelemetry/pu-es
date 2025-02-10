@@ -1,0 +1,591 @@
+{
+  "resource_version": 12,
+  "metadata": {
+    "version": 3,
+    "sources": [
+      {
+        "name": "supabase",
+        "kind": "postgres",
+        "tables": [
+          {
+            "table": {
+              "name": "circuits",
+              "schema": "public"
+            },
+            "array_relationships": [
+              {
+                "name": "sessions",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "circuit_id",
+                    "table": {
+                      "name": "sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "constructor_standings",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "constructorByConstructorId",
+                "using": {
+                  "foreign_key_constraint_on": "constructor_id"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "constructors",
+              "schema": "public"
+            },
+            "array_relationships": [
+              {
+                "name": "constructor_standings",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "constructor_id",
+                    "table": {
+                      "name": "constructor_standings",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "driver_sessions",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "constructor_id",
+                    "table": {
+                      "name": "driver_sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "driver_sessions",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "constructorByConstructorId",
+                "using": {
+                  "foreign_key_constraint_on": "constructor_id"
+                }
+              },
+              {
+                "name": "driver",
+                "using": {
+                  "foreign_key_constraint_on": "driver_id"
+                }
+              },
+              {
+                "name": "session",
+                "using": {
+                  "foreign_key_constraint_on": "session_id"
+                }
+              }
+            ],
+            "array_relationships": [
+              {
+                "name": "laps",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "driver_session_id",
+                    "table": {
+                      "name": "laps",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "results",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "driver_session_id",
+                    "table": {
+                      "name": "results",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "telemetries",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "driver_session_id",
+                    "table": {
+                      "name": "telemetry",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "driver_standings",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "driver",
+                "using": {
+                  "foreign_key_constraint_on": "driver_id"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "drivers",
+              "schema": "public"
+            },
+            "array_relationships": [
+              {
+                "name": "driver_sessions",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "driver_id",
+                    "table": {
+                      "name": "driver_sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "driver_standings",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "driver_id",
+                    "table": {
+                      "name": "driver_standings",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "event_format_choices",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "events",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "format",
+                    "table": {
+                      "name": "events",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "events",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "event_format_choice",
+                "using": {
+                  "foreign_key_constraint_on": "format"
+                }
+              }
+            ],
+            "array_relationships": [
+              {
+                "name": "sessions",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "event_id",
+                    "table": {
+                      "name": "sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "laps",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "driver_session",
+                "using": {
+                  "foreign_key_constraint_on": "driver_session_id"
+                }
+              },
+              {
+                "name": "tyre_compound",
+                "using": {
+                  "foreign_key_constraint_on": "compound"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "race_control_messages",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "race_control_messages_category",
+                "using": {
+                  "foreign_key_constraint_on": "category"
+                }
+              },
+              {
+                "name": "race_control_messages_flag",
+                "using": {
+                  "foreign_key_constraint_on": "flag"
+                }
+              },
+              {
+                "name": "race_control_messages_scope",
+                "using": {
+                  "foreign_key_constraint_on": "scope"
+                }
+              },
+              {
+                "name": "session",
+                "using": {
+                  "foreign_key_constraint_on": "session_id"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "race_control_messages_categories",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "race_control_messages",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "category",
+                    "table": {
+                      "name": "race_control_messages",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "race_control_messages_flags",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "race_control_messages",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "flag",
+                    "table": {
+                      "name": "race_control_messages",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "race_control_messages_scopes",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "race_control_messages",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "scope",
+                    "table": {
+                      "name": "race_control_messages",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "results",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "driver_session",
+                "using": {
+                  "foreign_key_constraint_on": "driver_session_id"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "session_name_choices",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "sessions",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "name",
+                    "table": {
+                      "name": "sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "sessions",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "circuit",
+                "using": {
+                  "foreign_key_constraint_on": "circuit_id"
+                }
+              },
+              {
+                "name": "event",
+                "using": {
+                  "foreign_key_constraint_on": "event_id"
+                }
+              },
+              {
+                "name": "session_name_choice",
+                "using": {
+                  "foreign_key_constraint_on": "name"
+                }
+              }
+            ],
+            "array_relationships": [
+              {
+                "name": "driver_sessions",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session_id",
+                    "table": {
+                      "name": "driver_sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "race_control_messages",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session_id",
+                    "table": {
+                      "name": "race_control_messages",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "track_statuses",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session_id",
+                    "table": {
+                      "name": "track_status",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "weather_data",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session_id",
+                    "table": {
+                      "name": "weather_data",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "telemetry",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "driver_session",
+                "using": {
+                  "foreign_key_constraint_on": "driver_session_id"
+                }
+              },
+              {
+                "name": "telemetry_car_status",
+                "using": {
+                  "foreign_key_constraint_on": "status"
+                }
+              },
+              {
+                "name": "telemetry_source",
+                "using": {
+                  "foreign_key_constraint_on": "source"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "telemetry_car_status",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "telemetries",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "status",
+                    "table": {
+                      "name": "telemetry",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "telemetry_sources",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "telemetries",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "source",
+                    "table": {
+                      "name": "telemetry",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "track_status",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "session",
+                "using": {
+                  "foreign_key_constraint_on": "session_id"
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "tyre_compounds",
+              "schema": "public"
+            },
+            "is_enum": true,
+            "array_relationships": [
+              {
+                "name": "laps",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "compound",
+                    "table": {
+                      "name": "laps",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "weather_data",
+              "schema": "public"
+            },
+            "object_relationships": [
+              {
+                "name": "session",
+                "using": {
+                  "foreign_key_constraint_on": "session_id"
+                }
+              }
+            ]
+          }
+        ],
+        "configuration": {
+          "connection_info": {
+            "database_url": {
+              "from_env": "PG_DATABASE_URL"
+            },
+            "isolation_level": "read-committed",
+            "use_prepared_statements": false
+          }
+        }
+      }
+    ]
+  }
+}
