@@ -25,7 +25,7 @@ docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build 
 
 docs: https://reflex.dev/docs/hosting/self-hosting/
 
-http://frontend.localhost
+http://reflex.localhost
 
 
 ## Database
