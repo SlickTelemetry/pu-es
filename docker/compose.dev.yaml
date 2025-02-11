@@ -30,11 +30,11 @@ services:
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:5432/${POSTGRES_DB}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`frontend.localhost`)"
-      - "traefik.http.routers.frontend.entrypoints=web"
-      - "traefik.http.services.frontend.loadbalancer.server.port=54321"
-      - "traefik.http.services.frontend.loadbalancer.healthcheck.path=ping"
-      - "traefik.http.services.frontend.loadbalancer.healthcheck.port=54322"
+      - "traefik.http.routers.reflex.rule=Host(`reflex.localhost`)"
+      - "traefik.http.routers.reflex.entrypoints=web"
+      - "traefik.http.services.reflex.loadbalancer.server.port=54321"
+      - "traefik.http.services.reflex.loadbalancer.healthcheck.path=ping"
+      - "traefik.http.services.reflex.loadbalancer.healthcheck.port=54322"
 
   # Supabase
   # https://supabase.com/docs/guides/self-hosting/docker
