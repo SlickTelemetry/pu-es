@@ -1,4 +1,4 @@
-name: slickery-and-chicanery
+name: pu-es
 services:
 
   # Reflex app
@@ -7,7 +7,7 @@ services:
   frontend:
     build:
       context: ..
-      dockerfile: docker/Dockerfile
+      dockerfile: ./docker/Dockerfile
     container_name: frontend
     restart: unless-stopped
     ports:

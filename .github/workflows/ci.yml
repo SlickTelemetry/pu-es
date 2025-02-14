@@ -1,4 +1,4 @@
-name: Lint, Release
+name: Lint, Build and Release
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  lint:
     name: 🔬 Linting
     runs-on: ubuntu-latest
 
@@ -36,11 +36,95 @@ jobs:
       - name: Python Typecheck (mypy)
         run: poetry run poe typings
 
+  build:
+    name: 🐳 Build and publish docker images
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ${{ github.repository }}
+      # if branch is main, use prod
+      BUILD_NAME: ${{ github.ref == 'refs/heads/main' && 'prod' }}
+      # if the event is push and the commit message starts with `bump:`, upload the image
+      # UPLOAD_IMAGE: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message , 'bump:') }}
+      UPLOAD_IMAGE: ${{ github.event_name == 'push' }}
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      # Get the latest tag
+      - name: Get latest tag
+        id: latest_tag
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            const repo = context.repo;
+            const tags = await github.rest.repos.listTags(repo);
+            if (tags.data.length > 0) {
+              const latestTag = tags.data[0].name;
+              console.log(`Latest tag: ${latestTag}`);
+              return latestTag;
+            } else {
+              console.log('No tags found; using default version 0.0.1');
+              return '0.0.1';
+            }
+
+      # Set the version from the latest tag or from the build name
+      # If the build is triggered by a push event and the commit message starts with `bump:`
+      # then the version is set to the latest tag
+      # Otherwise, the version is set to the build name
+      # This is used to tag the Docker image
+      - name: Set version
+        run: echo "VERSION=${{ steps.latest_tag.outputs.result || env.BUILD_NAME }}" >> $GITHUB_ENV
+
+      # Log into a Docker registry
+      # The login is performed only if the event is push and the commit message starts with `bump:`
+      - name: Login into registry ${{ env.REGISTRY }}
+        if: ${{ env.UPLOAD_IMAGE != 'false' }}
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Extract metadata (tags, labels) for Docker
+      # Metadata is extracted only if the event is push and the commit message starts with `bump:`
+      - name: Extract Docker metadata
+        if: ${{ env.UPLOAD_IMAGE != 'false' }}
+        id: meta
+        uses: docker/metadata-action@369eb591f429131d6889c46b94e711f089e6ca96
+        with:
+          tags: |
+            type=edge,branch=${{ github.ref }}
+            type=raw,value=${{ env.BUILD_NAME }}
+            type=ref,event=branch
+            type=semver,pattern={{version}},value=${{ github.ref == 'refs/heads/main' && env.VERSION || format('{0}-{1}', env.VERSION, github.ref_name) }}
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          labels: |
+            org.opencontainers.image.description=Slick Telemetry pu-es ${{ env.BUILD_NAME }} image
+            org.opencontainers.image.version=${{ env.VERSION }}
+
+      # Build and upload Docker image to GHCR with Buildx
+      # The image is uploaded only if the event is push and the commit message starts with `bump:`
+      - name: Build and push
+        id: docker_build
+        uses: docker/build-push-action@ca877d9245402d1537745e0e356eab47c3520991
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          push: ${{ env.UPLOAD_IMAGE }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
   release:
     # run release if event is push and the head commit's commit message does NOT starts with `bump:`
     if: ${{ github.event_name == 'push' && ! startsWith(github.event.head_commit.message , 'bump:') }}
     name: ⬆️ Bump version and create changelog with a GitHub release
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
 
     steps:
