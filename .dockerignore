@@ -10,6 +10,7 @@ __pycache__/
 !.web/package.json
 docker/
 fastf1-cache/
+letsencrypt/
 .env
 .env.example
 .issuetracker
