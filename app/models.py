@@ -63,7 +63,7 @@ class Session(BaseModel):
     scheduled_start_time: str
     scheduled_start_time_utc: str
     scheduled_laps: int
-    start_time: Optional[str]
+    start_time: Optional[float]
     total_laps: Optional[int]
     event_id: str
     circuit_id: str
