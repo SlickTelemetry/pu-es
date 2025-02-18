@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 if not os.getenv("DOCKER_ENV"):
     from dotenv import load_dotenv
@@ -14,7 +15,7 @@ SUPABASE_CONNECTION_STRING = os.getenv("SUPABASE_CONNECTION_STRING")
 # Other
 TELEMETRY_DATA_UPLOAD_BATCH_SIZE = 100_000
 MIN_YEAR = 2018
-MAX_YEAR = 2024
+MAX_YEAR = datetime.now().year
 MIN_GPS = 1
 MAX_GPS = 24
 MIN_SESSIONS = 1
