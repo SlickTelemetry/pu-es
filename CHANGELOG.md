@@ -1,3 +1,9 @@
+## 0.10.2 (2025-02-20)
+
+### Fix
+
+- driver standings not inserted
+
 ## 0.10.1 (2025-02-15)
 
 ### Fix
