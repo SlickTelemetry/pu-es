@@ -443,9 +443,9 @@ def insert_standings(year: int, grand_prix: int):
         if existing_driver_standings and len(existing_driver_standings) > 0:
             logger.debug("Driver standings already exist. Skipping ingestion.")
         else:
-            driver_standings_list = []
-            driver_standings_json = ergast.get_driver_standings(season=year, round=grand_prix)
+            logger.info("Inserting driver standings data ...")
 
+            driver_standings_json = ergast.get_driver_standings(season=year, round=grand_prix)
             driver_season_data = driver_standings_json[0]
             for driver_standing in driver_season_data["DriverStandings"]:
                 driver = driver_standing["Driver"]
@@ -462,10 +462,11 @@ def insert_standings(year: int, grand_prix: int):
                     driver_id=driver_id,
                 )
 
-                driver_standings_list.append(driver_standing.model_dump())
+                try:
+                    insert_into_table(DRIVER_STANDINGS_TABLE, driver_standing.model_dump())
+                except Exception:
+                    logger.error(f"Error inserting driver standings data for driver {driver_id}")
 
-            logger.info("Inserting driver standings data ...")
-            insert_into_table(DRIVER_STANDINGS_TABLE, driver_standings_list)
             logger.info("Driver standings data inserted")
     except Exception as e:
         logger.error(f"Error inserting driver standings data: {e}")
@@ -476,7 +477,8 @@ def insert_standings(year: int, grand_prix: int):
         if existing_constructor_standings and len(existing_constructor_standings) > 0:
             logger.debug("Constructor standings already exist. Skipping ingestion.")
         else:
-            constructor_standings_list = []
+            logger.info("Inserting constructor standings data ...")
+
             constructor_standings_json = ergast.get_constructor_standings(season=year, round=grand_prix)
             constructor_season_data = constructor_standings_json[0]
             for constructor_standing in constructor_season_data["ConstructorStandings"]:
@@ -494,10 +496,11 @@ def insert_standings(year: int, grand_prix: int):
                     constructor_id=constructor_id,
                 )
 
-                constructor_standings_list.append(constructor_standing.model_dump())
+                try:
+                    insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standing.model_dump())
+                except Exception:
+                    logger.error(f"Error inserting constructor standings data for constructor {constructor_id}")
 
-            logger.info("Inserting constructor standings data ...")
-            insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standings_list)
             logger.info("Constructor standings data inserted")
     except Exception as e:
         logger.error(f"Error inserting constructor standings data: {e}")

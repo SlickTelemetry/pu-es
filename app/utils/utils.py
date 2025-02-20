@@ -392,7 +392,6 @@ def find_in_table(table_name: str, **kwargs):
                 logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
                 return response.data
         except Exception as e:
-            logger.error(f"Exception when finding in {table_name}: {e}")
             raise e
 
 
@@ -417,7 +416,6 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
             else:
                 logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
         except Exception as e:
-            logger.error(f"Exception when inserting into {table_name}: {e}")
             raise e
 
 
