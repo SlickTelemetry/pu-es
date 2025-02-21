@@ -142,6 +142,8 @@ def main(
 
         Args:
         - session: The session data to be processed.
+        - year: The year of the session.
+        - grand_prix: The number of the Grand Prix.
         """
 
         if session is not None:

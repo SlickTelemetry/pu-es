@@ -386,11 +386,10 @@ def find_in_table(table_name: str, **kwargs):
             for column_name, value in kwargs.items():
                 query = query.eq(column_name, value)
             response = query.execute()
-            if hasattr(response, "error") and response.error:
-                logger.error(f"Error finding in {table_name}: {response.error}")
-            else:
-                logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
-                return response.data
+
+            logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
+
+            return response.data
         except Exception as e:
             raise e
 
@@ -411,10 +410,30 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
     if supabase is not None:
         try:
             response = supabase.table(table_name).insert(data).execute()
-            if hasattr(response, "error") and response.error:
-                logger.error(f"Error inserting into {table_name}: {response.error}")
-            else:
-                logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
+
+            logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
+        except Exception as e:
+            raise e
+
+
+def upsert_into_table(table_name: str, data: Union[dict, list[dict]]):
+    """
+    Upsert data into the specified table.
+
+    Args:
+    - table_name: The name of the table to upsert data into.
+    - data: The data to be upserted into the table.
+
+    Raises:
+    - Exception: If an error occurs while upserting data into the table.
+    """
+
+    supabase = SupabaseClient.get_client()
+    if supabase is not None:
+        try:
+            response = supabase.table(table_name).upsert(data).execute()
+
+            logger.debug(f"Upserted {response.count} rows into {table_name}: {response.data}")
         except Exception as e:
             raise e
 

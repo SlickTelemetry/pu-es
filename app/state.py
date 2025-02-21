@@ -175,6 +175,29 @@ class AppState(rx.State):
                 else:
                     yield rx.toast.error("Failed to create telemetry indexes.")
 
+            case "event-schedule":
+                from app.utils.ingest_helpers import insert_event_schedule
+
+                async with self:
+                    seasons_input_state = await self.get_state(SeasonsInputState)
+                    if seasons_input_state.is_input_error or seasons_input_state.text.strip() == "":
+                        yield rx.toast.error("Invalid seasons input.")
+                    else:
+                        seasons_input = seasons_input_state.text
+                        unique_seasons_input_list = list(set(map(int, seasons_input.split(","))))
+
+                        run_operation = True
+
+                if run_operation:
+                    success = insert_event_schedule(unique_seasons_input_list)
+
+                    if success:
+                        yield rx.toast.success("Sessions ingested successfully.")
+                    else:
+                        yield rx.toast.error("Error ingesting seasons.")
+
+                        yield rx.toast.success("Sessions ingested successfully.")
+
             case _:
                 yield rx.toast.error("Invalid operation selected.")
 

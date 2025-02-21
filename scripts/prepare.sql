@@ -2,8 +2,8 @@
 -- https://hasura.io/docs/2.0/schema/postgres/enums/#enums-in-the-hasura-graphql-engine
 
 CREATE TABLE event_format_choices (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 -- https://docs.fastf1.dev/events.html#event-formats
@@ -15,8 +15,8 @@ INSERT INTO event_format_choices (value, comment) VALUES
   ('testing', 'no fixed session order; mostly Practice sessions');
 
 CREATE TABLE tyre_compounds (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO tyre_compounds (value, comment) VALUES
@@ -32,8 +32,8 @@ INSERT INTO tyre_compounds (value, comment) VALUES
   ('UNKNOWN', 'Unknown tyre compound');
 
 CREATE TABLE session_name_choices (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO session_name_choices (value, comment) VALUES
@@ -48,8 +48,8 @@ INSERT INTO session_name_choices (value, comment) VALUES
   ('Test_Session', 'Test session');
 
 CREATE TABLE race_control_messages_categories (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO race_control_messages_categories (value, comment) VALUES
@@ -60,8 +60,8 @@ INSERT INTO race_control_messages_categories (value, comment) VALUES
   ('SafetyCar', 'Safety car category');
 
 CREATE TABLE race_control_messages_flags (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO race_control_messages_flags (value, comment) VALUES
@@ -76,8 +76,8 @@ INSERT INTO race_control_messages_flags (value, comment) VALUES
   ('CHEQUERED', 'Chequered flag');
 
 CREATE TABLE race_control_messages_scopes (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO race_control_messages_scopes (value, comment) VALUES
@@ -86,8 +86,8 @@ INSERT INTO race_control_messages_scopes (value, comment) VALUES
   ('Driver', 'Driver scope');
 
 CREATE TABLE telemetry_sources (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO telemetry_sources (value, comment) VALUES
@@ -96,8 +96,8 @@ INSERT INTO telemetry_sources (value, comment) VALUES
   ('interpolation', 'Interpolation telemetry source');
 
 CREATE TABLE telemetry_car_status (
-  value text PRIMARY KEY,
-  comment text
+  value TEXT PRIMARY KEY,
+  comment TEXT
 );
 
 INSERT INTO telemetry_car_status (value, comment) VALUES
@@ -106,69 +106,68 @@ INSERT INTO telemetry_car_status (value, comment) VALUES
 
 -- 2. Create Base Tables
 CREATE TABLE "events" (
-  "id" text PRIMARY KEY,
-  "round_number" integer,
-  "country" text,
-  "location" text,
-  "official_name" text,
-  "name" text,
-  "date" text,
-  "year" integer,
-  "format" text,
-  "f1_api_support" boolean
+  "id" TEXT PRIMARY KEY,
+  "round_number" INTEGER,
+  "country" TEXT,
+  "location" TEXT,
+  "official_name" TEXT,
+  "name" TEXT,
+  "date" TEXT,
+  "year" INTEGER,
+  "format" TEXT,
+  "f1_api_support" BOOLEAN
 );
 
 COMMENT ON COLUMN "events"."round_number" IS 'All test sessions = 0';
-
 ALTER TABLE "events" ADD FOREIGN KEY ("format") REFERENCES "event_format_choices" ("value");
 
 CREATE TABLE "circuits" (
-  "id" text PRIMARY KEY,
-  "f1_key" integer,
-  "name" text,
-  "country" text,
-  "location" text,
-  "latitude" numeric,
-  "longitude" numeric
+  "id" TEXT PRIMARY KEY,
+  "f1_key" INTEGER,
+  "name" TEXT,
+  "country" TEXT,
+  "location" TEXT,
+  "latitude" NUMERIC,
+  "longitude" NUMERIC
 );
 
 CREATE TABLE "drivers" (
-  "id" text PRIMARY KEY,
-  "number" text,
-  "broadcast_name" text,
-  "full_name" text,
-  "abbreviation" text,
-  "ergast_id" text UNIQUE,
-  "first_name" text,
-  "last_name" text,
-  "headshot_url" text,
-  "country_code" text,
-  "date_of_birth" text,
-  "nationality" text
+  "id" TEXT PRIMARY KEY,
+  "number" TEXT,
+  "broadcast_name" TEXT,
+  "full_name" TEXT,
+  "abbreviation" TEXT,
+  "ergast_id" TEXT UNIQUE,
+  "first_name" TEXT,
+  "last_name" TEXT,
+  "headshot_url" TEXT,
+  "country_code" TEXT,
+  "date_of_birth" TEXT,
+  "nationality" TEXT
 );
 
 CREATE TABLE "constructors" (
-  "id" text PRIMARY KEY,
-  "name" text,
-  "color" text,
-  "ergast_id" text UNIQUE,
-  "start_year" int,
-  "engine" text,
-  "nationality" text
+  "id" TEXT PRIMARY KEY,
+  "name" TEXT,
+  "color" TEXT,
+  "ergast_id" TEXT UNIQUE,
+  "start_year" INTEGER,
+  "engine" TEXT,
+  "nationality" TEXT
 );
 
 -- 3. Create Dependent Tables
 CREATE TABLE "sessions" (
-  "id" text PRIMARY KEY,
-  "date" text,
-  "name" text,
-  "scheduled_start_time" text,
-  "scheduled_start_time_utc" text,
-  "scheduled_laps" integer,
-  "start_time" numeric,
-  "total_laps" integer,
-  "event_id" text,
-  "circuit_id" text
+  "id" TEXT PRIMARY KEY,
+  "date" TEXT,
+  "name" TEXT,
+  "scheduled_start_time" TEXT,
+  "scheduled_start_time_utc" TEXT,
+  "scheduled_laps" INTEGER,
+  "start_time" NUMERIC,
+  "total_laps" INTEGER,
+  "event_id" TEXT,
+  "circuit_id" TEXT
 );
 
 ALTER TABLE "sessions" ADD FOREIGN KEY ("event_id") REFERENCES "events" ("id");
@@ -176,10 +175,10 @@ ALTER TABLE "sessions" ADD FOREIGN KEY ("circuit_id") REFERENCES "circuits" ("id
 ALTER TABLE "sessions" ADD FOREIGN KEY ("name") REFERENCES "session_name_choices" ("value");
 
 CREATE TABLE "driver_sessions" (
-  "id" text PRIMARY KEY,
-  "driver_id" text,
-  "session_id" text,
-  "constructor_id" text
+  "id" TEXT PRIMARY KEY,
+  "driver_id" TEXT,
+  "session_id" TEXT,
+  "constructor_id" TEXT
 );
 
 ALTER TABLE "driver_sessions" ADD FOREIGN KEY ("driver_id") REFERENCES "drivers" ("id");
@@ -187,74 +186,74 @@ ALTER TABLE "driver_sessions" ADD FOREIGN KEY ("session_id") REFERENCES "session
 ALTER TABLE "driver_sessions" ADD FOREIGN KEY ("constructor_id") REFERENCES "constructors" ("id");
 
 CREATE TABLE "results" (
-  "id" text PRIMARY KEY,
-  "finishing_position" integer,
-  "classified_position" text,
-  "grid_position" integer,
-  "q1_time" bigint,
-  "q2_time" bigint,
-  "q3_time" bigint,
-  "total_race_time" bigint,
-  "status" text,
-  "points" numeric,
-  "driver_session_id" text
+  "id" TEXT PRIMARY KEY,
+  "finishing_position" INTEGER,
+  "classified_position" TEXT,
+  "grid_position" INTEGER,
+  "q1_time" BIGINT,
+  "q2_time" BIGINT,
+  "q3_time" BIGINT,
+  "total_race_time" BIGINT,
+  "status" TEXT,
+  "points" NUMERIC,
+  "driver_session_id" TEXT
 );
 
 COMMENT ON COLUMN "results"."finishing_position" IS 'The drivers finishing position (values only given if session is ‘Race’, ‘Qualifying’, ‘Sprint Shootout’, ‘Sprint’, or ‘Sprint Qualifying’';
-COMMENT ON COLUMN "results"."classified_position" IS 'This is either an integer value if the driver is officially classified or one of “R” (retired), “D” (disqualified), “E” (excluded), “W” (withdrawn), “F” (failed to qualify) or “N” (not classified)';
+COMMENT ON COLUMN "results"."classified_position" IS 'This is either an INTEGER value if the driver is officially classified or one of “R” (retired), “D” (disqualified), “E” (excluded), “W” (withdrawn), “F” (failed to qualify) or “N” (not classified)';
 
 ALTER TABLE "results" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
 
 CREATE TABLE "laps" (
-  "id" text PRIMARY KEY,
-  "session_time" bigint,
-  "lap_time" bigint,
-  "lap_number" integer,
-  "stint" integer,
-  "pitout_time" bigint,
-  "pitin_time" bigint,
-  "sector1" bigint,
-  "sector2" bigint,
-  "sector3" bigint,
-  "sector1_ts" bigint,
-  "sector2_ts" bigint,
-  "sector3_ts" bigint,
-  "speed_trap_sector1" numeric,
-  "speed_trap_sector2" numeric,
-  "speed_trap_fastest_lap" numeric,
-  "speed_trap_straight" numeric,
-  "is_personal_best" boolean,
-  "compound" text,
-  "tyre_life" integer,
-  "fresh_tyre" boolean,
-  "is_accurate" boolean,
-  "driver_session_id" text
+  "id" TEXT PRIMARY KEY,
+  "session_time" BIGINT,
+  "lap_time" BIGINT,
+  "lap_number" INTEGER,
+  "stint" INTEGER,
+  "pitout_time" BIGINT,
+  "pitin_time" BIGINT,
+  "sector1" BIGINT,
+  "sector2" BIGINT,
+  "sector3" BIGINT,
+  "sector1_ts" BIGINT,
+  "sector2_ts" BIGINT,
+  "sector3_ts" BIGINT,
+  "speed_trap_sector1" NUMERIC,
+  "speed_trap_sector2" NUMERIC,
+  "speed_trap_fastest_lap" NUMERIC,
+  "speed_trap_straight" NUMERIC,
+  "is_personal_best" BOOLEAN,
+  "compound" TEXT,
+  "tyre_life" INTEGER,
+  "fresh_tyre" BOOLEAN,
+  "is_accurate" BOOLEAN,
+  "driver_session_id" TEXT
 );
 
 ALTER TABLE "laps" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
 ALTER TABLE "laps" ADD FOREIGN KEY ("compound") REFERENCES "tyre_compounds" ("value");
 
 CREATE TABLE "telemetry" (
-  "id" text PRIMARY KEY,
-  "date" text,
-  "session_time" bigint,
-  "time" bigint,
-  "source" text,
-  "driver_ahead" text,
-  "distance_to_driver_ahead" numeric,
-  "distance" numeric,
-  "relative_distance" numeric,
-  "x" numeric,
-  "y" numeric,
-  "z" numeric,
-  "status" text,
-  "speed" numeric,
-  "drs" integer,
-  "rpm" integer,
-  "gear" integer,
-  "throttle" numeric,
-  "brake" boolean,
-  "driver_session_id" text
+  "id" TEXT PRIMARY KEY,
+  "date" TEXT,
+  "session_time" BIGINT,
+  "time" BIGINT,
+  "source" TEXT,
+  "driver_ahead" TEXT,
+  "distance_to_driver_ahead" NUMERIC,
+  "distance" NUMERIC,
+  "relative_distance" NUMERIC,
+  "x" NUMERIC,
+  "y" NUMERIC,
+  "z" NUMERIC,
+  "status" TEXT,
+  "speed" NUMERIC,
+  "drs" INTEGER,
+  "rpm" INTEGER,
+  "gear" INTEGER,
+  "throttle" NUMERIC,
+  "brake" BOOLEAN,
+  "driver_session_id" TEXT
 );
 
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
@@ -262,26 +261,26 @@ ALTER TABLE "telemetry" ADD FOREIGN KEY ("source") REFERENCES "telemetry_sources
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("status") REFERENCES "telemetry_car_status" ("value");
 
 CREATE TABLE "track_status" (
-  "id" text PRIMARY KEY,
-  "session_time" bigint,
-  "status" text,
-  "message" text,
-  "session_id" text
+  "id" TEXT PRIMARY KEY,
+  "session_time" BIGINT,
+  "status" TEXT,
+  "message" TEXT,
+  "session_id" TEXT
 );
 
 ALTER TABLE "track_status" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
 
 CREATE TABLE "race_control_messages" (
-  "id" text PRIMARY KEY,
-  "time" text,
-  "category" text,
-  "message" text,
-  "status" text,
-  "flag" text,
-  "scope" text,
-  "sector" numeric,
-  "racing_number" text,
-  "session_id" text
+  "id" TEXT PRIMARY KEY,
+  "time" TEXT,
+  "category" TEXT,
+  "message" TEXT,
+  "status" TEXT,
+  "flag" TEXT,
+  "scope" TEXT,
+  "sector" NUMERIC,
+  "racing_number" TEXT,
+  "session_id" TEXT
 );
 
 ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
@@ -290,42 +289,70 @@ ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("flag") REFERENCES "race_co
 ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("scope") REFERENCES "race_control_messages_scopes" ("value");
 
 CREATE TABLE "weather_data" (
-  "id" text PRIMARY KEY,
-  "session_time" bigint,
-  "humidity" numeric,
-  "track_temperature" numeric,
-  "air_temperature" numeric,
-  "pressure" numeric,
-  "rainfall" boolean,
-  "wind_direction" integer,
-  "wind_speed" numeric,
-  "session_id" text
+  "id" TEXT PRIMARY KEY,
+  "session_time" BIGINT,
+  "humidity" NUMERIC,
+  "track_temperature" NUMERIC,
+  "air_temperature" NUMERIC,
+  "pressure" NUMERIC,
+  "rainfall" BOOLEAN,
+  "wind_direction" INTEGER,
+  "wind_speed" NUMERIC,
+  "session_id" TEXT
 );
 
 ALTER TABLE "weather_data" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
 
 CREATE TABLE "driver_standings" (
-  "id" text PRIMARY KEY,
-  "position" integer,
-  "position_text" text,
-  "points" numeric,
-  "wins" integer,
-  "season" integer,
-  "round" integer,
-  "driver_id" text
+  "id" TEXT PRIMARY KEY,
+  "position" INTEGER,
+  "position_text" TEXT,
+  "points" NUMERIC,
+  "wins" INTEGER,
+  "season" INTEGER,
+  "round" INTEGER,
+  "driver_id" TEXT
 );
 
 ALTER TABLE "driver_standings" ADD FOREIGN KEY ("driver_id") REFERENCES "drivers" ("ergast_id");
 
 CREATE TABLE "constructor_standings" (
-  "id" text PRIMARY KEY,
-  "position" integer,
-  "position_text" text,
-  "points" numeric,
-  "wins" integer,
-  "season" integer,
-  "round" integer,
-  "constructor_id" text
+  "id" TEXT PRIMARY KEY,
+  "position" INTEGER,
+  "position_text" TEXT,
+  "points" NUMERIC,
+  "wins" INTEGER,
+  "season" INTEGER,
+  "round" INTEGER,
+  "constructor_id" TEXT
 );
 
 ALTER TABLE "constructor_standings" ADD FOREIGN KEY ("constructor_id") REFERENCES "constructors" ("ergast_id");
+
+CREATE TABLE "schedule" (
+  "id" TEXT PRIMARY KEY,
+  "round_number" INTEGER,
+  "year" INTEGER,
+  "country" TEXT,
+  "location" TEXT,
+  "official_event_name" TEXT,
+  "event_name" TEXT,
+  "event_date" TEXT,
+  "event_format" TEXT,
+  "session1" TEXT,
+  "session1_date" TEXT,
+  "session1_date_utc" TEXT,
+  "session2" TEXT,
+  "session2_date" TEXT,
+  "session2_date_utc" TEXT,
+  "session3" TEXT,
+  "session3_date" TEXT,
+  "session3_date_utc" TEXT,
+  "session4" TEXT,
+  "session4_date" TEXT,
+  "session4_date_utc" TEXT,
+  "session5" TEXT,
+  "session5_date" TEXT,
+  "session5_date_utc" TEXT,
+  "f1_api_support" BOOLEAN
+);

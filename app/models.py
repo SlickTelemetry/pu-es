@@ -196,3 +196,31 @@ class ConstructorStanding(BaseModel):
     season: int
     round: int
     constructor_id: str
+
+
+class Schedule(BaseModel):
+    id: str
+    round_number: int
+    year: int
+    country: str
+    location: str
+    official_event_name: str
+    event_name: str
+    event_date: str
+    event_format: str
+    session1: str
+    session1_date: str
+    session1_date_utc: str
+    session2: str
+    session2_date: str
+    session2_date_utc: str
+    session3: str
+    session3_date: str
+    session3_date_utc: str
+    session4: str
+    session4_date: str
+    session4_date_utc: str
+    session5: str
+    session5_date: str
+    session5_date_utc: str
+    f1_api_support: bool
