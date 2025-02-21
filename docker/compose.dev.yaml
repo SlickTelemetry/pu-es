@@ -308,7 +308,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.66.5
+    image: supabase/edge-runtime:v1.67.0
     restart: unless-stopped
     volumes:
       - ./volumes/functions:/home/deno/functions:Z
@@ -482,7 +482,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.45.1
+    image: hasura/graphql-engine:v2.45.2
     restart: unless-stopped
     ports:
       - "54323:8080"
