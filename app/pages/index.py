@@ -1,10 +1,11 @@
 import reflex as rx
 
 from app import __version__
+from app.components.custom_inputs import seasons_input
 from app.components.logs import logs_section
 from app.components.seasons import seasons_section
 from app.components.sessions import sessions_section
-from app.components.start_operation_button import start_operation_button_danger
+from app.components.start_operation_button import start_operation_button, start_operation_button_danger
 from app.components.weekends import weekends_section
 
 
@@ -23,6 +24,8 @@ def index() -> rx.Component:
             weekends_section(),
             rx.divider(),
             seasons_section(),
+            rx.divider(),
+            rx.hstack(start_operation_button("event-schedule"), seasons_input()),
             rx.divider(),
             rx.callout(
                 "Destructive Operations!",

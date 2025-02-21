@@ -18,7 +18,10 @@ from app.utils.constants import (
     DRIVERS_TABLE,
     EVENTS_TABLE,
     LAPS_TABLE,
+    MAX_YEAR,
+    MIN_YEAR,
     RESULTS_TABLE,
+    SCHEDULE_TABLE,
     SESSIONS_TABLE,
     TELEMETRY_DATA_UPLOAD_BATCH_SIZE,
     TRACK_STATUS_TABLE,
@@ -37,6 +40,7 @@ from ..models import (
     Lap,
     RaceControlMessage,
     Result,
+    Schedule,
     Session,
     Telemetry,
     TrackStatus,
@@ -48,6 +52,7 @@ from .utils import (
     convert_to_milliseconds,
     find_in_table,
     insert_into_table,
+    upsert_into_table,
     validate_float,
 )
 
@@ -773,3 +778,65 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
     logger.info("Inserting race control messages ...")
     insert_into_table("race_control_messages", race_control_messages_list)
     logger.info("Race control messages inserted")
+
+
+def insert_event_schedule(years: list[int]) -> bool:
+    """
+    Insert event schedule data for all years into the database.
+
+    Args:
+    - years: A list of years for which event schedule data is to be inserted.
+
+    Returns:
+    - True if the operation is successful, False otherwise.
+    """
+
+    logger.info("Inserting event schedule data ...")
+
+    for year in years:
+        try:
+            event_schedule = fastf1.get_event_schedule(year=year)
+            if event_schedule.empty:
+                logger.warning(f"No event schedule data available for {year}.")
+                continue
+
+        except Exception as e:
+            logger.error(f"Error fetching event schedule: {e}")
+            return False
+
+        event_schedule_list = []
+        for _, event in event_schedule.iterrows():
+            event_id = str(uuid.uuid4())
+            event_data = Schedule(
+                id=event_id,
+                round_number=int(event["RoundNumber"]),
+                year=year,
+                country=event["Country"],
+                location=event["Location"],
+                official_event_name=event["OfficialEventName"],
+                event_date=event["EventDate"].to_pydatetime().isoformat(),
+                event_name=event["EventName"],
+                event_format=event["EventFormat"],
+                session1=event["Session1"],
+                session1_date=event["Session1Date"].to_pydatetime().isoformat(),
+                session1_date_utc=event["Session1DateUtc"].to_pydatetime().isoformat(),
+                session2=event["Session2"],
+                session2_date=event["Session2Date"].to_pydatetime().isoformat(),
+                session2_date_utc=event["Session2DateUtc"].to_pydatetime().isoformat(),
+                session3=event["Session3"],
+                session3_date=event["Session3Date"].to_pydatetime().isoformat(),
+                session3_date_utc=event["Session3DateUtc"].to_pydatetime().isoformat(),
+                session4=event["Session4"],
+                session4_date=event["Session4Date"].to_pydatetime().isoformat(),
+                session4_date_utc=event["Session4DateUtc"].to_pydatetime().isoformat(),
+                session5=event["Session5"],
+                session5_date=event["Session5Date"].to_pydatetime().isoformat(),
+                session5_date_utc=event["Session5DateUtc"].to_pydatetime().isoformat(),
+                f1_api_support=event["F1ApiSupport"],
+            )
+            event_schedule_list.append(event_data.model_dump())
+
+        # bulk upsert
+        upsert_into_table(SCHEDULE_TABLE, event_schedule_list)
+    logger.info("Event schedule data inserted")
+    return True

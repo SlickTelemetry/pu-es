@@ -13,6 +13,7 @@ from app.utils.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
 )
+from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.utils import delete_directory, validate_unique_list_items
 
 cli = typer.Typer(
@@ -172,6 +173,25 @@ def seasons(
     """
 
     app_main(years, cache_only=cache_only, force_update=force_update, drop_telemetry_indexes=drop_telemetry_indexes)
+
+
+@cli.command()
+def event_schedule(
+    years: Annotated[
+        list[int],
+        typer.Argument(
+            min=MIN_YEAR,
+            max=MAX_YEAR,
+            help="List of years of season",
+            callback=validate_unique_list_items,
+        ),
+    ],
+):
+    """
+    Populate event schedule for the given years.
+    """
+
+    insert_event_schedule(years=years)
 
 
 @cli.command(rich_help_panel="Utils and Configs")
