@@ -546,4 +546,39 @@ def setup_hasura() -> bool:
         return False
 
 
+def export_hasura_metadata():
+    """
+    Exports Hasura metadata to a JSON file.
+
+    This function sends a request to the Hasura metadata API to export the current metadata.
+    The metadata is then saved to a file named 'docker/hasura_metadata.json'.
+
+    Raises:
+    - Exception: If there is an error during the request or file writing process.
+    """
+
+    import json
+
+    import requests
+
+    url = "http://localhost:54323/v1/metadata"
+    headers = {
+        "Content-Type": "application/json",
+        "X-Hasura-Role": "admin",
+        "x-hasura-admin-secret": "myadminsecretkey",
+    }
+    payload = {"type": "export_metadata", "version": 2, "args": {}}
+
+    try:
+        response = requests.post(url, json=payload, headers=headers)
+        if response.status_code == 200:
+            with open("docker/hasura_metadata.json", "w", encoding="utf-8") as f:
+                json.dump(response.json(), f, indent=2)
+            logger.info("Hasura metadata exported successfully.")
+        else:
+            logger.error(f"Failed to export Hasura metadata. {response.status_code} - {response.text}")
+    except Exception as e:
+        logger.error(f"Failed to export Hasura metadata. Error: {e}")
+
+
 # endregion hasura

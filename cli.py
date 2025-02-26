@@ -258,5 +258,16 @@ def setup_hasura():
     db_setup_hasura()
 
 
+@cli.command(rich_help_panel="Utils and Configs")
+def export_hasura_metadata():
+    """
+    Export Hasura metadata in docker/hasura_metadata.json.
+    """
+
+    from app.utils.utils import export_hasura_metadata as db_export_hasura_metadata
+
+    db_export_hasura_metadata()
+
+
 if __name__ == "__main__":
     cli()
