@@ -1,3 +1,9 @@
+## 0.11.1 (2025-02-26)
+
+### Fix
+
+- missing hasura metadata for schedule
+
 ## 0.11.0 (2025-02-26)
 
 ### Feat
