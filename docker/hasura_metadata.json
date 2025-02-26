@@ -363,6 +363,12 @@
           },
           {
             "table": {
+              "name": "schedule",
+              "schema": "public"
+            }
+          },
+          {
+            "table": {
               "name": "session_name_choices",
               "schema": "public"
             },
