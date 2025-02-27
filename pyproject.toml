@@ -14,11 +14,11 @@ build-backend = "poetry.core.masonry.api"
 requires-poetry = ">=2.0"
 
 [tool.poetry.dependencies]
-fastf1 = "^3.4.4"
+fastf1 = "^3.4.5"
 loguru = "^0.7.3"
-psycopg = { extras = ["binary"], version = "^3.2.4" }
+psycopg = { extras = ["binary"], version = "^3.2.5" }
 python-dotenv = "^1.0.1"
-reflex = "^0.7.0"
+reflex = "0.7.0"
 supabase = "^2.13.0"
 typer = "^0.15.1"
 
