@@ -189,7 +189,7 @@ class DriverStanding(BaseModel):
 
 class ConstructorStanding(BaseModel):
     id: str
-    position: int
+    position: Optional[int]
     position_text: str
     points: float
     wins: int

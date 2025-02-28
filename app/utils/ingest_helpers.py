@@ -492,7 +492,9 @@ def insert_standings(year: int, grand_prix: int):
 
                 constructor_standing = ConstructorStanding(
                     id=str(uuid.uuid4()),
-                    position=int(constructor_standing["position"]),
+                    position=int(constructor_standing["position"])
+                    if constructor_standing.get("position") is not None
+                    else None,
                     position_text=constructor_standing["positionText"],
                     points=float(constructor_standing["points"]),
                     wins=int(constructor_standing["wins"]),
