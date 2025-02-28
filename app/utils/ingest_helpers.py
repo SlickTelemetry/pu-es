@@ -469,8 +469,8 @@ def insert_standings(year: int, grand_prix: int):
 
                 try:
                     insert_into_table(DRIVER_STANDINGS_TABLE, driver_standing.model_dump())
-                except Exception:
-                    logger.error(f"Error inserting driver standings data for driver {driver_id}")
+                except Exception as e:
+                    logger.error(f"Error inserting driver standings data for driver {driver_id}. {e}")
 
             logger.info("Driver standings data inserted")
     except Exception as e:
@@ -503,8 +503,8 @@ def insert_standings(year: int, grand_prix: int):
 
                 try:
                     insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standing.model_dump())
-                except Exception:
-                    logger.error(f"Error inserting constructor standings data for constructor {constructor_id}")
+                except Exception as e:
+                    logger.error(f"Error inserting constructor standings data for constructor {constructor_id}. {e}")
 
             logger.info("Constructor standings data inserted")
     except Exception as e:
@@ -526,8 +526,8 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             logger.warning("No lap data available. Skipping ingestion.")
 
             return
-    except Exception:
-        logger.warning("Error fetching lap data. Skipping ingestion.")
+    except Exception as e:
+        logger.warning(f"Error fetching lap data. Skipping ingestion. {e}")
 
         return
 
