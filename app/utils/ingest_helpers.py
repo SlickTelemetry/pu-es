@@ -78,6 +78,12 @@ def load_session_data(year: int, grand_prix: int, session_number: int):
             session = fastf1.get_session(year, grand_prix, session_number)
             session.load()
 
+            if session.session_start_time is None:
+                logger.warning(
+                    f"No session start time available for {session.name}. The session most likely never started."
+                )
+                return None
+
             return session
         else:
             logger.warning(f"No data available for round {grand_prix} in the year {year}.")
