@@ -29,6 +29,7 @@ INSERT INTO tyre_compounds (value, comment) VALUES
   ('INTERMEDIATE', 'Intermediate tyre compound'),
   ('WET', 'Wet tyre compound'),
   ('TEST_UNKNOWN', 'Unknown test tyre compound'),
+  ('TEST', 'Test tyre compound'),
   ('UNKNOWN', 'Unknown tyre compound');
 
 CREATE TABLE session_name_choices (
