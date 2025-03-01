@@ -1,3 +1,9 @@
+## 0.11.3 (2025-03-01)
+
+### Fix
+
+- PUES-61 session cancelled/never started
+
 ## 0.11.2 (2025-02-28)
 
 ### Fix
