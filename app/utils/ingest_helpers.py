@@ -445,7 +445,6 @@ def insert_standings(year: int, grand_prix: int):
     Inserts the driver and constructors standings data.
     """
 
-    fastf1.ergast.interface.BASE_URL = "https://api.jolpi.ca/ergast/f1"
     ergast = Ergast(result_type="raw", auto_cast=True)
 
     try:
