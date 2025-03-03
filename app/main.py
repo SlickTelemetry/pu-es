@@ -45,6 +45,7 @@ def main(
     cache_only: bool = False,
     force_update: bool = False,
     drop_telemetry_indexes: bool = False,
+    skip_telemetry_ingestion: bool = False,
 ) -> bool:
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
@@ -192,7 +193,8 @@ def main(
                 insert_weather_data(session, session_id)
 
                 # Insert telemetry data
-                insert_telemetry_data(session, driver_session_map)
+                if not skip_telemetry_ingestion:
+                    insert_telemetry_data(session, driver_session_map)
 
                 # Insert track status data
                 insert_track_status(session, session_id)
@@ -262,12 +264,14 @@ def main(
         # Start telemetry indexing timing
         telemetry_indexing_start_time = time.time()
 
-        utils_create_telemetry_indexes()
-
-        # End telemetry indexing timing
-        telemetry_indexing_end_time = time.time()
-        telemetry_indexing_duration = telemetry_indexing_end_time - telemetry_indexing_start_time
-        logger.info(f"Telemetry table indexing complete. Duration: {telemetry_indexing_duration:.2f} seconds.")
+        success = utils_create_telemetry_indexes()
+        if success:
+            # End telemetry indexing timing
+            telemetry_indexing_end_time = time.time()
+            telemetry_indexing_duration = telemetry_indexing_end_time - telemetry_indexing_start_time
+            logger.info(f"Telemetry table indexing complete. Duration: {telemetry_indexing_duration:.2f} seconds.")
+        else:
+            logger.error("Error creating telemetry indexes.")
 
     total_time_end = time.time()
     total_time = total_time_end - total_time_start

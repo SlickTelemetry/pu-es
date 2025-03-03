@@ -65,6 +65,15 @@ def sessions(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    skip_telemetry_ingestion: Annotated[
+        bool,
+        typer.Option(
+            "--skip-telemetry-ingestion",
+            "-s",
+            help=("Skip telemetry ingestion."),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
 ):
     """
     Populate data for specific sessions in a weekend in a season.
@@ -77,6 +86,7 @@ def sessions(
         cache_only=cache_only,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
+        skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
 
 
@@ -120,12 +130,28 @@ def weekends(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    skip_telemetry_ingestion: Annotated[
+        bool,
+        typer.Option(
+            "--skip-telemetry-ingestion",
+            "-s",
+            help=("Skip telemetry ingestion."),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
 ):
     """
     Populate data for specific weekends in a season.
     """
 
-    app_main(year, gps, cache_only=cache_only, force_update=force_update, drop_telemetry_indexes=drop_telemetry_indexes)
+    app_main(
+        year,
+        gps,
+        cache_only=cache_only,
+        force_update=force_update,
+        drop_telemetry_indexes=drop_telemetry_indexes,
+        skip_telemetry_ingestion=skip_telemetry_ingestion,
+    )
 
 
 @cli.command(no_args_is_help=True)
@@ -167,12 +193,27 @@ def seasons(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    skip_telemetry_ingestion: Annotated[
+        bool,
+        typer.Option(
+            "--skip-telemetry-ingestion",
+            "-s",
+            help=("Skip telemetry ingestion."),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
 ):
     """
     Populate data for specific seasons.
     """
 
-    app_main(years, cache_only=cache_only, force_update=force_update, drop_telemetry_indexes=drop_telemetry_indexes)
+    app_main(
+        years,
+        cache_only=cache_only,
+        force_update=force_update,
+        drop_telemetry_indexes=drop_telemetry_indexes,
+        skip_telemetry_ingestion=skip_telemetry_ingestion,
+    )
 
 
 @cli.command()
