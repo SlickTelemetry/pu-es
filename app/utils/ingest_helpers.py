@@ -18,8 +18,6 @@ from app.utils.constants import (
     DRIVERS_TABLE,
     EVENTS_TABLE,
     LAPS_TABLE,
-    MAX_YEAR,
-    MIN_YEAR,
     RESULTS_TABLE,
     SCHEDULE_TABLE,
     SESSIONS_TABLE,
@@ -52,6 +50,7 @@ from .utils import (
     convert_to_milliseconds,
     find_in_table,
     insert_into_table,
+    update_table,
     upsert_into_table,
     validate_float,
 )
@@ -283,7 +282,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
             )
-            insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
+            upsert_into_table(DRIVERS_TABLE, driver_data.model_dump(), on_conflict="full_name")
             logger.debug(f"Driver data inserted for {driver_info['FullName']}")
 
         # Insert into 'driver_sessions' table
@@ -385,19 +384,15 @@ def update_driver_sessions_with_constructor(
             # Update 'driver_sessions' table
             try:
                 logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
-                response = (
-                    supabase.table(DRIVER_SESSIONS_TABLE)
-                    .update({"constructor_id": constructor_id})
-                    .eq("driver_id", driver_id)
-                    .eq("session_id", session_id)
-                    .execute()
+                update_table(
+                    DRIVER_SESSIONS_TABLE,
+                    {"constructor_id": constructor_id},
+                    driver_id=driver_id,
+                    session_id=session_id,
                 )
-                if hasattr(response, "error") and response.error:
-                    logger.error(f"Error updating driver_sessions for driver {driver_id}: {response.error}")
-                else:
-                    logger.debug(f"Driver {driver_id} updated with constructor {constructor_id}")
+                logger.debug(f"Driver {driver_id} updated with constructor {constructor_id}")
             except Exception as e:
-                logger.error(f"Exception when updating driver_sessions: {e}")
+                logger.error(f"Exception when updating driver_sessions for driver {driver_id}: {e}")
 
 
 def insert_results(session: fastf1.core.Session, driver_session_map: dict):

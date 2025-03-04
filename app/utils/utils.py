@@ -416,13 +416,20 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
             raise e
 
 
-def upsert_into_table(table_name: str, data: Union[dict, list[dict]]):
+def upsert_into_table(
+    table_name: str,
+    data: Union[dict, list[dict]],
+    on_conflict: str = "",
+    ignore_duplicates: bool = False,
+):
     """
     Upsert data into the specified table.
 
     Args:
     - table_name: The name of the table to upsert data into.
     - data: The data to be upserted into the table.
+    - on_conflict: Comma separated columns to use for conflict resolution
+    - ignore_duplicates: If True, ignore duplicates when upserting data.
 
     Raises:
     - Exception: If an error occurs while upserting data into the table.
@@ -431,9 +438,46 @@ def upsert_into_table(table_name: str, data: Union[dict, list[dict]]):
     supabase = SupabaseClient.get_client()
     if supabase is not None:
         try:
-            response = supabase.table(table_name).upsert(data).execute()
+            if on_conflict == "":
+                response = supabase.table(table_name).upsert(data).execute()
+            else:
+                response = (
+                    supabase.table(table_name)
+                    .upsert(
+                        data,
+                        on_conflict=on_conflict,
+                        ignore_duplicates=ignore_duplicates,
+                    )
+                    .execute()
+                )
 
             logger.debug(f"Upserted {response.count} rows into {table_name}: {response.data}")
+        except Exception as e:
+            raise e
+
+
+def update_table(table_name: str, data: dict, **kwargs):
+    """
+    Update rows in the specified table based on a condition.
+
+    Args:
+    - table_name: The name of the table to update.
+    - data: The data to update in the table.
+    - condition: The condition to filter rows to be updated.
+
+    Raises:
+    - Exception: If an error occurs while updating the table.
+    """
+
+    supabase = SupabaseClient.get_client()
+    if supabase is not None:
+        try:
+            query = supabase.table(table_name).update(data)
+            for column_name, value in kwargs.items():
+                query = query.eq(column_name, value)
+            response = query.execute()
+
+            logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
         except Exception as e:
             raise e
 
