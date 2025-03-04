@@ -24,6 +24,7 @@ typer = "^0.15.2"
 
 [tool.poetry.group.dev.dependencies]
 commitizen = "*"
+ipykernel = "*"
 poethepoet = "*"
 pre-commit = "*"
 types-requests = "*"
