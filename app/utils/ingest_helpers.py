@@ -282,7 +282,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
             )
-            upsert_into_table(DRIVERS_TABLE, driver_data.model_dump(), on_conflict="full_name")
+            insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
             logger.debug(f"Driver data inserted for {driver_info['FullName']}")
 
         # Insert into 'driver_sessions' table

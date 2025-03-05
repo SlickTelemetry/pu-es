@@ -136,7 +136,7 @@ CREATE TABLE "drivers" (
   "id" TEXT PRIMARY KEY,
   "number" TEXT,
   "broadcast_name" TEXT,
-  "full_name" TEXT UNIQUE,
+  "full_name" TEXT,
   "abbreviation" TEXT,
   "ergast_id" TEXT UNIQUE,
   "first_name" TEXT,
