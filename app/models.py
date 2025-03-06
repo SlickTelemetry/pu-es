@@ -124,7 +124,7 @@ class Telemetry(BaseModel):
     date: str
     session_time: int
     time: int
-    source: str
+    source: Optional[str]
     driver_ahead: Optional[str]
     distance_to_driver_ahead: Optional[float]
     distance: float

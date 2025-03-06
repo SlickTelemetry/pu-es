@@ -624,28 +624,23 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
 
 
 def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict):
-    """
-    Inserts telemetry data for all laps in a given session into the database.
+    all_laps = session.laps
+    if all_laps.empty:
+        logger.warning("No lap data found for any driver.")
+        return
 
-    Args:
-    - session: The session object containing lap data.
-    - driver_session_map: A dictionary mapping driver identifiers to their corresponding session IDs.
-    """
-
-    telemetry_by_driver = []
+    # Group laps by driver and fetch telemetry data for each
+    grouped = all_laps.groupby("DriverNumber")
+    telemetry_dfs = []
     total_rows = 0
 
-    for drv in session.drivers:
+    for drv, laps_df in grouped:
         try:
-            laps_for_d = session.laps.pick_drivers(drv)
-            if laps_for_d.empty:
-                logger.debug(f"No laps for driver {drv}.")
-                continue
-            tel_data = laps_for_d.get_telemetry().reset_index(drop=True)
+            tel_data = laps_df.get_telemetry().reset_index(drop=True)
             if tel_data.empty:
                 logger.debug(f"No telemetry rows for driver {drv}.")
                 continue
-            telemetry_by_driver.append((drv, tel_data))
+            telemetry_dfs.append((drv, tel_data))
             total_rows += len(tel_data)
         except Exception as e:
             logger.warning(f"Skipping driver {drv}, unable to fetch telemetry: {e}")
@@ -656,56 +651,93 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
 
     logger.info(f"Inserting telemetry data - {total_rows} rows ...")
     start_time = time.time()
-
     inserted_rows = 0
-    telemetry_data_list = []
+    telemetry_records = []
 
-    for drv, tel_data in telemetry_by_driver:
+    for drv, tel_data in telemetry_dfs:
         if drv not in driver_session_map:
             logger.error(f"Driver {drv} not found in driver_session_map.")
             continue
 
         driver_session_id = driver_session_map[drv]
-        for _, row in tel_data.iterrows():
-            telemetry_id = str(uuid.uuid4())
-            telemetry_data = Telemetry(
-                id=telemetry_id,
-                date=row["Date"].to_pydatetime().isoformat(),
-                session_time=convert_to_milliseconds(row["SessionTime"]),
-                time=convert_to_milliseconds(row["Time"]),
-                source=str(row["Source"]),
-                driver_ahead=str(row["DriverAhead"]),
-                distance_to_driver_ahead=float(row["DistanceToDriverAhead"]),
-                distance=float(row["Distance"]),
-                relative_distance=float(row["RelativeDistance"]),
-                x=float(row["X"]),
-                y=float(row["Y"]),
-                z=float(row["Z"]),
-                status=str(row["Status"]),
-                speed=float(row["Speed"]),
-                drs=int(row["DRS"]),
-                rpm=int(row["RPM"]),
-                gear=int(row["nGear"]),
-                throttle=float(row["Throttle"]),
-                brake=bool(row["Brake"]),
-                driver_session_id=driver_session_id,
-            )
-            telemetry_data_list.append(telemetry_data.model_dump())
+        tel_data = tel_data.copy()
+        n = len(tel_data)
+        # Generate unique id for each row
+        tel_data["id"] = [str(uuid.uuid4()) for _ in range(n)]
+        tel_data["driver_session_id"] = driver_session_id
 
-            if len(telemetry_data_list) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
-                bulk_insert_telemetry_data(telemetry_data_list)
-                inserted_rows += len(telemetry_data_list)
-                logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
-                telemetry_data_list = []
+        # Vectorized conversion and sanitization using method chaining with assign
+        tel_data = tel_data.assign(
+            # Convert "Date" (which can be NaT, null, or "nan") to ISO strings
+            date_iso=lambda df: pd.to_datetime(df["Date"], errors="coerce").dt.strftime("%Y-%m-%dT%H:%M:%S"),
+            # Convert times in numeric columns; invalid values become NaN
+            session_time_ms=lambda df: pd.to_numeric(df["SessionTime"], errors="coerce") * 1000,
+            time_ms=lambda df: pd.to_numeric(df["Time"], errors="coerce") * 1000,
+            # Sanitize "Source" column: if null, "nan", or empty then set to None
+            source_sanitized=lambda df: df["Source"].mask(
+                df["Source"].isnull() | (df["Source"] == "nan") | (df["Source"] == ""), None
+            ),
+            # Other string fields – default to empty string if NaN
+            driver_ahead_str=lambda df: df["DriverAhead"].fillna("").astype(str),
+            status_str=lambda df: df["Status"].fillna("").astype(str),
+            # Numeric conversions – invalid values become NaN
+            distance_to_driver_ahead_float=lambda df: pd.to_numeric(df["DistanceToDriverAhead"], errors="coerce"),
+            distance_float=lambda df: pd.to_numeric(df["Distance"], errors="coerce"),
+            relative_distance_float=lambda df: pd.to_numeric(df["RelativeDistance"], errors="coerce"),
+            x_float=lambda df: pd.to_numeric(df["X"], errors="coerce"),
+            y_float=lambda df: pd.to_numeric(df["Y"], errors="coerce"),
+            z_float=lambda df: pd.to_numeric(df["Z"], errors="coerce"),
+            speed_float=lambda df: pd.to_numeric(df["Speed"], errors="coerce"),
+            drs_int=lambda df: pd.to_numeric(df["DRS"], errors="coerce", downcast="integer"),
+            # Round the RPM value before converting to a nullable integer to avoid decimals in the output.
+            rpm_int=lambda df: pd.to_numeric(df["RPM"], errors="coerce").round().astype("Int64"),
+            gear_int=lambda df: pd.to_numeric(df["nGear"], errors="coerce", downcast="integer"),
+            throttle_float=lambda df: pd.to_numeric(df["Throttle"], errors="coerce"),
+            # Convert Brake to boolean – note that .astype(bool) coerces non-zero/True values properly.
+            brake_bool=lambda df: df["Brake"].astype(bool),
+        )
 
-    if len(telemetry_data_list) > 0:
-        bulk_insert_telemetry_data(telemetry_data_list)
-        inserted_rows += len(telemetry_data_list)
+        # Assemble final dataframe with column names matching the Telemetry model
+        df_final = pd.DataFrame(
+            {
+                "id": tel_data["id"],
+                "date": tel_data["date_iso"],
+                "session_time": tel_data["session_time_ms"],
+                "time": tel_data["time_ms"],
+                "source": tel_data["source_sanitized"],
+                "driver_ahead": tel_data["driver_ahead_str"],
+                "distance_to_driver_ahead": tel_data["distance_to_driver_ahead_float"],
+                "distance": tel_data["distance_float"],
+                "relative_distance": tel_data["relative_distance_float"],
+                "x": tel_data["x_float"],
+                "y": tel_data["y_float"],
+                "z": tel_data["z_float"],
+                "status": tel_data["status_str"],
+                "speed": tel_data["speed_float"],
+                "drs": tel_data["drs_int"],
+                "rpm": tel_data["rpm_int"],
+                "gear": tel_data["gear_int"],
+                "throttle": tel_data["throttle_float"],
+                "brake": tel_data["brake_bool"],
+                "driver_session_id": tel_data["driver_session_id"],
+            }
+        )
+
+        telemetry_records.extend(df_final.to_dict(orient="records"))
+
+        if len(telemetry_records) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
+            bulk_insert_telemetry_data(telemetry_records)
+            inserted_rows += len(telemetry_records)
+            logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
+            telemetry_records = []
+
+    if telemetry_records:
+        bulk_insert_telemetry_data(telemetry_records)
+        inserted_rows += len(telemetry_records)
         logger.debug(f"{inserted_rows}/{total_rows} rows inserted.")
 
     logger.info("Telemetry data insertion complete.")
-    end_time = time.time()
-    time_taken = end_time - start_time
+    time_taken = time.time() - start_time
     logger.info(f"Telemetry data inserted in {time_taken:.2f} seconds")
 
 
