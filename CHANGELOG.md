@@ -1,3 +1,9 @@
+## 0.11.4 (2025-03-06)
+
+### Perf
+
+- **telemetry**: use pandas for data manipulation
+
 ## 0.11.3 (2025-03-01)
 
 ### Fix
