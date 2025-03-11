@@ -1,3 +1,9 @@
+## 0.11.5 (2025-03-11)
+
+### Refactor
+
+- **supabase**: rename utils
+
 ## 0.11.4 (2025-03-06)
 
 ### Perf
