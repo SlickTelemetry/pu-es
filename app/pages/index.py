@@ -34,8 +34,8 @@ def index() -> rx.Component:
                 role="alert",
             ),
             rx.hstack(
-                start_operation_button_danger("clean-slate"),
-                start_operation_button_danger("working-state"),
+                start_operation_button_danger("db-clean"),
+                start_operation_button_danger("db-prepare"),
                 start_operation_button_danger("drop-telemetry-indexes"),
                 start_operation_button_danger("create-telemetry-indexes"),
             ),

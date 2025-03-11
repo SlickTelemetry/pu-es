@@ -236,25 +236,47 @@ def event_schedule(
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def clean_slate():
+def db_clean():
     """
     Drop PUES tables.
     """
 
-    from app.utils.utils import clean_slate as db_clean_slate
+    from app.utils.utils import db_clean
 
-    db_clean_slate()
+    db_clean()
+
+
+@cli.command(rich_help_panel="Utils and Configs", deprecated=True)
+def clean_slate():
+    """
+    Drop PUES tables. DEPRECATED: Use db_clean instead.
+    """
+
+    from app.utils.utils import db_clean
+
+    db_clean()
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def working_state():
+def db_prepare():
     """
     Drop PUES tables and then re-create them.
     """
 
-    from app.utils.utils import working_state as db_working_state
+    from app.utils.utils import db_prepare
 
-    db_working_state()
+    db_prepare()
+
+
+@cli.command(rich_help_panel="Utils and Configs", deprecated=True)
+def working_state():
+    """
+    Drop PUES tables and then re-create them. DEPRECATED: Use db_prepare instead.
+    """
+
+    from app.utils.utils import db_prepare
+
+    db_prepare()
 
 
 @cli.command(rich_help_panel="Utils and Configs")

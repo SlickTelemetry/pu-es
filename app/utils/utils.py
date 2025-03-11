@@ -138,17 +138,17 @@ def _execute_sql_script(script_path: str) -> bool:
     return False
 
 
-def clean_slate() -> bool:
+def db_clean() -> bool:
     """
     Resets the database to a clean state by executing the SQL commands
-    from the 'clean_slate.sql' script file.
+    from the 'sb_clean.sql' script file.
 
     Returns:
     - bool: True if the database was cleaned successfully, False otherwise.
     """
 
     logger.info("Cleaning the database...")
-    success = _execute_sql_script("scripts/clean_slate.sql")
+    success = _execute_sql_script("scripts/db_clean.sql")
     if success:
         logger.info("Database cleaned successfully.")
         return True
@@ -157,24 +157,24 @@ def clean_slate() -> bool:
         return False
 
 
-def working_state() -> bool:
+def db_prepare() -> bool:
     """
     Resets the database to a clean state, then re-creates the tables
     from 'prepare.sql'.
 
     Returns:
-    - bool: True if the database is in a working state, False otherwise.
+    - bool: True if the database is prepared, False otherwise.
     """
 
-    logger.info("Putting the database in a working state...")
-    success_clean_slate = _execute_sql_script("scripts/clean_slate.sql")
-    success_working_state = _execute_sql_script("scripts/prepare.sql")
+    logger.info("Preparing the database...")
+    success_db_clean = _execute_sql_script("scripts/db_clean.sql")
+    success_db_prepare = _execute_sql_script("scripts/db_prepare.sql")
 
-    if success_clean_slate and success_working_state:
-        logger.info("Database is in a working state.")
+    if success_db_clean and success_db_prepare:
+        logger.info("Database is prepared.")
         return True
     else:
-        logger.error("Failed to put the database in a working state.")
+        logger.error("Failed to prepare the database.")
         return False
 
 

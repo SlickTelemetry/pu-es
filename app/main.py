@@ -28,10 +28,10 @@ from app.utils.ingest_helpers import (
 )
 from app.utils.utils import (
     create_telemetry_indexes as utils_create_telemetry_indexes,
+    db_prepare,
     delete_session_data,
     drop_telemetry_indexes as utils_drop_telemetry_indexes,
     find_in_table,
-    working_state,
 )
 
 logger.remove(0)
@@ -215,8 +215,8 @@ def main(
 
     # Check if database access is verified
     if DatabaseConnection.verify_access() is False:
-        logger.warning("Database access is not verified. Running working-state script.")
-        working_state()
+        logger.warning("Database access is not verified. Running db-prepare script.")
+        db_prepare()
 
     # Ensure the fastf1-cache directory exists
     if not os.path.exists(FASTF1_CACHE_DIR):

@@ -120,23 +120,23 @@ class AppState(rx.State):
                         yield rx.toast.error("Error ingesting seasons.")
 
                         yield rx.toast.success("Sessions ingested successfully.")
-            case "clean-slate":
-                from app.utils.utils import clean_slate
+            case "db-clean":
+                from app.utils.utils import db_clean
 
-                success = clean_slate()
+                success = db_clean()
                 if success:
                     yield rx.toast.success("Database cleaned successfully.")
                 else:
                     yield rx.toast.error("Failed to clean the database.")
 
-            case "working-state":
-                from app.utils.utils import working_state
+            case "db-prepare":
+                from app.utils.utils import db_prepare
 
-                success = working_state()
+                success = db_prepare()
                 if success:
-                    yield rx.toast.success("Database is in working state.")
+                    yield rx.toast.success("Database is prepared.")
                 else:
-                    yield rx.toast.error("Failed to put the database in working state.")
+                    yield rx.toast.error("Failed to prepare the database.")
 
             case "clear-fastf1-cache":
                 from app.utils.constants import FASTF1_CACHE_DIR

@@ -17,7 +17,7 @@ Table of Contents:
 - [Prep for data ingestion](#prep-for-data-ingestion)
 - [CLI](#cli)
 - [GUI](#gui)
-- [Supabase clean slate](#supabase-clean-slate)
+- [Supabase clean](#supabase-clean)
 - [Contribution Guidelines](#contribution-guidelines)
 
 
@@ -94,7 +94,7 @@ docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build 
 **Create db tables**
 
 ```sh
-python cli.py working-state
+python cli.py db-prepare
 ```
 
 ## CLI
@@ -111,16 +111,16 @@ This app can serve a GUI for the data ingestion tool.
 reflex run # http://localhost:54321/
 ```
 
-## Supabase clean slate
-If you find yourself in need of starting from scratch or just need a clean slate when working with Supabase, you can leverage any of the options below.
+## Supabase clean
+If you find yourself in need of starting from scratch or just need a clean base when working with Supabase, you can leverage any of the options below.
 
-1. Dropping tables (clean slate)
+1. Dropping tables (db-clean)
     ```sh
-    python cli.py clean-slate
+    python cli.py db-clean
     ```
-2. Dropping tables and recreating them (working state)
+2. Dropping tables and recreating them (db-prepare)
     ```sh
-    python cli.py working-state
+    python cli.py db-prepare
     ```
 
 
