@@ -357,3 +357,6 @@ CREATE TABLE "schedule" (
   "session5_date_utc" TEXT,
   "f1_api_support" BOOLEAN
 );
+
+-- Disable the "pg_graphql" extension
+DROP extension IF EXISTS pg_graphql;
