@@ -1,3 +1,9 @@
+## 0.11.6 (2025-03-13)
+
+### Refactor
+
+- upgrade reflex to 0.7.2
+
 ## 0.11.5 (2025-03-11)
 
 ### Refactor
