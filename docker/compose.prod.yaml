@@ -82,7 +82,7 @@ services:
       - ${KONG_HTTPS_PORT}:8443/tcp
     volumes:
       # https://github.com/supabase/supabase/issues/12661
-      - ./volumes/api/kong.yml:/home/kong/temp.yml:ro
+      - ./volumes/api/kong.yml:/home/kong/temp.yml:ro,z
     depends_on:
       analytics:
         condition: service_healthy
@@ -238,7 +238,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.19.2
+    image: supabase/storage-api:v1.19.3
     restart: unless-stopped
     volumes:
       - ./volumes/storage:/var/lib/storage:z
@@ -428,8 +428,8 @@ services:
     image: timberio/vector:0.28.1-alpine
     restart: unless-stopped
     volumes:
-      - ./volumes/logs/vector.yml:/etc/vector/vector.yml:ro
-      - ${DOCKER_SOCKET_LOCATION}:/var/run/docker.sock:ro
+      - ./volumes/logs/vector.yml:/etc/vector/vector.yml:ro,z
+      - ${DOCKER_SOCKET_LOCATION}:/var/run/docker.sock:ro,z
     healthcheck:
       test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://vector:9001/health" ]
       timeout: 5s
@@ -438,6 +438,8 @@ services:
     environment:
       LOGFLARE_API_KEY: ${LOGFLARE_API_KEY}
     command: [ "--config", "/etc/vector/vector.yml" ]
+    security_opt:
+      - "label=disable"
 
   supavisor:
     container_name: supabase-pooler
@@ -447,7 +449,7 @@ services:
       - ${POSTGRES_PORT}:5432
       - ${POOLER_PROXY_PORT_TRANSACTION}:6543
     volumes:
-      - ./volumes/pooler/pooler.exs:/etc/pooler/pooler.exs:ro
+      - ./volumes/pooler/pooler.exs:/etc/pooler/pooler.exs:ro,z
     healthcheck:
       test: [ "CMD", "curl", "-sSfL", "--head", "-o", "/dev/null", "http://127.0.0.1:4000/api/health" ]
       interval: 10s
@@ -483,7 +485,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.46.10
+    image: hasura/graphql-engine:v2.46.0
     restart: unless-stopped
     ports:
       - "54323:8080"
@@ -531,7 +533,7 @@ services:
       - "8080:8080"
     volumes:
       - "./letsencrypt:/letsencrypt"
-      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro,z"
     command: [ "--api.insecure=true", "--providers.docker=true", "--providers.docker.exposedbydefault=false", "--entrypoints.web.address=:443", "--certificatesresolvers.myresolver.acme.tlschallenge=true", "--certificatesresolvers.myresolver.acme.email=contact@slicktelemetry.com", "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json" ]
     # debug enabled
     # command: [ "--log.level=DEBUG", "--api.insecure=true", "--providers.docker=true", "--providers.docker.exposedbydefault=false", "--entrypoints.web.address=:443", "--certificatesresolvers.myresolver.acme.tlschallenge=true", "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory", "--certificatesresolvers.myresolver.acme.email=contact@slicktelemetry.com", "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json" ]
