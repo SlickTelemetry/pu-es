@@ -8,7 +8,7 @@ def logs_section() -> rx.Component:
         rx.hstack(
             rx.heading("Logs", size="4"),
             rx.button(
-                rx.icon("trash", size=18),
+                rx.icon("trash", size=18),  # type: ignore[operator]
                 size="1",
                 color_scheme="red",
                 on_click=AppState.clear_logs,

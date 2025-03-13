@@ -12,17 +12,17 @@ def seasons_section() -> rx.Component:
         rx.hstack(
             rx.heading("Seasons", size="4"),
             rx.tooltip(
-                rx.icon("triangle-alert", color="orange"),
+                rx.icon("triangle-alert", color="orange"),  # type: ignore[operator]
                 content="Long running operation!",
             ),
         ),
         rx.hstack(start_operation_button(operation_name), seasons_input()),
         rx.hstack(
             rx.text("cache_only (-c)"),
-            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_cache_only_enabled),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_cache_only_enabled),  # type: ignore[attr-defined]
             rx.text("force_update (-f)"),
-            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_force_update_enabled),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_force_update_enabled),  # type: ignore[attr-defined]
             rx.text("drop_telemetry_indexes (-d)"),
-            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_drop_telemetry_indexes_enabled),
+            rx.checkbox(disabled=AppState.is_running, on_change=AppState.set_seasons_drop_telemetry_indexes_enabled),  # type: ignore[attr-defined]
         ),
     )

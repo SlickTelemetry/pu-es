@@ -202,14 +202,14 @@ class AppState(rx.State):
                 yield rx.toast.error("Invalid operation selected.")
 
         async with self:
-            self.finish_operation()
+            self.finish_operation()  # type: ignore[misc]
 
     @rx.event
     def start_operation(self, operation_name: str):
         self.is_running = True
         self.current_operation = operation_name
         self.logs += f"{self.current_operation} Operation started.\n"
-        return AppState.run_operation_from_gui(operation_name)
+        return AppState.run_operation_from_gui(operation_name)  # type: ignore[misc]
 
     @rx.event
     def finish_operation(self):

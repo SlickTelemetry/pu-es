@@ -15,7 +15,7 @@ from app.components.weekends import weekends_section
 )
 def index() -> rx.Component:
     return rx.container(
-        rx.color_mode.button(position="top-right"),
+        rx.color_mode.button(position="top-right"),  # type: ignore[attr-defined]
         rx.vstack(
             rx.heading("Slickery & Chicanery!", size="8"),
             rx.text(f"🏎️ SlickTelemetry data ingestion tool v{__version__} 🏎️"),

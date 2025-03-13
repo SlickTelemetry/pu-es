@@ -16,9 +16,9 @@ requires-poetry = ">=2.0"
 [tool.poetry.dependencies]
 fastf1 = "^3.5.0"
 loguru = "^0.7.3"
-psycopg = { extras = ["binary"], version = "^3.2.5" }
+psycopg = { extras = ["binary"], version = "^3.2.6" }
 python-dotenv = "^1.0.1"
-reflex = "0.7.0"
+reflex = "0.7.2"
 supabase = "^2.13.0"
 typer = "^0.15.2"
 
