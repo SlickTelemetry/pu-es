@@ -1,3 +1,9 @@
+## 0.11.7 (2025-03-21)
+
+### Fix
+
+- database connection not needed for fastf1 cache updates
+
 ## 0.11.6 (2025-03-13)
 
 ### Refactor
