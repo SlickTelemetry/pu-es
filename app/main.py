@@ -209,12 +209,12 @@ def main(
     logger.info(f"Year: {year}, Grand Prix: {grand_prix}, Session: {session_number}")
 
     # Check if database is connected
-    if DatabaseConnection.get_connection() is None:
+    if not cache_only and DatabaseConnection.get_connection() is None:
         logger.error("Database connection is not established. Exiting.")
         return False
 
     # Check if database access is verified
-    if DatabaseConnection.verify_access() is False:
+    if not cache_only and DatabaseConnection.verify_access() is False:
         logger.warning("Database access is not verified. Running db-prepare script.")
         db_prepare()
 
@@ -223,10 +223,7 @@ def main(
         os.makedirs(FASTF1_CACHE_DIR)
 
     # Enable Fast-F1 cache
-    if force_update:
-        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=True)
-    else:
-        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
+    fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=force_update)
     fastf1.logger.set_log_level(logging.ERROR)
 
     # Drop telemetry indexes for performance

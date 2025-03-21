@@ -1,6 +1,7 @@
 {
   "editor.formatOnSave": true,
   "mypy-type-checker.args": ["--config-file", "pyproject.toml"],
+  "notebook.formatOnSave.enabled": true,
   "python.testing.pytestArgs": ["tests"],
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
