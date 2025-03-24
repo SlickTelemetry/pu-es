@@ -21,6 +21,7 @@ MAX_GPS = 24
 MIN_SESSIONS = 1
 MAX_SESSIONS = 5
 FASTF1_CACHE_DIR = "fastf1-cache"
+CACHE_ONLY_SESSION_LOAD_DELAY = 2  # seconds
 
 # Tables
 EVENTS_TABLE = "events"

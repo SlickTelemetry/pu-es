@@ -8,7 +8,7 @@ import fastf1
 import fastf1.logger
 from loguru import logger
 
-from app.utils.constants import FASTF1_CACHE_DIR, SESSIONS_TABLE
+from app.utils.constants import CACHE_ONLY_SESSION_LOAD_DELAY, FASTF1_CACHE_DIR, SESSIONS_TABLE
 from app.utils.db_clients import DatabaseConnection
 from app.utils.ingest_helpers import (
     insert_circuit_data,
@@ -116,13 +116,19 @@ def main(
                 for session_num in session_number:
                     logger.info(f"Processing session {session_num}...")
                     session = load_session_data(year, grand_prix, session_num)
-                    if session and not cache_only:
+
+                    if cache_only:
+                        time.sleep(CACHE_ONLY_SESSION_LOAD_DELAY)
+                        continue
+
+                    if session:
                         process_session(session, year, grand_prix)
                         logger.info(f"Session {session_num} processing complete.")
                 logger.info(f"Sessions {session_number} for Grand Prix {grand_prix} processed.")
             else:
                 logger.info(f"Processing session {session_number}...")
                 session = load_session_data(year, grand_prix, session_number)
+
                 if session and not cache_only:
                     process_session(session, year, grand_prix)
                     logger.info(f"Session {session_number} processing complete.")
@@ -132,7 +138,12 @@ def main(
             for session_num in range(1, 6):
                 logger.info(f"Processing session {session_num}...")
                 session = load_session_data(year, grand_prix, session_num)
-                if session and not cache_only:
+
+                if cache_only:
+                    time.sleep(CACHE_ONLY_SESSION_LOAD_DELAY)
+                    continue
+
+                if session:
                     process_session(session, year, grand_prix)
                     logger.info(f"Session {session_num} processing complete.")
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
@@ -205,8 +216,14 @@ def main(
                 logger.error(f"Error processing session {session.name}: {e}")
                 return
 
+    # Log all arguments
+    logger.info(
+        f"Arguments received - year: {year}, grand_prix: {grand_prix}, session_number: {session_number}, "
+        f"cache_only: {cache_only}, force_update: {force_update}, drop_telemetry_indexes: {drop_telemetry_indexes}, "
+        f"skip_telemetry_ingestion: {skip_telemetry_ingestion}"
+    )
+
     total_time_start = time.time()
-    logger.info(f"Year: {year}, Grand Prix: {grand_prix}, Session: {session_number}")
 
     # Check if database is connected
     if not cache_only and DatabaseConnection.get_connection() is None:
@@ -232,7 +249,7 @@ def main(
 
     # Start data population timing
     data_population_start_time = time.time()
-    logger.info("Starting data population...")
+    logger.info(f"Starting {'cache' if cache_only else 'data'} population...")
 
     if isinstance(year, list):
         # Handle case when a list of years is provided
@@ -249,12 +266,15 @@ def main(
         logger.info(f"Year {year} processing complete.")
 
     # Close database connection
-    DatabaseConnection.close_connection()
+    if not cache_only:
+        DatabaseConnection.close_connection()
 
     # End database population timing
     data_population_end_time = time.time()
     data_population_duration = data_population_end_time - data_population_start_time
-    logger.info(f"Data population complete. Duration: {data_population_duration:.2f} seconds.")
+    logger.info(
+        f"{'Cache' if cache_only else 'Data'} population complete. Duration: {data_population_duration:.2f} seconds."
+    )
 
     # Create telemetry indexes
     if drop_telemetry_indexes:
