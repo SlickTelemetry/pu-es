@@ -18,7 +18,7 @@ fastf1 = "^3.5.3"
 loguru = "^0.7.3"
 psycopg = { extras = ["binary"], version = "^3.2.6" }
 python-dotenv = "^1.0.1"
-reflex = "0.7.3"
+reflex = "0.7.4"
 supabase = "^2.14.0"
 typer = "^0.15.2"
 
