@@ -82,7 +82,7 @@ copy .env.example .env
 
 Bring up the services
 ```sh
-docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build --detach
+docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
 ```
 
 ### Services
