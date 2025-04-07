@@ -10,6 +10,7 @@ from app.components.weekends import weekends_section
 
 
 @rx.page(
+    route="/",
     title="Slickery & Chicanery!",
     description="SlickTelemetry data ingestion tool.",
 )
