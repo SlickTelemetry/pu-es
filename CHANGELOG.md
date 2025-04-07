@@ -1,3 +1,9 @@
+## 0.11.9 (2025-04-07)
+
+### Fix
+
+- **reflex**: remove duplicate index route
+
 ## 0.11.8 (2025-03-24)
 
 ### Fix
