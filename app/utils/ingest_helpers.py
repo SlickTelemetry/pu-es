@@ -416,12 +416,12 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
 
         result_data = Result(
             id=result_id,
-            finishing_position=result.get("Position"),
+            finishing_position=validate_float(result, "Position"),
             classified_position=result["ClassifiedPosition"],
             grid_position=validate_float(result, "GridPosition"),
-            q1_time=convert_to_milliseconds(result.get("Q1Time")),
-            q2_time=convert_to_milliseconds(result.get("Q2Time")),
-            q3_time=convert_to_milliseconds(result.get("Q3Time")),
+            q1_time=convert_to_milliseconds(result.get("Q1")),
+            q2_time=convert_to_milliseconds(result.get("Q2")),
+            q3_time=convert_to_milliseconds(result.get("Q3")),
             total_race_time=convert_to_milliseconds(result.get("Time")),
             status=result["Status"],
             points=validate_float(result, "Points"),
