@@ -1,5 +1,5 @@
 {
-  "resource_version": 25,
+  "resource_version": 32,
   "metadata": {
     "version": 3,
     "sources": [
@@ -28,18 +28,18 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "f1_key",
                     "latitude",
                     "longitude",
                     "country",
-                    "id",
                     "location",
                     "name"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -60,7 +60,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "position",
@@ -69,10 +69,10 @@
                     "wins",
                     "points",
                     "constructor_id",
-                    "id",
                     "position_text"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -111,18 +111,18 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "start_year",
                     "color",
                     "engine",
                     "ergast_id",
-                    "id",
                     "name",
                     "nationality"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -193,15 +193,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "constructor_id",
-                    "driver_id",
-                    "id",
-                    "session_id"
-                  ],
-                  "filter": {}
+                  "columns": ["constructor_id", "driver_id", "session_id"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -222,7 +218,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "position",
@@ -231,10 +227,10 @@
                     "wins",
                     "points",
                     "driver_id",
-                    "id",
                     "position_text"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -273,7 +269,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "abbreviation",
@@ -284,12 +280,12 @@
                     "first_name",
                     "full_name",
                     "headshot_url",
-                    "id",
                     "last_name",
                     "nationality",
                     "number"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -317,13 +313,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -358,7 +352,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "f1_api_support",
@@ -366,13 +360,13 @@
                     "country",
                     "date",
                     "format",
-                    "id",
                     "location",
                     "name",
                     "official_name",
                     "round_number"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -399,7 +393,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "lap_time",
@@ -423,10 +417,10 @@
                     "speed_trap_sector2",
                     "speed_trap_straight",
                     "compound",
-                    "driver_session_id",
-                    "id"
+                    "driver_session_id"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -465,13 +459,12 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "sector",
                     "category",
                     "flag",
-                    "id",
                     "message",
                     "racing_number",
                     "scope",
@@ -479,7 +472,8 @@
                     "status",
                     "time"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -507,13 +501,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -541,13 +533,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -575,13 +565,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -602,7 +590,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "q1_time",
@@ -612,12 +600,12 @@
                     "grid_position",
                     "points",
                     "driver_session_id",
-                    "id",
                     "status",
                     "finishing_position",
                     "classified_position"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -630,7 +618,7 @@
             },
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "f1_api_support",
@@ -640,7 +628,6 @@
                     "event_date",
                     "event_format",
                     "event_name",
-                    "id",
                     "location",
                     "official_event_name",
                     "session1",
@@ -659,7 +646,8 @@
                     "session5_date",
                     "session5_date_utc"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -687,13 +675,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -776,7 +762,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "scheduled_laps",
@@ -785,12 +771,12 @@
                     "circuit_id",
                     "date",
                     "event_id",
-                    "id",
                     "name",
                     "scheduled_start_time",
                     "scheduled_start_time_utc"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -823,7 +809,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "session_time",
@@ -843,11 +829,11 @@
                     "date",
                     "driver_ahead",
                     "driver_session_id",
-                    "id",
                     "source",
                     "status"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -875,13 +861,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -909,13 +893,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -936,16 +918,16 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "session_time",
-                    "id",
                     "message",
                     "session_id",
                     "status"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -973,13 +955,11 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
-                  "columns": [
-                    "comment",
-                    "value"
-                  ],
-                  "filter": {}
+                  "columns": ["comment", "value"],
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
@@ -1000,7 +980,7 @@
             ],
             "select_permissions": [
               {
-                "role": "user",
+                "role": "public",
                 "permission": {
                   "columns": [
                     "session_time",
@@ -1011,10 +991,10 @@
                     "pressure",
                     "track_temperature",
                     "wind_speed",
-                    "id",
                     "session_id"
                   ],
-                  "filter": {}
+                  "filter": {},
+                  "allow_aggregations": true
                 },
                 "comment": ""
               }
