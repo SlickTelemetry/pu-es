@@ -485,7 +485,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.46.0
+    image: hasura/graphql-engine:v2.47.0
     restart: unless-stopped
     ports:
       - "54323:8080"
