@@ -1,5 +1,5 @@
 {
-  "resource_version": 12,
+  "resource_version": 25,
   "metadata": {
     "version": 3,
     "sources": [
@@ -25,6 +25,24 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "f1_key",
+                    "latitude",
+                    "longitude",
+                    "country",
+                    "id",
+                    "location",
+                    "name"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -38,6 +56,25 @@
                 "using": {
                   "foreign_key_constraint_on": "constructor_id"
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "position",
+                    "round",
+                    "season",
+                    "wins",
+                    "points",
+                    "constructor_id",
+                    "id",
+                    "position_text"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -70,6 +107,24 @@
                     }
                   }
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "start_year",
+                    "color",
+                    "engine",
+                    "ergast_id",
+                    "id",
+                    "name",
+                    "nationality"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -135,6 +190,21 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "constructor_id",
+                    "driver_id",
+                    "id",
+                    "session_id"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -148,6 +218,25 @@
                 "using": {
                   "foreign_key_constraint_on": "driver_id"
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "position",
+                    "round",
+                    "season",
+                    "wins",
+                    "points",
+                    "driver_id",
+                    "id",
+                    "position_text"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -181,6 +270,29 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "abbreviation",
+                    "broadcast_name",
+                    "country_code",
+                    "date_of_birth",
+                    "ergast_id",
+                    "first_name",
+                    "full_name",
+                    "headshot_url",
+                    "id",
+                    "last_name",
+                    "nationality",
+                    "number"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -201,6 +313,19 @@
                     }
                   }
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -230,6 +355,27 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "f1_api_support",
+                    "year",
+                    "country",
+                    "date",
+                    "format",
+                    "id",
+                    "location",
+                    "name",
+                    "official_name",
+                    "round_number"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -249,6 +395,40 @@
                 "using": {
                   "foreign_key_constraint_on": "compound"
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "lap_time",
+                    "pitin_time",
+                    "pitout_time",
+                    "sector1",
+                    "sector1_ts",
+                    "sector2",
+                    "sector2_ts",
+                    "sector3",
+                    "sector3_ts",
+                    "session_time",
+                    "fresh_tyre",
+                    "is_accurate",
+                    "is_personal_best",
+                    "lap_number",
+                    "stint",
+                    "tyre_life",
+                    "speed_trap_fastest_lap",
+                    "speed_trap_sector1",
+                    "speed_trap_sector2",
+                    "speed_trap_straight",
+                    "compound",
+                    "driver_session_id",
+                    "id"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -282,6 +462,27 @@
                   "foreign_key_constraint_on": "session_id"
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "sector",
+                    "category",
+                    "flag",
+                    "id",
+                    "message",
+                    "racing_number",
+                    "scope",
+                    "session_id",
+                    "status",
+                    "time"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -302,6 +503,19 @@
                     }
                   }
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -324,6 +538,19 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -345,6 +572,19 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -359,13 +599,71 @@
                   "foreign_key_constraint_on": "driver_session_id"
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "q1_time",
+                    "q2_time",
+                    "q3_time",
+                    "total_race_time",
+                    "grid_position",
+                    "points",
+                    "driver_session_id",
+                    "id",
+                    "status",
+                    "finishing_position",
+                    "classified_position"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
             "table": {
               "name": "schedule",
               "schema": "public"
-            }
+            },
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "f1_api_support",
+                    "round_number",
+                    "year",
+                    "country",
+                    "event_date",
+                    "event_format",
+                    "event_name",
+                    "id",
+                    "location",
+                    "official_event_name",
+                    "session1",
+                    "session1_date",
+                    "session1_date_utc",
+                    "session2",
+                    "session2_date",
+                    "session2_date_utc",
+                    "session3",
+                    "session3_date",
+                    "session3_date_utc",
+                    "session4",
+                    "session4_date",
+                    "session4_date_utc",
+                    "session5",
+                    "session5_date",
+                    "session5_date_utc"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
+            ]
           },
           {
             "table": {
@@ -385,6 +683,19 @@
                     }
                   }
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -462,6 +773,27 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "scheduled_laps",
+                    "total_laps",
+                    "start_time",
+                    "circuit_id",
+                    "date",
+                    "event_id",
+                    "id",
+                    "name",
+                    "scheduled_start_time",
+                    "scheduled_start_time_utc"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -488,6 +820,37 @@
                   "foreign_key_constraint_on": "source"
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "session_time",
+                    "time",
+                    "brake",
+                    "drs",
+                    "gear",
+                    "rpm",
+                    "distance",
+                    "distance_to_driver_ahead",
+                    "relative_distance",
+                    "speed",
+                    "throttle",
+                    "x",
+                    "y",
+                    "z",
+                    "date",
+                    "driver_ahead",
+                    "driver_session_id",
+                    "id",
+                    "source",
+                    "status"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -508,6 +871,19 @@
                     }
                   }
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -530,6 +906,19 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -543,6 +932,22 @@
                 "using": {
                   "foreign_key_constraint_on": "session_id"
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "session_time",
+                    "id",
+                    "message",
+                    "session_id",
+                    "status"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           },
@@ -565,6 +970,19 @@
                   }
                 }
               }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
+              }
             ]
           },
           {
@@ -578,6 +996,27 @@
                 "using": {
                   "foreign_key_constraint_on": "session_id"
                 }
+              }
+            ],
+            "select_permissions": [
+              {
+                "role": "user",
+                "permission": {
+                  "columns": [
+                    "session_time",
+                    "rainfall",
+                    "wind_direction",
+                    "air_temperature",
+                    "humidity",
+                    "pressure",
+                    "track_temperature",
+                    "wind_speed",
+                    "id",
+                    "session_id"
+                  ],
+                  "filter": {}
+                },
+                "comment": ""
               }
             ]
           }
