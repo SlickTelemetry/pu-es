@@ -1,3 +1,10 @@
+## 0.11.11 (2025-04-15)
+
+### Fix
+
+- results quali time attribute keyword change and validate position val
+- practice sessions time value is NaT
+
 ## 0.11.10 (2025-04-15)
 
 ### Fix
