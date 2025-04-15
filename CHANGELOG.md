@@ -1,3 +1,9 @@
+## 0.11.10 (2025-04-15)
+
+### Fix
+
+- attribute keywords have changed
+
 ## 0.11.9 (2025-04-07)
 
 ### Fix
