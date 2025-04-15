@@ -26,7 +26,7 @@ def convert_to_milliseconds(time_str: str):
     - int: The time in milliseconds.
     """
 
-    if pd.isnull(time_str):
+    if pd.isnull(time_str) or time_str is pd.NaT:
         return None
     time_obj = pd.to_timedelta(time_str)
     return int(time_obj.total_seconds() * 1000)
