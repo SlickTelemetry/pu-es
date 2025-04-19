@@ -829,7 +829,7 @@ def insert_event_schedule(years: list[int]) -> bool:
 
     for year in years:
         try:
-            event_schedule = fastf1.get_event_schedule(year=year)
+            event_schedule = fastf1.get_event_schedule(year=year, include_testing=False)
             if event_schedule.empty:
                 logger.warning(f"No event schedule data available for {year}.")
                 continue
