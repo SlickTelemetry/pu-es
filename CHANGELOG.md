@@ -1,3 +1,9 @@
+## 0.11.12 (2025-04-19)
+
+### Fix
+
+- **schedule**: exclude testing events
+
 ## 0.11.11 (2025-04-15)
 
 ### Fix
