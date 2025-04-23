@@ -247,6 +247,11 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     driver_session_map = {}  # Map driver number to driver_session ID
 
     for drv in drivers:
+        # Check if DriverNumber is between 1 and 99
+        if not (1 <= int(drv) <= 99):
+            logger.warning(f"Driver number {drv} for is not valid. Skipping ingestion.")
+            continue
+
         driver_info = session.get_driver(drv)
         driver_id = str(uuid.uuid4())
         driver_map[drv] = driver_id  # Map for later use
@@ -373,6 +378,11 @@ def update_driver_sessions_with_constructor(
     supabase = SupabaseClient.get_client()
     if supabase is not None:
         for drv in session.drivers:
+            # Check if DriverNumber is between 1 and 99
+            if not (1 <= int(drv) <= 99):
+                logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
+                continue
+
             driver_info = session.get_driver(drv)
             driver_id = driver_map[drv]
             constructor_ergast_id = driver_info["TeamId"]
@@ -411,6 +421,11 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
 
     results_list = []
     for _, result in session.results.iterrows():
+        # Check if DriverNumber is between 1 and 99
+        if not (1 <= int(result["DriverNumber"]) <= 99):
+            logger.warning(f"Driver number {result['DriverNumber']} is not valid. Skipping ingestion.")
+            continue
+
         result_id = str(uuid.uuid4())
         driver_session_id = str(driver_session_map.get(result["DriverNumber"]))
 
