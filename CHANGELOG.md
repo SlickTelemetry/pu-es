@@ -1,3 +1,9 @@
+## 0.11.13 (2025-04-23)
+
+### Fix
+
+- **drivers**: PUES-74 valid numbers 1-99 inclusive
+
 ## 0.11.12 (2025-04-19)
 
 ### Fix
