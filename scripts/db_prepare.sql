@@ -227,6 +227,13 @@ CREATE TABLE "laps" (
   "compound" TEXT,
   "tyre_life" INTEGER,
   "fresh_tyre" BOOLEAN,
+  "lap_start_time" BIGINT,
+  "lap_start_date" TEXT,
+  "track_status" TEXT,
+  "position" NUMERIC,
+  "deleted" BOOLEAN,
+  "deleted_reason" TEXT,
+  "fastf1_generated" BOOLEAN,
   "is_accurate" BOOLEAN,
   "driver_session_id" TEXT
 );

@@ -1,5 +1,5 @@
 {
-  "resource_version": 32,
+  "resource_version": 3,
   "metadata": {
     "version": 3,
     "sources": [
@@ -195,7 +195,11 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["constructor_id", "driver_id", "session_id"],
+                  "columns": [
+                    "constructor_id",
+                    "driver_id",
+                    "session_id"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -315,7 +319,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -396,9 +403,21 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "compound",
+                    "deleted",
+                    "deleted_reason",
+                    "driver_session_id",
+                    "fastf1_generated",
+                    "fresh_tyre",
+                    "is_accurate",
+                    "is_personal_best",
+                    "lap_number",
+                    "lap_start_date",
+                    "lap_start_time",
                     "lap_time",
                     "pitin_time",
                     "pitout_time",
+                    "position",
                     "sector1",
                     "sector1_ts",
                     "sector2",
@@ -406,18 +425,13 @@
                     "sector3",
                     "sector3_ts",
                     "session_time",
-                    "fresh_tyre",
-                    "is_accurate",
-                    "is_personal_best",
-                    "lap_number",
-                    "stint",
-                    "tyre_life",
                     "speed_trap_fastest_lap",
                     "speed_trap_sector1",
                     "speed_trap_sector2",
                     "speed_trap_straight",
-                    "compound",
-                    "driver_session_id"
+                    "stint",
+                    "track_status",
+                    "tyre_life"
                   ],
                   "filter": {},
                   "allow_aggregations": true
@@ -503,7 +517,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -535,7 +552,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -567,7 +587,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -677,7 +700,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -863,7 +889,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -895,7 +924,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },
@@ -957,7 +989,10 @@
               {
                 "role": "public",
                 "permission": {
-                  "columns": ["comment", "value"],
+                  "columns": [
+                    "comment",
+                    "value"
+                  ],
                   "filter": {},
                   "allow_aggregations": true
                 },

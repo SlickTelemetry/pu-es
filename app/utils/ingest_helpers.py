@@ -563,6 +563,13 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             compound=None,
             tyre_life=int(lap["TyreLife"]) if pd.notnull(lap["TyreLife"]) else None,
             fresh_tyre=bool(lap["FreshTyre"]) if pd.notnull(lap["FreshTyre"]) else None,
+            lap_start_time=convert_to_milliseconds(lap["LapStartTime"]),
+            lap_start_date=lap["LapStartDate"].to_pydatetime().isoformat(),
+            track_status=lap["TrackStatus"],
+            position=validate_float(lap, "Position"),
+            deleted=bool(lap["Deleted"]),
+            deleted_reason=lap["DeletedReason"] if not pd.isnull(lap["DeletedReason"]) else None,
+            fastf1_generated=bool(lap["FastF1Generated"]),
             is_accurate=bool(lap["IsAccurate"]),
             driver_session_id=driver_session_id,
         )

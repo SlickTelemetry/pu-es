@@ -115,6 +115,13 @@ class Lap(BaseModel):
     compound: Optional[str]
     tyre_life: Optional[int]
     fresh_tyre: Optional[bool]
+    lap_start_time: Optional[int]
+    lap_start_date: Optional[str]
+    track_status: Optional[str]
+    position: Optional[float]
+    deleted: bool
+    deleted_reason: Optional[str]
+    fastf1_generated: bool
     is_accurate: bool
     driver_session_id: str
 
