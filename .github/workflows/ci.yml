@@ -18,7 +18,7 @@ jobs:
       - name: Install poetry
         run: pipx install poetry
 
-      - name: View poetry
+      - name: Check poetry version
         run: poetry --version
 
       - name: 🐍 Set up Python
@@ -28,7 +28,7 @@ jobs:
           cache: "poetry"
 
       - name: Install dependencies
-        run: poetry install --no-root --with dev,lint
+        run: poetry sync --no-root --with dev,lint
 
       - name: Run ruff
         run: poetry run poe ruff

@@ -246,6 +246,9 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     driver_map = {}  # Map driver number to driver ID
     driver_session_map = {}  # Map driver number to driver_session ID
 
+    if len(drivers) > 20:
+        logger.warning("More than 20 drivers found.")
+
     for drv in drivers:
         # Check if DriverNumber is between 1 and 99
         if not (1 <= int(drv) <= 99):
@@ -377,6 +380,9 @@ def update_driver_sessions_with_constructor(
 
     supabase = SupabaseClient.get_client()
     if supabase is not None:
+        if len(session.drivers) > 20:
+            logger.warning("More than 20 drivers found.")
+
         for drv in session.drivers:
             # Check if DriverNumber is between 1 and 99
             if not (1 <= int(drv) <= 99):
@@ -418,6 +424,9 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
         logger.error("No results data available.")
 
         return
+
+    if len(session.results) > 20:
+        logger.warning("More than 20 driver results found.")
 
     results_list = []
     for _, result in session.results.iterrows():
