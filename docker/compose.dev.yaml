@@ -42,7 +42,7 @@ services:
 
   studio:
     container_name: supabase-studio
-    image: supabase/studio:20250317-6955350
+    image: supabase/studio:2025.04.21-sha-173cc56
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "node", "-e", "fetch('http://studio:3000/api/platform/profile').then((r) => {if (r.status !== 200) throw new Error(r.status)})" ]
@@ -109,7 +109,7 @@ services:
 
   auth:
     container_name: supabase-auth
-    image: supabase/gotrue:v2.170.0
+    image: supabase/gotrue:v2.171.0
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health" ]
@@ -184,7 +184,7 @@ services:
 
   rest:
     container_name: supabase-rest
-    image: postgrest/postgrest:v12.2.8
+    image: postgrest/postgrest:v12.2.11
     restart: unless-stopped
     depends_on:
       db:
@@ -205,7 +205,7 @@ services:
   realtime:
     # This container name looks inconsistent but is correct because realtime constructs tenant id by parsing the subdomain
     container_name: realtime-dev.supabase-realtime
-    image: supabase/realtime:v2.34.43
+    image: supabase/realtime:v2.34.47
     restart: unless-stopped
     depends_on:
       db:
@@ -238,7 +238,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.19.3
+    image: supabase/storage-api:v1.22.7
     restart: unless-stopped
     volumes:
       - ./volumes/storage:/var/lib/storage:z
@@ -290,7 +290,7 @@ services:
 
   meta:
     container_name: supabase-meta
-    image: supabase/postgres-meta:v0.87.1
+    image: supabase/postgres-meta:v0.88.9
     restart: unless-stopped
     depends_on:
       db:
@@ -442,7 +442,7 @@ services:
 
   supavisor:
     container_name: supabase-pooler
-    image: supabase/supavisor:2.4.14
+    image: supabase/supavisor:2.5.1
     restart: unless-stopped
     ports:
       - ${POSTGRES_PORT}:5432
@@ -481,6 +481,7 @@ services:
   # Hasura
   # https://hasura.io/docs/2.0/deployment/deployment-guides/docker/
   # https://raw.githubusercontent.com/hasura/graphql-engine/stable/install-manifests/docker-compose/docker-compose.yaml
+  # https://github.com/hasura/graphql-engine/releases
 
   graphql-engine:
     container_name: hasura-gqle
