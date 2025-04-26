@@ -204,7 +204,10 @@ def main(
                 insert_weather_data(session, session_id)
 
                 # Insert telemetry data
-                if not skip_telemetry_ingestion:
+                if skip_telemetry_ingestion:
+                    # sleep for 1 second to avoid overwhelming the API
+                    time.sleep(1)
+                else:
                     insert_telemetry_data(session, driver_session_map)
 
                 # Insert track status data
