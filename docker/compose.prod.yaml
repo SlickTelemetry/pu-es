@@ -500,6 +500,8 @@ services:
       db:
         condition: service_healthy
     environment:
+      # disable telemetry; https://hasura.io/docs/2.0/policies/telemetry/#telemetry-optout
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: false
       ## postgres database to store Hasura metadata
       HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
       ## this env var can be used to add the above postgres database to Hasura as a data source. this can be removed/updated based on your needs
