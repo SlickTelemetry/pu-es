@@ -288,9 +288,9 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             driver_data = Driver(
                 id=driver_id,
                 number=driver_info["DriverNumber"],
-                broadcast_name=driver_info["BroadcastName"] if driver_info["BroadcastName"] != "nan" else None,
+                broadcast_name=None,
                 full_name=driver_info["FullName"],
-                abbreviation=driver_info["Abbreviation"],
+                abbreviation=None,
                 ergast_id=driver_info["DriverId"] if driver_info["DriverId"] != "nan" else None,
                 first_name=driver_info["FirstName"],
                 last_name=driver_info["LastName"],
@@ -301,6 +301,19 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
             )
+
+            # https://slicktelemetry.youtrack.cloud/issue/PUES-76
+            # Don't use broadcast name and abbreviation for year 2023 gp 11 session 1
+            if not (
+                session.event.EventDate.year == 2023
+                and session.event.RoundNumber == 11
+                and session.name == "Practice 1"
+            ):
+                driver_data.broadcast_name = (
+                    driver_info["BroadcastName"] if driver_info["BroadcastName"] != "nan" else None
+                )
+                driver_data.abbreviation = driver_info["Abbreviation"]
+
             insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
             logger.debug(f"Driver data inserted for {driver_info['FullName']}")
 

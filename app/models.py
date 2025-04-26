@@ -33,7 +33,7 @@ class Driver(BaseModel):
     number: str
     broadcast_name: Optional[str]
     full_name: str
-    abbreviation: str
+    abbreviation: Optional[str]
     ergast_id: Optional[str]
     first_name: str
     last_name: str
