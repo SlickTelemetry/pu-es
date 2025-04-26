@@ -242,7 +242,18 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         - The second dictionary maps driver numbers to driver session IDs.
     """
 
-    drivers = session.drivers
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+    filtered_results = session.results.copy()
+    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+
+    drivers = filtered_results["DriverNumber"].tolist()
     driver_map = {}  # Map driver number to driver ID
     driver_session_map = {}  # Map driver number to driver_session ID
 
@@ -383,7 +394,18 @@ def update_driver_sessions_with_constructor(
         if len(session.drivers) > 20:
             logger.warning("More than 20 drivers found.")
 
-        for drv in session.drivers:
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+        # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+        filtered_results = session.results.copy()
+        if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
+            filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+        # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+        if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+            filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+
+        for drv in filtered_results["DriverNumber"].tolist():
             # Check if DriverNumber is between 1 and 99
             if not (1 <= int(drv) <= 99):
                 logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
@@ -429,7 +451,19 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
         logger.warning("More than 20 driver results found.")
 
     results_list = []
-    for _, result in session.results.iterrows():
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+    filtered_results = session.results.copy()
+    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+
+    for _, result in filtered_results.iterrows():
         # Check if DriverNumber is between 1 and 99
         if not (1 <= int(result["DriverNumber"]) <= 99):
             logger.warning(f"Driver number {result['DriverNumber']} is not valid. Skipping ingestion.")
