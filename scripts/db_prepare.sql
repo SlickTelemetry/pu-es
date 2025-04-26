@@ -144,7 +144,8 @@ CREATE TABLE "drivers" (
   "headshot_url" TEXT,
   "country_code" TEXT,
   "date_of_birth" TEXT,
-  "nationality" TEXT
+  "nationality" TEXT,
+  "year" INTEGER
 );
 
 CREATE TABLE "constructors" (
@@ -154,7 +155,8 @@ CREATE TABLE "constructors" (
   "ergast_id" TEXT UNIQUE,
   "start_year" INTEGER,
   "engine" TEXT,
-  "nationality" TEXT
+  "nationality" TEXT,
+  "year" INTEGER
 );
 
 -- 3. Create Dependent Tables

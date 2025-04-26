@@ -1,5 +1,5 @@
 {
-  "resource_version": 3,
+  "resource_version": 4,
   "metadata": {
     "version": 3,
     "sources": [
@@ -114,12 +114,13 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "start_year",
                     "color",
                     "engine",
                     "ergast_id",
                     "name",
-                    "nationality"
+                    "nationality",
+                    "start_year",
+                    "year"
                   ],
                   "filter": {},
                   "allow_aggregations": true
@@ -286,7 +287,8 @@
                     "headshot_url",
                     "last_name",
                     "nationality",
-                    "number"
+                    "number",
+                    "year"
                   ],
                   "filter": {},
                   "allow_aggregations": true

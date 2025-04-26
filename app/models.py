@@ -41,6 +41,7 @@ class Driver(BaseModel):
     country_code: Optional[str]
     date_of_birth: Optional[str]
     nationality: Optional[str]
+    year: int
 
 
 class Constructor(BaseModel):
@@ -51,6 +52,7 @@ class Constructor(BaseModel):
     start_year: Optional[str]
     engine: Optional[str]
     nationality: Optional[str]
+    year: int
 
 
 # 2. Dependent Tables

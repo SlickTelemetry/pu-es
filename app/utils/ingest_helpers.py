@@ -271,8 +271,16 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         driver_map[drv] = driver_id  # Map for later use
 
         # Check if driver already exists
-        existing_driver_by_number = find_in_table(DRIVERS_TABLE, number=driver_info["DriverNumber"])
-        existing_driver_by_ergast_id = find_in_table(DRIVERS_TABLE, ergast_id=driver_info["DriverId"])
+        existing_driver_by_number = find_in_table(
+            DRIVERS_TABLE,
+            year=session.event.EventDate.year,
+            number=driver_info["DriverNumber"],
+        )
+        existing_driver_by_ergast_id = find_in_table(
+            DRIVERS_TABLE,
+            year=session.event.EventDate.year,
+            ergast_id=driver_info["DriverId"],
+        )
 
         if existing_driver_by_number and len(existing_driver_by_number) > 0:
             driver_id = existing_driver_by_number[0]["id"]
@@ -300,6 +308,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
                 country_code=driver_info["CountryCode"] if driver_info["CountryCode"] != "nan" else None,
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
+                year=session.event.EventDate.year,
             )
 
             # https://slicktelemetry.youtrack.cloud/issue/PUES-76
@@ -356,8 +365,16 @@ def insert_constructors(session: fastf1.core.Session):
         constructor_name = constructor_row.get("TeamName", None)
         color = constructor_row.get("TeamColor", None)
 
-        existing_constructor_by_name = find_in_table(CONSTRUCTORS_TABLE, name=constructor_name)
-        existing_constructor_by_ergast_id = find_in_table(CONSTRUCTORS_TABLE, ergast_id=constructor_ergast_id)
+        existing_constructor_by_name = find_in_table(
+            CONSTRUCTORS_TABLE,
+            year=session.event.EventDate.year,
+            name=constructor_name,
+        )
+        existing_constructor_by_ergast_id = find_in_table(
+            CONSTRUCTORS_TABLE,
+            year=session.event.EventDate.year,
+            ergast_id=constructor_ergast_id,
+        )
 
         if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
             constructor_map[constructor_ergast_id] = existing_constructor_by_name[0]["id"]
@@ -375,6 +392,7 @@ def insert_constructors(session: fastf1.core.Session):
                 start_year=None,
                 engine=None,
                 nationality=None,
+                year=session.event.EventDate.year,
             )
             constructor_data_list.append(constructor_data.model_dump())
 
