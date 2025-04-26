@@ -1,3 +1,9 @@
+## 0.11.14 (2025-04-26)
+
+### Perf
+
+- avoid overwhelming fastf1 API (jolpica)
+
 ## 0.11.13 (2025-04-23)
 
 ### Fix
