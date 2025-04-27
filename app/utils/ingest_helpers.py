@@ -266,46 +266,37 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             logger.warning(f"Driver number {drv} for is not valid. Skipping ingestion.")
             continue
 
-        driver_info = session.get_driver(drv)
+        driver_result = session.get_driver(drv)
         driver_id = str(uuid.uuid4())
         driver_map[drv] = driver_id  # Map for later use
 
         # Check if driver already exists
-        existing_driver_by_number = find_in_table(
+        existing_driver_by_full_name = find_in_table(
             DRIVERS_TABLE,
-            year=session.event.EventDate.year,
-            number=driver_info["DriverNumber"],
-        )
-        existing_driver_by_ergast_id = find_in_table(
-            DRIVERS_TABLE,
-            year=session.event.EventDate.year,
-            ergast_id=driver_info["DriverId"],
+            full_name=driver_result["FullName"],
+            number=driver_result["DriverNumber"],
         )
 
-        if existing_driver_by_number and len(existing_driver_by_number) > 0:
-            driver_id = existing_driver_by_number[0]["id"]
+        if existing_driver_by_full_name and len(existing_driver_by_full_name) > 0:
+            driver_id = existing_driver_by_full_name[0]["id"]
             driver_map[drv] = driver_id
-            logger.debug(f"Driver with number {driver_info['DriverNumber']} already exists. Skipping ingestion.")
-        elif existing_driver_by_ergast_id and len(existing_driver_by_ergast_id) > 0:
-            driver_id = existing_driver_by_ergast_id[0]["id"]
-            driver_map[drv] = driver_id
-            logger.debug(f"Driver with id {driver_info['DriverId']} already exists. Skipping ingestion.")
+            logger.debug(f"Driver with number {driver_result['DriverNumber']} already exists. Skipping ingestion.")
         else:
             # Insert into 'drivers' table
-            logger.debug(f"Inserting driver data for {driver_info['FullName']} ...")
+            logger.debug(f"Inserting driver data for {driver_result['FullName']} ...")
             driver_data = Driver(
                 id=driver_id,
-                number=driver_info["DriverNumber"],
+                number=driver_result["DriverNumber"],
                 broadcast_name=None,
-                full_name=driver_info["FullName"],
+                full_name=driver_result["FullName"],
                 abbreviation=None,
-                ergast_id=driver_info["DriverId"] if driver_info["DriverId"] != "nan" else None,
-                first_name=driver_info["FirstName"],
-                last_name=driver_info["LastName"],
-                headshot_url=driver_info["HeadshotUrl"]
-                if driver_info["HeadshotUrl"] != "nan" and driver_info["HeadshotUrl"] != "None"
+                ergast_id=driver_result["DriverId"] if driver_result["DriverId"] != "nan" else None,
+                first_name=driver_result["FirstName"],
+                last_name=driver_result["LastName"],
+                headshot_url=driver_result["HeadshotUrl"]
+                if driver_result["HeadshotUrl"] != "nan" and driver_result["HeadshotUrl"] != "None"
                 else None,
-                country_code=driver_info["CountryCode"] if driver_info["CountryCode"] != "nan" else None,
+                country_code=driver_result["CountryCode"] if driver_result["CountryCode"] != "nan" else None,
                 date_of_birth=None,  # If available
                 nationality=None,  # If available
                 year=session.event.EventDate.year,
@@ -319,15 +310,15 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
                 and session.name == "Practice 1"
             ):
                 driver_data.broadcast_name = (
-                    driver_info["BroadcastName"] if driver_info["BroadcastName"] != "nan" else None
+                    driver_result["BroadcastName"] if driver_result["BroadcastName"] != "nan" else None
                 )
-                driver_data.abbreviation = driver_info["Abbreviation"]
+                driver_data.abbreviation = driver_result["Abbreviation"]
 
             insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
-            logger.debug(f"Driver data inserted for {driver_info['FullName']}")
+            logger.debug(f"Driver data inserted for {driver_result['FullName']}")
 
         # Insert into 'driver_sessions' table
-        logger.debug(f"Inserting driver session data for {driver_info['FullName']} ...")
+        logger.debug(f"Inserting driver session data for {driver_result['FullName']} ...")
         driver_session_id = str(uuid.uuid4())
         driver_session_data = DriverSession(
             id=driver_session_id,
@@ -336,7 +327,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             constructor_id=None,  # Will handle constructors next
         )
         insert_into_table(DRIVER_SESSIONS_TABLE, driver_session_data.model_dump())
-        logger.debug(f"Driver session data inserted for {driver_info['FullName']}")
+        logger.debug(f"Driver session data inserted for {driver_result['FullName']}")
         driver_session_map[drv] = driver_session_id
 
     return driver_map, driver_session_map
@@ -370,18 +361,9 @@ def insert_constructors(session: fastf1.core.Session):
             year=session.event.EventDate.year,
             name=constructor_name,
         )
-        existing_constructor_by_ergast_id = find_in_table(
-            CONSTRUCTORS_TABLE,
-            year=session.event.EventDate.year,
-            ergast_id=constructor_ergast_id,
-        )
-
         if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
             constructor_map[constructor_ergast_id] = existing_constructor_by_name[0]["id"]
             logger.debug(f"Constructor with name {constructor_name} already exists. Skipping ingestion.")
-        elif existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
-            constructor_map[constructor_ergast_id] = existing_constructor_by_ergast_id[0]["id"]
-            logger.debug(f"Constructor with id {constructor_ergast_id} already exists. Skipping ingestion.")
         else:
             constructor_map[constructor_ergast_id] = constructor_id
             constructor_data = Constructor(

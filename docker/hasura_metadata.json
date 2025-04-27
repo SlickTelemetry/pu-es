@@ -1,5 +1,5 @@
 {
-  "resource_version": 4,
+  "resource_version": 10,
   "metadata": {
     "version": 3,
     "sources": [
@@ -50,14 +50,6 @@
               "name": "constructor_standings",
               "schema": "public"
             },
-            "object_relationships": [
-              {
-                "name": "constructorByConstructorId",
-                "using": {
-                  "foreign_key_constraint_on": "constructor_id"
-                }
-              }
-            ],
             "select_permissions": [
               {
                 "role": "public",
@@ -84,18 +76,6 @@
               "schema": "public"
             },
             "array_relationships": [
-              {
-                "name": "constructor_standings",
-                "using": {
-                  "foreign_key_constraint_on": {
-                    "column": "constructor_id",
-                    "table": {
-                      "name": "constructor_standings",
-                      "schema": "public"
-                    }
-                  }
-                }
-              },
               {
                 "name": "driver_sessions",
                 "using": {
@@ -213,14 +193,6 @@
               "name": "driver_standings",
               "schema": "public"
             },
-            "object_relationships": [
-              {
-                "name": "driver",
-                "using": {
-                  "foreign_key_constraint_on": "driver_id"
-                }
-              }
-            ],
             "select_permissions": [
               {
                 "role": "public",
@@ -254,18 +226,6 @@
                     "column": "driver_id",
                     "table": {
                       "name": "driver_sessions",
-                      "schema": "public"
-                    }
-                  }
-                }
-              },
-              {
-                "name": "driver_standings",
-                "using": {
-                  "foreign_key_constraint_on": {
-                    "column": "driver_id",
-                    "table": {
-                      "name": "driver_standings",
                       "schema": "public"
                     }
                   }
