@@ -40,7 +40,7 @@ def sessions(
     cache_only: Annotated[
         bool,
         typer.Option(
-            "--cache-only", "-c", help="Populate FastF1 cache only", rich_help_panel="Customization and Utils"
+            "--cache-only", "-c", help="Populate FastF1 cache only.", rich_help_panel="Customization and Utils"
         ),
     ] = False,
     force_update: Annotated[
@@ -48,7 +48,7 @@ def sessions(
         typer.Option(
             "--force-update",
             "-f",
-            help="Force update FastF1 cache and database entries",
+            help="Force update FastF1 cache and database entries.",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -59,7 +59,7 @@ def sessions(
             "-d",
             help=(
                 "Drop telemetry, telemetry_sources and telemetry_car_status indexes "
-                "(and recreate after ingestion.) This option can be enabled for better "
+                "(and recreate after ingestion). This option can be enabled for better "
                 "ingestion performance."
             ),
             rich_help_panel="Customization and Utils",
@@ -105,7 +105,7 @@ def weekends(
     cache_only: Annotated[
         bool,
         typer.Option(
-            "--cache-only", "-c", help="Populate FastF1 cache only", rich_help_panel="Customization and Utils"
+            "--cache-only", "-c", help="Populate FastF1 cache only.", rich_help_panel="Customization and Utils"
         ),
     ] = False,
     force_update: Annotated[
@@ -113,7 +113,7 @@ def weekends(
         typer.Option(
             "--force-update",
             "-f",
-            help="Force update FastF1 cache and database entries",
+            help="Force update FastF1 cache and database entries.",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -124,7 +124,7 @@ def weekends(
             "-d",
             help=(
                 "Drop telemetry, telemetry_sources and telemetry_car_status indexes "
-                "(and recreate after ingestion.) This option can be enabled for better "
+                "(and recreate after ingestion). This option can be enabled for better "
                 "ingestion performance."
             ),
             rich_help_panel="Customization and Utils",
@@ -176,7 +176,7 @@ def seasons(
         typer.Option(
             "--force-update",
             "-f",
-            help="Force update FastF1 cache and database entries",
+            help="Force update FastF1 cache and database entries.",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -187,7 +187,7 @@ def seasons(
             "-d",
             help=(
                 "Drop telemetry, telemetry_sources and telemetry_car_status indexes "
-                "(and recreate after ingestion.) This option can be enabled for better "
+                "(and recreate after ingestion). This option can be enabled for better "
                 "ingestion performance."
             ),
             rich_help_panel="Customization and Utils",

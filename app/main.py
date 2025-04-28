@@ -205,8 +205,8 @@ def main(
 
                 # Insert telemetry data
                 if skip_telemetry_ingestion:
-                    # sleep for 1 second to avoid overwhelming the API
-                    time.sleep(1)
+                    # sleep to avoid overwhelming the FastF1 API (jolpica)
+                    time.sleep(2)
                 else:
                     insert_telemetry_data(session, driver_session_map)
 
