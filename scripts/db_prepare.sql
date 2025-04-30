@@ -369,5 +369,12 @@ CREATE TABLE "schedule" (
   "f1_api_support" BOOLEAN
 );
 
+ALTER TABLE "schedule" ADD FOREIGN KEY ("event_format") REFERENCES "event_format_choices" ("value");
+ALTER TABLE "schedule" ADD FOREIGN KEY ("session1") REFERENCES "session_name_choices" ("value");
+ALTER TABLE "schedule" ADD FOREIGN KEY ("session2") REFERENCES "session_name_choices" ("value");
+ALTER TABLE "schedule" ADD FOREIGN KEY ("session3") REFERENCES "session_name_choices" ("value");
+ALTER TABLE "schedule" ADD FOREIGN KEY ("session4") REFERENCES "session_name_choices" ("value");
+ALTER TABLE "schedule" ADD FOREIGN KEY ("session5") REFERENCES "session_name_choices" ("value");
+
 -- Disable the "pg_graphql" extension
 DROP extension IF EXISTS pg_graphql;

@@ -1,5 +1,5 @@
 {
-  "resource_version": 10,
+  "resource_version": 14,
   "metadata": {
     "version": 3,
     "sources": [
@@ -271,6 +271,18 @@
                     "column": "format",
                     "table": {
                       "name": "events",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "schedules",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "event_format",
+                    "table": {
+                      "name": "schedule",
                       "schema": "public"
                     }
                   }
@@ -601,6 +613,44 @@
               "name": "schedule",
               "schema": "public"
             },
+            "object_relationships": [
+              {
+                "name": "event_format_choice",
+                "using": {
+                  "foreign_key_constraint_on": "event_format"
+                }
+              },
+              {
+                "name": "sessionNameChoiceBySession2",
+                "using": {
+                  "foreign_key_constraint_on": "session2"
+                }
+              },
+              {
+                "name": "sessionNameChoiceBySession3",
+                "using": {
+                  "foreign_key_constraint_on": "session3"
+                }
+              },
+              {
+                "name": "sessionNameChoiceBySession4",
+                "using": {
+                  "foreign_key_constraint_on": "session4"
+                }
+              },
+              {
+                "name": "sessionNameChoiceBySession5",
+                "using": {
+                  "foreign_key_constraint_on": "session5"
+                }
+              },
+              {
+                "name": "session_name_choice",
+                "using": {
+                  "foreign_key_constraint_on": "session1"
+                }
+              }
+            ],
             "select_permissions": [
               {
                 "role": "public",
@@ -645,6 +695,66 @@
             },
             "is_enum": true,
             "array_relationships": [
+              {
+                "name": "schedules",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session1",
+                    "table": {
+                      "name": "schedule",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "schedulesBySession2",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session2",
+                    "table": {
+                      "name": "schedule",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "schedulesBySession3",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session3",
+                    "table": {
+                      "name": "schedule",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "schedulesBySession4",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session4",
+                    "table": {
+                      "name": "schedule",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "schedulesBySession5",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "session5",
+                    "table": {
+                      "name": "schedule",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
               {
                 "name": "sessions",
                 "using": {
