@@ -1,3 +1,9 @@
+## 0.11.15 (2025-05-03)
+
+### Refactor
+
+- **sql**: use context manager for cursor handling
+
 ## 0.11.14 (2025-04-26)
 
 ### Perf
