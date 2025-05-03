@@ -116,24 +116,20 @@ def _execute_sql_script(script_path: str) -> bool:
     Returns:
     - bool: True if the script was executed successfully, False otherwise.
     """
-    conn = None
-    cursor = None
-    try:
-        conn = DatabaseConnection.get_connection()
-        if conn is not None:
-            cursor = conn.cursor()
+
+    conn = DatabaseConnection.get_connection()
+    if conn is not None:
+        try:
             with open(script_path, "r", encoding="utf-8") as file:
                 script_content = file.read()
-            cursor.execute(sql.SQL(script_content))
-            conn.commit()
+            with conn.cursor() as cursor:
+                cursor.execute(sql.SQL(script_content))
+                conn.commit()
             return True
-    except (Exception, psycopg.DatabaseError) as error:
-        logger.error(f"Error: {error}")
-        return False
-    finally:
-        if cursor is not None:
-            cursor.close()
-        DatabaseConnection.close_connection()
+        except Exception as error:
+            DatabaseConnection.close_connection()
+            logger.error(f"Error: {error}")
+            return False
 
     return False
 
@@ -231,7 +227,6 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
 
     Raises:
     - Exception: If the bulk insert fails.
-
     """
 
     buffer = StringIO()
@@ -267,28 +262,26 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     buffer.seek(0)
 
     conn = DatabaseConnection.get_connection()
+    copy_sql = (
+        f"COPY {TELEMETRY_TABLE} ("
+        "id, date, session_time, time, source, driver_ahead, "
+        "distance_to_driver_ahead, distance, relative_distance, x, y, z, "
+        "status, speed, drs, rpm, gear, throttle, brake, driver_session_id"
+        ") FROM STDIN WITH (FORMAT text, DELIMITER E'\\t', NULL '\\N')"
+    )
     if conn is not None:
-        cursor = conn.cursor()
         try:
-            # Specify the columns in the order they appear in the buffer
-            copy_sql = (
-                f"COPY {TELEMETRY_TABLE} ("
-                "id, date, session_time, time, source, driver_ahead, "
-                "distance_to_driver_ahead, distance, relative_distance, x, y, z, "
-                "status, speed, drs, rpm, gear, throttle, brake, driver_session_id"
-                ") FROM STDIN WITH (FORMAT text, DELIMITER E'\\t', NULL '\\N')"
-            )
-            with cursor.copy(copy_sql) as copy:
-                copy.write(buffer.read())
-            conn.commit()
+            with conn.cursor() as cursor:
+                # Specify the columns in the order they appear in the buffer
+                with cursor.copy(copy_sql) as copy:
+                    copy.write(buffer.read())
+                conn.commit()
         except Exception as e:
             if conn is not None:
                 conn.rollback()
+            DatabaseConnection.close_connection()
             logger.error(f"Telemetry bulk insert failed: {e}")
             raise e
-        finally:
-            if cursor is not None:
-                cursor.close()
 
 
 def delete_session_data(session_id: str):
@@ -305,57 +298,50 @@ def delete_session_data(session_id: str):
     - psycopg2.DatabaseError: If there is an error with the database operation.
     """
 
-    conn = None
-    cursor = None
-    try:
-        # Establish a connection to the database
-        conn = DatabaseConnection.get_connection()
-        if conn is not None:
-            cursor = conn.cursor()
+    conn = DatabaseConnection.get_connection()
+    if conn is not None:
+        try:
+            with conn.cursor() as cursor:
+                # Fetch driver_session_id for the given session_id
+                cursor.execute("SELECT id FROM driver_sessions WHERE session_id = %s", (session_id,))
+                driver_session_ids = [row[0] for row in cursor.fetchall()]
 
-            # Fetch driver_session_id for the given session_id
-            cursor.execute("SELECT id FROM driver_sessions WHERE session_id = %s", (session_id,))
-            driver_session_ids = [row[0] for row in cursor.fetchall()]
+                # Define the tables and their dependencies
+                dependent_tables = [
+                    ("track_status", "session_id"),
+                    ("race_control_messages", "session_id"),
+                    ("weather_data", "session_id"),
+                    ("telemetry", "driver_session_id"),
+                    ("laps", "driver_session_id"),
+                    ("results", "driver_session_id"),
+                    ("driver_sessions", "session_id"),
+                ]
 
-            # Define the tables and their dependencies
-            dependent_tables = [
-                ("track_status", "session_id"),
-                ("race_control_messages", "session_id"),
-                ("weather_data", "session_id"),
-                ("telemetry", "driver_session_id"),
-                ("laps", "driver_session_id"),
-                ("results", "driver_session_id"),
-                ("driver_sessions", "session_id"),
-            ]
-
-            # Delete entries in dependent tables
-            for table, column in dependent_tables:
-                if column == "driver_session_id":
-                    for driver_session_id in driver_session_ids:
+                # Delete entries in dependent tables
+                for table, column in dependent_tables:
+                    if column == "driver_session_id":
+                        for driver_session_id in driver_session_ids:
+                            query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
+                                sql.Identifier(table), sql.Identifier(column)
+                            )
+                            cursor.execute(query, (driver_session_id,))
+                    else:
                         query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
                             sql.Identifier(table), sql.Identifier(column)
                         )
-                        cursor.execute(query, (driver_session_id,))
-                else:
-                    query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
-                        sql.Identifier(table), sql.Identifier(column)
-                    )
-                    cursor.execute(query, (session_id,))
+                        cursor.execute(query, (session_id,))
 
-            # Delete the session itself
-            cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
+                # Delete the session itself
+                cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
 
-            # Commit the transaction
-            conn.commit()
+                # Commit the transaction
+                conn.commit()
 
-    except (Exception, psycopg.DatabaseError) as error:
-        logger.error(f"Error: {error}")
-        if conn is not None:
-            conn.rollback()
-    finally:
-        if cursor is not None:
-            cursor.close()
-        DatabaseConnection.close_connection()
+        except Exception as error:
+            if conn is not None:
+                conn.rollback()
+            DatabaseConnection.close_connection()
+            logger.error(f"Error: {error}")
 
 
 # endregion SQL
