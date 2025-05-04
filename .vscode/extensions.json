@@ -1,7 +1,8 @@
 {
   "recommendations": [
     "aaron-bond.better-comments",
-    "ms-azuretools.vscode-docker",
+    "ms-azuretools.vscode-containers",
+    "docker.docker",
     "tamasfe.even-better-toml",
     "kisstkondoros.vscode-gutter-preview",
     "ms-toolsai.jupyter",
