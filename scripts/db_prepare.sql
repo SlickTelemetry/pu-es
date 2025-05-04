@@ -138,7 +138,6 @@ CREATE TABLE "drivers" (
   "broadcast_name" TEXT,
   "full_name" TEXT,
   "abbreviation" TEXT,
-  -- "ergast_id" TEXT UNIQUE,
   "ergast_id" TEXT,
   "first_name" TEXT,
   "last_name" TEXT,
@@ -149,11 +148,12 @@ CREATE TABLE "drivers" (
   "year" INTEGER
 );
 
+ALTER TABLE "drivers" ADD CONSTRAINT "drivers_full_name_year_unique" UNIQUE ("full_name", "year");
+
 CREATE TABLE "constructors" (
   "id" TEXT PRIMARY KEY,
   "name" TEXT,
   "color" TEXT,
-  -- "ergast_id" TEXT UNIQUE,
   "ergast_id" TEXT,
   "start_year" INTEGER,
   "engine" TEXT,
@@ -326,8 +326,6 @@ CREATE TABLE "driver_standings" (
   "driver_id" TEXT
 );
 
--- ALTER TABLE "driver_standings" ADD FOREIGN KEY ("driver_id") REFERENCES "drivers" ("ergast_id");
-
 CREATE TABLE "constructor_standings" (
   "id" TEXT PRIMARY KEY,
   "position" INTEGER,
@@ -338,8 +336,6 @@ CREATE TABLE "constructor_standings" (
   "round" INTEGER,
   "constructor_id" TEXT
 );
-
--- ALTER TABLE "constructor_standings" ADD FOREIGN KEY ("constructor_id") REFERENCES "constructors" ("ergast_id");
 
 CREATE TABLE "schedule" (
   "id" TEXT PRIMARY KEY,

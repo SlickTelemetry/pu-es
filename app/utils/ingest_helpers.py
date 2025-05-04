@@ -4,7 +4,6 @@ import uuid
 
 import fastf1
 import fastf1.core
-import fastf1.ergast
 import pandas as pd
 from fastf1.ergast import Ergast
 from loguru import logger
@@ -51,6 +50,7 @@ from .utils import (
     find_in_table,
     insert_into_table,
     update_table,
+    upsert_driver,
     upsert_into_table,
     validate_float,
 )
@@ -273,49 +273,46 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         # Check if driver already exists
         existing_driver_by_full_name = find_in_table(
             DRIVERS_TABLE,
+            year=session.event.EventDate.year,
             full_name=driver_result["FullName"],
+        )
+        if existing_driver_by_full_name and len(existing_driver_by_full_name) > 0:
+            existing_driver_by_full_name = [Driver(**d) for d in existing_driver_by_full_name]
+            driver_id = existing_driver_by_full_name[0].id
+            driver_map[drv] = driver_id
+
+        # Insert into 'drivers' table
+        logger.debug(f"Inserting driver data for {driver_result['FullName']} ...")
+        driver_data = Driver(
+            id=driver_id,
             number=driver_result["DriverNumber"],
+            broadcast_name=None,
+            full_name=driver_result["FullName"],
+            abbreviation=None,
+            ergast_id=driver_result["DriverId"] if driver_result["DriverId"] != "nan" else None,
+            first_name=driver_result["FirstName"],
+            last_name=driver_result["LastName"],
+            headshot_url=driver_result["HeadshotUrl"]
+            if driver_result["HeadshotUrl"] != "nan" and driver_result["HeadshotUrl"] != "None"
+            else None,
+            country_code=driver_result["CountryCode"] if driver_result["CountryCode"] != "nan" else None,
+            date_of_birth=None,  # If available
+            nationality=None,  # If available
+            year=session.event.EventDate.year,
         )
 
-        if existing_driver_by_full_name and len(existing_driver_by_full_name) > 0:
-            driver_id = existing_driver_by_full_name[0]["id"]
-            driver_map[drv] = driver_id
-            logger.debug(f"Driver with number {driver_result['DriverNumber']} already exists. Skipping ingestion.")
-        else:
-            # Insert into 'drivers' table
-            logger.debug(f"Inserting driver data for {driver_result['FullName']} ...")
-            driver_data = Driver(
-                id=driver_id,
-                number=driver_result["DriverNumber"],
-                broadcast_name=None,
-                full_name=driver_result["FullName"],
-                abbreviation=None,
-                ergast_id=driver_result["DriverId"] if driver_result["DriverId"] != "nan" else None,
-                first_name=driver_result["FirstName"],
-                last_name=driver_result["LastName"],
-                headshot_url=driver_result["HeadshotUrl"]
-                if driver_result["HeadshotUrl"] != "nan" and driver_result["HeadshotUrl"] != "None"
-                else None,
-                country_code=driver_result["CountryCode"] if driver_result["CountryCode"] != "nan" else None,
-                date_of_birth=None,  # If available
-                nationality=None,  # If available
-                year=session.event.EventDate.year,
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-76
+        # Don't use broadcast name and abbreviation for year 2023 gp 11 session 1
+        if not (
+            session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1"
+        ):
+            driver_data.broadcast_name = (
+                driver_result["BroadcastName"] if driver_result["BroadcastName"] != "nan" else None
             )
+            driver_data.abbreviation = driver_result["Abbreviation"]
 
-            # https://slicktelemetry.youtrack.cloud/issue/PUES-76
-            # Don't use broadcast name and abbreviation for year 2023 gp 11 session 1
-            if not (
-                session.event.EventDate.year == 2023
-                and session.event.RoundNumber == 11
-                and session.name == "Practice 1"
-            ):
-                driver_data.broadcast_name = (
-                    driver_result["BroadcastName"] if driver_result["BroadcastName"] != "nan" else None
-                )
-                driver_data.abbreviation = driver_result["Abbreviation"]
-
-            insert_into_table(DRIVERS_TABLE, driver_data.model_dump())
-            logger.debug(f"Driver data inserted for {driver_result['FullName']}")
+        upsert_driver(driver_data)
+        logger.debug(f"Driver data inserted for {driver_result['FullName']}")
 
         # Insert into 'driver_sessions' table
         logger.debug(f"Inserting driver session data for {driver_result['FullName']} ...")
@@ -356,6 +353,7 @@ def insert_constructors(session: fastf1.core.Session):
         constructor_name = constructor_row.get("TeamName", None)
         color = constructor_row.get("TeamColor", None)
 
+        # Check if constructor already exists
         existing_constructor_by_name = find_in_table(
             CONSTRUCTORS_TABLE,
             year=session.event.EventDate.year,

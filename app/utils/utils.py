@@ -9,6 +9,7 @@ import typer
 from loguru import logger
 from psycopg import sql
 
+from app.models import Driver
 from app.utils.constants import TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 
@@ -262,7 +263,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     buffer.seek(0)
 
     conn = DatabaseConnection.get_connection()
-    copy_sql = (
+    COPY_SQL = (
         f"COPY {TELEMETRY_TABLE} ("
         "id, date, session_time, time, source, driver_ahead, "
         "distance_to_driver_ahead, distance, relative_distance, x, y, z, "
@@ -273,7 +274,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
         try:
             with conn.cursor() as cursor:
                 # Specify the columns in the order they appear in the buffer
-                with cursor.copy(copy_sql) as copy:
+                with cursor.copy(COPY_SQL) as copy:
                     copy.write(buffer.read())
                 conn.commit()
         except Exception as e:
@@ -342,6 +343,52 @@ def delete_session_data(session_id: str):
                 conn.rollback()
             DatabaseConnection.close_connection()
             logger.error(f"Error: {error}")
+
+
+def upsert_driver(driver_data: Driver):
+    """ """
+
+    conn = DatabaseConnection.get_connection()
+    MERGE_DRIVER_SQL = """
+MERGE INTO drivers d
+USING (
+    VALUES 
+        (%s, %s, %s, %s, %s, %s, 
+         %s, %s, %s, %s, %s, %s, %s)
+) AS new_data(id, number, broadcast_name, full_name, abbreviation, ergast_id, 
+              first_name, last_name, headshot_url, country_code, date_of_birth, nationality, year)
+ON d.full_name = new_data.full_name AND d.year = new_data.year
+WHEN MATCHED THEN
+    UPDATE SET
+        number = COALESCE(new_data.number, d.number),
+        broadcast_name = COALESCE(new_data.broadcast_name, d.broadcast_name),
+        abbreviation = COALESCE(new_data.abbreviation, d.abbreviation),
+        ergast_id = COALESCE(new_data.ergast_id, d.ergast_id),
+        first_name = COALESCE(new_data.first_name, d.first_name),
+        last_name = COALESCE(new_data.last_name, d.last_name),
+        headshot_url = COALESCE(new_data.headshot_url, d.headshot_url),
+        country_code = COALESCE(new_data.country_code, d.country_code),
+        date_of_birth = COALESCE(new_data.date_of_birth, d.date_of_birth),
+        nationality = COALESCE(new_data.nationality, d.nationality)
+WHEN NOT MATCHED THEN
+    INSERT (id, number, broadcast_name, full_name, abbreviation, ergast_id, 
+            first_name, last_name, headshot_url, country_code, date_of_birth, nationality, year)
+    VALUES (new_data.id, new_data.number, new_data.broadcast_name, new_data.full_name, 
+            new_data.abbreviation, new_data.ergast_id, new_data.first_name, new_data.last_name, 
+            new_data.headshot_url, new_data.country_code, new_data.date_of_birth, new_data.nationality, new_data.year);
+"""
+    if conn is not None:
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    MERGE_DRIVER_SQL,
+                    driver_data.to_merge_values(),
+                )
+                conn.commit()
+        except Exception as error:
+            logger.error(f"Error: {error}")
+            if conn is not None:
+                conn.rollback()
 
 
 # endregion SQL
@@ -469,6 +516,7 @@ def update_table(table_name: str, data: dict, **kwargs):
 
 
 # endregion supabase
+
 
 # region fastf1
 

@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Tuple
 
 from pydantic import BaseModel, Field
 
@@ -42,6 +42,27 @@ class Driver(BaseModel):
     date_of_birth: Optional[str]
     nationality: Optional[str]
     year: int
+
+    def to_merge_values(self) -> Tuple:
+        """
+        Returns values in the correct order for the MERGE SQL statement.
+        """
+
+        return (
+            self.id,
+            self.number,
+            self.broadcast_name,
+            self.full_name,
+            self.abbreviation,
+            self.ergast_id,
+            self.first_name,
+            self.last_name,
+            self.headshot_url,
+            self.country_code,
+            self.date_of_birth,
+            self.nationality,
+            self.year,
+        )
 
 
 class Constructor(BaseModel):
