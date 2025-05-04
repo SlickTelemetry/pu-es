@@ -97,6 +97,19 @@ def delete_directory(directory_path: str) -> bool:
         return False
 
 
+def sanitize_session_name(val):
+    return str(val).strip().replace(" ", "_") if pd.notnull(val) and str(val).strip() != "" else None
+
+
+def sanitize_session_date(val):
+    if pd.isnull(val):
+        return None
+    try:
+        return val.to_pydatetime().isoformat()
+    except Exception:
+        return None
+
+
 # endregion general utilities
 
 

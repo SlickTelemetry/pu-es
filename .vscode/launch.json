@@ -27,6 +27,14 @@
       "program": "${workspaceFolder}/cli.py",
       "console": "integratedTerminal",
       "args": ["seasons", "2024"]
+    },
+    {
+      "name": "debug schedule",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/cli.py",
+      "console": "integratedTerminal",
+      "args": ["event-schedule", "2020"]
     }
   ]
 }

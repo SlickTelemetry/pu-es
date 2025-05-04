@@ -238,19 +238,19 @@ class Schedule(BaseModel):
     event_name: str
     event_date: str
     event_format: str
-    session1: str
-    session1_date: str
-    session1_date_utc: str
-    session2: str
-    session2_date: str
-    session2_date_utc: str
-    session3: str
-    session3_date: str
-    session3_date_utc: str
-    session4: str
-    session4_date: str
-    session4_date_utc: str
-    session5: str
-    session5_date: str
-    session5_date_utc: str
+    session1: Optional[str]
+    session1_date: Optional[str]
+    session1_date_utc: Optional[str]
+    session2: Optional[str]
+    session2_date: Optional[str]
+    session2_date_utc: Optional[str]
+    session3: Optional[str]
+    session3_date: Optional[str]
+    session3_date_utc: Optional[str]
+    session4: Optional[str]
+    session4_date: Optional[str]
+    session4_date_utc: Optional[str]
+    session5: Optional[str]
+    session5_date: Optional[str]
+    session5_date_utc: Optional[str]
     f1_api_support: bool
