@@ -215,6 +215,7 @@ class DriverStanding(BaseModel):
     season: int
     round: int
     driver_id: str
+    driver_full_name: str
 
 
 class ConstructorStanding(BaseModel):

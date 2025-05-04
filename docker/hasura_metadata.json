@@ -1,5 +1,5 @@
 {
-  "resource_version": 14,
+  "resource_version": 15,
   "metadata": {
     "version": 3,
     "sources": [
@@ -50,6 +50,24 @@
               "name": "constructor_standings",
               "schema": "public"
             },
+            "object_relationships": [
+              {
+                "name": "constructorByConstructorIdSeason",
+                "using": {
+                  "manual_configuration": {
+                    "column_mapping": {
+                      "constructor_id": "ergast_id",
+                      "season": "year"
+                    },
+                    "insertion_order": null,
+                    "remote_table": {
+                      "name": "constructors",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ],
             "select_permissions": [
               {
                 "role": "public",
@@ -76,6 +94,22 @@
               "schema": "public"
             },
             "array_relationships": [
+              {
+                "name": "constructor_standings",
+                "using": {
+                  "manual_configuration": {
+                    "column_mapping": {
+                      "ergast_id": "constructor_id",
+                      "year": "season"
+                    },
+                    "insertion_order": null,
+                    "remote_table": {
+                      "name": "constructor_standings",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
               {
                 "name": "driver_sessions",
                 "using": {
@@ -193,6 +227,24 @@
               "name": "driver_standings",
               "schema": "public"
             },
+            "object_relationships": [
+              {
+                "name": "driver",
+                "using": {
+                  "manual_configuration": {
+                    "column_mapping": {
+                      "driver_full_name": "full_name",
+                      "season": "year"
+                    },
+                    "insertion_order": null,
+                    "remote_table": {
+                      "name": "drivers",
+                      "schema": "public"
+                    }
+                  }
+                }
+              }
+            ],
             "select_permissions": [
               {
                 "role": "public",
@@ -226,6 +278,22 @@
                     "column": "driver_id",
                     "table": {
                       "name": "driver_sessions",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "driver_standings",
+                "using": {
+                  "manual_configuration": {
+                    "column_mapping": {
+                      "full_name": "driver_full_name",
+                      "year": "season"
+                    },
+                    "insertion_order": null,
+                    "remote_table": {
+                      "name": "driver_standings",
                       "schema": "public"
                     }
                   }

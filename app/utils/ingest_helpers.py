@@ -536,6 +536,7 @@ def insert_standings(year: int, grand_prix: int):
                     season=year,
                     round=grand_prix,
                     driver_id=driver_id,
+                    driver_full_name=driver["givenName"] + " " + driver["familyName"],
                 )
 
                 try:

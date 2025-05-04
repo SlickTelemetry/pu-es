@@ -161,6 +161,8 @@ CREATE TABLE "constructors" (
   "year" INTEGER
 );
 
+ALTER TABLE "constructors" ADD CONSTRAINT "constructors_ergast_id_year_unique" UNIQUE ("ergast_id", "year");
+
 -- 3. Create Dependent Tables
 CREATE TABLE "sessions" (
   "id" TEXT PRIMARY KEY,
@@ -323,8 +325,14 @@ CREATE TABLE "driver_standings" (
   "wins" INTEGER,
   "season" INTEGER,
   "round" INTEGER,
-  "driver_id" TEXT
+  "driver_id" TEXT,
+  "driver_full_name" TEXT
 );
+
+ALTER TABLE "driver_standings"
+  ADD CONSTRAINT "driver_standings_full_name_season_fkey"
+  FOREIGN KEY ("driver_full_name", "season")
+  REFERENCES "drivers" ("full_name", "year");
 
 CREATE TABLE "constructor_standings" (
   "id" TEXT PRIMARY KEY,
@@ -336,6 +344,11 @@ CREATE TABLE "constructor_standings" (
   "round" INTEGER,
   "constructor_id" TEXT
 );
+
+ALTER TABLE "constructor_standings"
+  ADD CONSTRAINT "constructor_standings_id_season_fkey"
+  FOREIGN KEY ("constructor_id", "season")
+  REFERENCES "constructors" ("ergast_id", "year");
 
 CREATE TABLE "schedule" (
   "id" TEXT PRIMARY KEY,
