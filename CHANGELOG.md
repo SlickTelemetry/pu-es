@@ -1,3 +1,9 @@
+## 0.11.17 (2025-05-04)
+
+### Fix
+
+- **schedule**: handle NaT and empty str
+
 ## 0.11.16 (2025-05-04)
 
 ### Refactor
