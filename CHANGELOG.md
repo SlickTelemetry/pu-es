@@ -1,3 +1,9 @@
+## 0.11.16 (2025-05-04)
+
+### Refactor
+
+- **drivers**: PUES-65 upsert drivers by year and full name
+
 ## 0.11.15 (2025-05-03)
 
 ### Refactor
