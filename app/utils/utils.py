@@ -1,10 +1,10 @@
 import math
+import unicodedata
 from io import StringIO
 from typing import List, Union
 
 import fastf1
 import pandas as pd
-import psycopg
 import typer
 from loguru import logger
 from psycopg import sql
@@ -108,6 +108,21 @@ def sanitize_session_date(val):
         return val.to_pydatetime().isoformat()
     except Exception:
         return None
+
+
+def remove_accents(input_str: str) -> str:
+    """
+    Remove accents from a string.
+
+    Args:
+    - input_str (str): The input string from which accents will be removed.
+
+    Returns:
+    - str: The input string with accents removed.
+    """
+
+    nfkd_form = unicodedata.normalize("NFKD", input_str)
+    return "".join([c for c in nfkd_form if not unicodedata.combining(c)])
 
 
 # endregion general utilities

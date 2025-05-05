@@ -49,6 +49,7 @@ from .utils import (
     convert_to_milliseconds,
     find_in_table,
     insert_into_table,
+    remove_accents,
     sanitize_session_date,
     sanitize_session_name,
     update_table,
@@ -114,25 +115,27 @@ def insert_event_data(session: fastf1.core.Session):
     existing_event = find_in_table(EVENTS_TABLE, date=date_str)
 
     if existing_event and len(existing_event) > 0:
-        logger.debug(f"Event data for {session.event['OfficialEventName']} already exists. Skipping ingestion.")
+        logger.debug(
+            f"Event data for {remove_accents(str(session.event['OfficialEventName']))} already exists. Skipping ingestion."  # noqa: E501
+        )
 
         return str(existing_event[0]["id"])
     else:
-        logger.info(f"Inserting event data for {session.event['OfficialEventName']} ...")
+        logger.info(f"Inserting event data for {remove_accents(str(session.event['OfficialEventName']))} ...")
         event_data = Event(
             id=event_id,
             round_number=int(session.event["RoundNumber"]),
             country=session.event["Country"],
             location=session.event["Location"],
-            official_name=session.event["OfficialEventName"],
-            name=session.event["EventName"],
+            official_name=remove_accents(str(session.event["OfficialEventName"])),
+            name=remove_accents(str(session.event["EventName"])),
             date=date_str,
             year=year,
             format=session.event["EventFormat"],
             f1_api_support=session.event["F1ApiSupport"],
         )
         insert_into_table(EVENTS_TABLE, event_data.model_dump())
-        logger.info(f"Event data inserted for {session.event['OfficialEventName']}")
+        logger.info(f"Event data inserted for {remove_accents(str(session.event['OfficialEventName']))}")
 
         return event_id
 
@@ -276,7 +279,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         existing_driver_by_full_name = find_in_table(
             DRIVERS_TABLE,
             year=session.event.EventDate.year,
-            full_name=driver_result["FullName"],
+            full_name=remove_accents(str(driver_result["FullName"])),
         )
         if existing_driver_by_full_name and len(existing_driver_by_full_name) > 0:
             existing_driver_by_full_name = [Driver(**d) for d in existing_driver_by_full_name]
@@ -284,16 +287,16 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             driver_map[drv] = driver_id
 
         # Insert into 'drivers' table
-        logger.debug(f"Inserting driver data for {driver_result['FullName']} ...")
+        logger.debug(f"Inserting driver data for {remove_accents(str(driver_result['FullName']))} ...")
         driver_data = Driver(
             id=driver_id,
             number=driver_result["DriverNumber"],
             broadcast_name=None,
-            full_name=driver_result["FullName"],
+            full_name=remove_accents(str(driver_result["FullName"])),
             abbreviation=None,
             ergast_id=driver_result["DriverId"] if driver_result["DriverId"] != "nan" else None,
-            first_name=driver_result["FirstName"],
-            last_name=driver_result["LastName"],
+            first_name=remove_accents(str(driver_result["FirstName"])),
+            last_name=remove_accents(str(driver_result["LastName"])),
             headshot_url=driver_result["HeadshotUrl"]
             if driver_result["HeadshotUrl"] != "nan" and driver_result["HeadshotUrl"] != "None"
             else None,
@@ -314,10 +317,10 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             driver_data.abbreviation = driver_result["Abbreviation"]
 
         upsert_driver(driver_data)
-        logger.debug(f"Driver data inserted for {driver_result['FullName']}")
+        logger.debug(f"Driver data inserted for {remove_accents(str(driver_result['FullName']))}")
 
         # Insert into 'driver_sessions' table
-        logger.debug(f"Inserting driver session data for {driver_result['FullName']} ...")
+        logger.debug(f"Inserting driver session data for {remove_accents(str(driver_result['FullName']))} ...")
         driver_session_id = str(uuid.uuid4())
         driver_session_data = DriverSession(
             id=driver_session_id,
@@ -326,7 +329,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             constructor_id=None,  # Will handle constructors next
         )
         insert_into_table(DRIVER_SESSIONS_TABLE, driver_session_data.model_dump())
-        logger.debug(f"Driver session data inserted for {driver_result['FullName']}")
+        logger.debug(f"Driver session data inserted for {remove_accents(str(driver_result['FullName']))}")
         driver_session_map[drv] = driver_session_id
 
     return driver_map, driver_session_map
@@ -359,16 +362,18 @@ def insert_constructors(session: fastf1.core.Session):
         existing_constructor_by_name = find_in_table(
             CONSTRUCTORS_TABLE,
             year=session.event.EventDate.year,
-            name=constructor_name,
+            name=remove_accents(str(constructor_name)),
         )
         if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
             constructor_map[constructor_ergast_id] = existing_constructor_by_name[0]["id"]
-            logger.debug(f"Constructor with name {constructor_name} already exists. Skipping ingestion.")
+            logger.debug(
+                f"Constructor with name {remove_accents(str(constructor_name))} already exists. Skipping ingestion."
+            )
         else:
             constructor_map[constructor_ergast_id] = constructor_id
             constructor_data = Constructor(
                 id=constructor_id,
-                name=constructor_name,
+                name=remove_accents(str(constructor_name)),
                 color=color,
                 ergast_id=constructor_ergast_id,
                 start_year=None,
@@ -428,7 +433,9 @@ def update_driver_sessions_with_constructor(
             driver_id = driver_map[drv]
             constructor_ergast_id = driver_info["TeamId"]
             if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
-                logger.warning(f"No constructor data available for driver {driver_info['FullName']}. Skipping.")
+                logger.warning(
+                    f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
+                )
                 continue
             constructor_id = constructor_map[constructor_ergast_id]
 
@@ -526,6 +533,7 @@ def insert_standings(year: int, grand_prix: int):
             for driver_standing in driver_season_data["DriverStandings"]:
                 driver = driver_standing["Driver"]
                 driver_id = driver["driverId"]
+                driver_full_name = driver["givenName"] + " " + driver["familyName"]
 
                 driver_standing = DriverStanding(
                     id=str(uuid.uuid4()),
@@ -536,7 +544,7 @@ def insert_standings(year: int, grand_prix: int):
                     season=year,
                     round=grand_prix,
                     driver_id=driver_id,
-                    driver_full_name=driver["givenName"] + " " + driver["familyName"],
+                    driver_full_name=remove_accents(str(driver_full_name)),
                 )
 
                 try:
@@ -926,9 +934,9 @@ def insert_event_schedule(years: list[int]) -> bool:
                 year=year,
                 country=event["Country"],
                 location=event["Location"],
-                official_event_name=event["OfficialEventName"],
+                official_event_name=remove_accents(str(event["OfficialEventName"])),
                 event_date=event["EventDate"].to_pydatetime().isoformat(),
-                event_name=event["EventName"],
+                event_name=remove_accents(str(event["EventName"])),
                 event_format=event["EventFormat"],
                 session1=sanitize_session_name(event["Session1"]),
                 session1_date=sanitize_session_date(event["Session1Date"]),
