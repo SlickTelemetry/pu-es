@@ -1,3 +1,10 @@
+## 0.11.18 (2025-05-06)
+
+### Fix
+
+- **standings**: PUES-79 constructor standings to reference ergast id
+- **standings**: PUES-79 reference driver and constructor table
+
 ## 0.11.17 (2025-05-04)
 
 ### Fix
