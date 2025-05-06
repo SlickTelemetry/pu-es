@@ -359,13 +359,13 @@ def insert_constructors(session: fastf1.core.Session):
         color = constructor_row.get("TeamColor", None)
 
         # Check if constructor already exists
-        existing_constructor_by_name = find_in_table(
+        existing_constructor_by_ergast_id = find_in_table(
             CONSTRUCTORS_TABLE,
             year=session.event.EventDate.year,
-            name=remove_accents(str(constructor_name)),
+            ergast_id=constructor_ergast_id,
         )
-        if existing_constructor_by_name and len(existing_constructor_by_name) > 0:
-            constructor_map[constructor_ergast_id] = existing_constructor_by_name[0]["id"]
+        if existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
+            constructor_map[constructor_ergast_id] = existing_constructor_by_ergast_id[0]["id"]
             logger.debug(
                 f"Constructor with name {remove_accents(str(constructor_name))} already exists. Skipping ingestion."
             )
