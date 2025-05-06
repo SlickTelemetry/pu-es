@@ -125,8 +125,8 @@ def insert_event_data(session: fastf1.core.Session):
         event_data = Event(
             id=event_id,
             round_number=int(session.event["RoundNumber"]),
-            country=session.event["Country"],
-            location=session.event["Location"],
+            country=remove_accents(str(session.event["Country"])),
+            location=remove_accents(str(session.event["Location"])),
             official_name=remove_accents(str(session.event["OfficialEventName"])),
             name=remove_accents(str(session.event["EventName"])),
             date=date_str,
@@ -162,7 +162,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
 
         return str(existing_circuit[0]["id"])
     else:
-        logger.info(f"Inserting circuit data for {session.event['Location']} ...")
+        logger.info(f"Inserting circuit data for {remove_accents(str(session.event['Location']))} ...")
 
         latitude = None
         longitude = None
@@ -179,14 +179,14 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
-            name=session.event["Location"],
-            country=session.event["Country"],
-            location=session.event["Location"],
+            name=remove_accents(str(session.event["Location"])),
+            country=remove_accents(str(session.event["Country"])),
+            location=remove_accents(str(session.event["Location"])),
             latitude=latitude,
             longitude=longitude,
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
-        logger.info(f"Circuit data inserted for {session.event['Location']}")
+        logger.info(f"Circuit data inserted for {remove_accents(str(session.event['Location']))}")
 
         return circuit_id
 
@@ -932,8 +932,8 @@ def insert_event_schedule(years: list[int]) -> bool:
                 id=event_id,
                 round_number=int(event["RoundNumber"]),
                 year=year,
-                country=event["Country"],
-                location=event["Location"],
+                country=remove_accents(str(event["Country"])),
+                location=remove_accents(str(event["Location"])),
                 official_event_name=remove_accents(str(event["OfficialEventName"])),
                 event_date=event["EventDate"].to_pydatetime().isoformat(),
                 event_name=remove_accents(str(event["EventName"])),
