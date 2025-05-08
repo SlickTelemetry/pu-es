@@ -75,7 +75,7 @@ def delete_directory(directory_path: str) -> bool:
     Deletes the specified directory and all its contents.
 
     Args:
-    - directory_path (str): The path to the directory to be deleted.
+    - directory_path: The path to the directory to be deleted.
 
     Returns:
     - bool: True if the directory was successfully deleted, False otherwise.
@@ -98,10 +98,30 @@ def delete_directory(directory_path: str) -> bool:
 
 
 def sanitize_session_name(val):
+    """
+    Sanitizes a session name by replacing spaces with underscores and stripping leading/trailing whitespace.
+
+    Args:
+    - val: The session name to be sanitized.
+
+    Returns:
+    - str: The sanitized session name, or None if the input is NaN or empty.
+    """
+
     return str(val).strip().replace(" ", "_") if pd.notnull(val) and str(val).strip() != "" else None
 
 
 def sanitize_session_date(val):
+    """
+    Converts a pandas Timestamp to an ISO 8601 formatted string.
+
+    Args:
+    - val: The pandas Timestamp to be converted.
+
+    Returns:
+    - str: The ISO 8601 formatted string, or None if the input is NaT.
+    """
+
     if pd.isnull(val):
         return None
     try:
@@ -115,7 +135,7 @@ def remove_accents(input_str: str) -> str:
     Remove accents from a string.
 
     Args:
-    - input_str (str): The input string from which accents will be removed.
+    - input_str: The input string from which accents will be removed.
 
     Returns:
     - str: The input string with accents removed.
@@ -140,7 +160,7 @@ def _execute_sql_script(script_path: str) -> bool:
     and closed after execution.
 
     Args:
-    - script_path (str): The file path to the SQL script to be executed.
+    - script_path: The file path to the SQL script to be executed.
 
     Returns:
     - bool: True if the script was executed successfully, False otherwise.
@@ -374,7 +394,18 @@ def delete_session_data(session_id: str):
 
 
 def upsert_driver(driver_data: Driver):
-    """ """
+    """
+    Upsert driver data into the database.
+    This function merges the provided driver data into the 'drivers' table.
+    If a driver with the same full name and year already exists, it updates the existing record.
+    Otherwise, it inserts a new record.
+
+    Args:
+    - driver_data: An instance of the Driver class containing driver data.
+
+    Raises:
+    - Exception: If there is an error during the upsert operation.
+    """
 
     conn = DatabaseConnection.get_connection()
     MERGE_DRIVER_SQL = """

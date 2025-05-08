@@ -711,6 +711,17 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
 
 
 def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict):
+    """
+    Insert telemetry data into the database.
+
+    Args:
+    - session: The session object containing telemetry data.
+    - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
+
+    Raises:
+    - Exception: If there is an error while inserting telemetry data.
+    """
+
     all_laps = session.laps
     if all_laps.empty:
         logger.warning("No lap data found for any driver.")
