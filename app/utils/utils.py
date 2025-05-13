@@ -1,5 +1,6 @@
 import math
 import unicodedata
+from datetime import timezone
 from io import StringIO
 from typing import List, Union
 
@@ -111,21 +112,27 @@ def sanitize_session_name(val):
     return str(val).strip().replace(" ", "_") if pd.notnull(val) and str(val).strip() != "" else None
 
 
-def sanitize_session_date(val):
+def sanitize_date(val):
     """
-    Converts a pandas Timestamp to an ISO 8601 formatted string.
+    Converts a pandas Timestamp to an ISO 8601 formatted string with timezone offset.
+
+    UTC times will include +00:00. Naive datetimes will be treated as UTC.
 
     Args:
     - val: The pandas Timestamp to be converted.
 
     Returns:
-    - str: The ISO 8601 formatted string, or None if the input is NaT.
+    - str: The ISO 8601 formatted string with offset, or None if input is NaT.
     """
 
     if pd.isnull(val):
         return None
     try:
-        return val.to_pydatetime().isoformat()
+        dt = val.to_pydatetime()
+        if dt.tzinfo is None:
+            # Optionally localize naive datetime to UTC or raise an error
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat()
     except Exception:
         return None
 

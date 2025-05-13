@@ -32,6 +32,7 @@ from app.utils.utils import (
     delete_session_data,
     drop_telemetry_indexes as utils_drop_telemetry_indexes,
     find_in_table,
+    sanitize_date,
 )
 
 logger.remove(0)
@@ -161,7 +162,7 @@ def main(
         if session is not None:
             try:
                 # Check if the session is already in the database
-                existing_session = find_in_table(SESSIONS_TABLE, date=session.date.tz_localize("UTC").isoformat())
+                existing_session = find_in_table(SESSIONS_TABLE, date=sanitize_date(session.date))
                 if existing_session and len(existing_session) > 0:
                     if force_update:
                         # Retrieve session_id from the database

@@ -50,7 +50,7 @@ from .utils import (
     find_in_table,
     insert_into_table,
     remove_accents,
-    sanitize_session_date,
+    sanitize_date,
     sanitize_session_name,
     update_table,
     upsert_driver,
@@ -108,11 +108,11 @@ def insert_event_data(session: fastf1.core.Session):
 
     event_id = str(uuid.uuid4())
     event_date = session.event["EventDate"]
-    date_str = str(event_date.to_pydatetime().isoformat())
+    date = sanitize_date(event_date)
     year = int(event_date.year)
 
     # Check for existing event
-    existing_event = find_in_table(EVENTS_TABLE, date=date_str)
+    existing_event = find_in_table(EVENTS_TABLE, date=date)
 
     if existing_event and len(existing_event) > 0:
         logger.debug(
@@ -129,7 +129,7 @@ def insert_event_data(session: fastf1.core.Session):
             location=remove_accents(str(session.event["Location"])),
             official_name=remove_accents(str(session.event["OfficialEventName"])),
             name=remove_accents(str(session.event["EventName"])),
-            date=date_str,
+            date=date,
             year=year,
             format=session.event["EventFormat"],
             f1_api_support=session.event["F1ApiSupport"],
@@ -204,23 +204,16 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
     - session_id: The ID of the inserted session.
     """
 
-    session_id = str(uuid.uuid4())
-    scheduled_start = session.date
-
-    # Assuming the scheduled_start is in the local timezone of the event
-    if scheduled_start.tzinfo is None:
-        scheduled_start = scheduled_start.tz_localize("UTC")  # or appropriate timezone
-    scheduled_start_utc = scheduled_start.astimezone(datetime.timezone.utc)
-
     logger.info(f"Inserting session data for {session.name} ...")
 
+    session_id = str(uuid.uuid4())
     name = str(session.name).strip().replace(" ", "_")
     session_data = Session(
         id=session_id,
-        date=scheduled_start.isoformat(),
+        date=sanitize_date(session.date),
         name=name,
-        scheduled_start_time=scheduled_start.isoformat(),
-        scheduled_start_time_utc=scheduled_start_utc.isoformat(),
+        scheduled_start_time=sanitize_date(session.date),
+        scheduled_start_time_utc=sanitize_date(session.date),
         scheduled_laps=int(session.event.get("NumberOfLaps", 0)),
         start_time=session.session_start_time.total_seconds(),
         total_laps=session.total_laps,
@@ -644,7 +637,7 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             tyre_life=int(lap["TyreLife"]) if pd.notnull(lap["TyreLife"]) else None,
             fresh_tyre=bool(lap["FreshTyre"]) if pd.notnull(lap["FreshTyre"]) else None,
             lap_start_time=convert_to_milliseconds(lap["LapStartTime"]),
-            lap_start_date=lap["LapStartDate"].to_pydatetime().isoformat(),
+            lap_start_date=sanitize_date(lap["LapStartDate"]),
             track_status=lap["TrackStatus"],
             position=validate_float(lap, "Position"),
             deleted=bool(lap["Deleted"]),
@@ -894,7 +887,7 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
 
         race_control_message = RaceControlMessage(
             id=race_control_message_id,
-            time=message["Time"].to_pydatetime().isoformat(),
+            time=sanitize_date(message["Time"]),
             category=message.get("Category", None),
             message=message["Message"],
             status=message.get("Status", None),
@@ -946,24 +939,24 @@ def insert_event_schedule(years: list[int]) -> bool:
                 country=remove_accents(str(event["Country"])),
                 location=remove_accents(str(event["Location"])),
                 official_event_name=remove_accents(str(event["OfficialEventName"])),
-                event_date=event["EventDate"].to_pydatetime().isoformat(),
+                event_date=sanitize_date(event["EventDate"]),
                 event_name=remove_accents(str(event["EventName"])),
                 event_format=event["EventFormat"],
                 session1=sanitize_session_name(event["Session1"]),
-                session1_date=sanitize_session_date(event["Session1Date"]),
-                session1_date_utc=sanitize_session_date(event["Session1DateUtc"]),
+                session1_date=sanitize_date(event["Session1Date"]),
+                session1_date_utc=sanitize_date(event["Session1DateUtc"]),
                 session2=sanitize_session_name(event["Session2"]),
-                session2_date=sanitize_session_date(event["Session2Date"]),
-                session2_date_utc=sanitize_session_date(event["Session2DateUtc"]),
+                session2_date=sanitize_date(event["Session2Date"]),
+                session2_date_utc=sanitize_date(event["Session2DateUtc"]),
                 session3=sanitize_session_name(event["Session3"]),
-                session3_date=sanitize_session_date(event["Session3Date"]),
-                session3_date_utc=sanitize_session_date(event["Session3DateUtc"]),
+                session3_date=sanitize_date(event["Session3Date"]),
+                session3_date_utc=sanitize_date(event["Session3DateUtc"]),
                 session4=sanitize_session_name(event["Session4"]),
-                session4_date=sanitize_session_date(event["Session4Date"]),
-                session4_date_utc=sanitize_session_date(event["Session4DateUtc"]),
+                session4_date=sanitize_date(event["Session4Date"]),
+                session4_date_utc=sanitize_date(event["Session4DateUtc"]),
                 session5=sanitize_session_name(event["Session5"]),
-                session5_date=sanitize_session_date(event["Session5Date"]),
-                session5_date_utc=sanitize_session_date(event["Session5DateUtc"]),
+                session5_date=sanitize_date(event["Session5Date"]),
+                session5_date_utc=sanitize_date(event["Session5DateUtc"]),
                 f1_api_support=event["F1ApiSupport"],
             )
             event_schedule_list.append(event_data.model_dump())
