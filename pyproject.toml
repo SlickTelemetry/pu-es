@@ -16,11 +16,11 @@ requires-poetry = ">=2.0"
 [tool.poetry.dependencies]
 fastf1 = "^3.5.3"
 loguru = "^0.7.3"
-psycopg = { extras = ["binary"], version = "^3.2.7" }
+psycopg = { extras = ["binary"], version = "^3.2.9" }
 python-dotenv = "^1.0.1"
-reflex = "0.7.10"
+reflex = "0.7.11"
 supabase = "^2.15.1"
-typer = "^0.15.2"
+typer = "^0.15.4"
 
 [tool.poetry.group.dev.dependencies]
 commitizen = "*"
