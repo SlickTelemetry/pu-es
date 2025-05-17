@@ -1,3 +1,9 @@
+## 0.11.19 (2025-05-17)
+
+### Fix
+
+- **constructors**: PUES-82 all drivers belong to the same constructor
+
 ## 0.11.18 (2025-05-06)
 
 ### Fix
