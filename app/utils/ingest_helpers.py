@@ -340,47 +340,52 @@ def insert_constructors(session: fastf1.core.Session):
     """
 
     # Filter out rows using boolean indexing
-    constructor_ids = session.results["TeamId"][session.results["TeamId"] != "nan"].unique()
+    constructor_ids = session.results["TeamId"][
+        (session.results["TeamId"] != "nan") & (session.results["TeamId"] != "None") & (session.results["TeamId"] != "")
+    ].unique()
     constructor_map = {}  # Maps constructor name to constructor ID
     constructor_data_list = []
 
-    for constructor_ergast_id in constructor_ids:
-        constructor_id = str(uuid.uuid4())
+    if len(constructor_ids) > 0:
+        for constructor_ergast_id in constructor_ids:
+            constructor_id = str(uuid.uuid4())
 
-        constructor_row = session.results[session.results["TeamId"] == constructor_ergast_id].iloc[0]
-        constructor_name = constructor_row.get("TeamName", None)
-        color = constructor_row.get("TeamColor", None)
+            constructor_row = session.results[session.results["TeamId"] == constructor_ergast_id].iloc[0]
+            constructor_name = constructor_row.get("TeamName", None)
+            color = constructor_row.get("TeamColor", None)
 
-        # Check if constructor already exists
-        existing_constructor_by_ergast_id = find_in_table(
-            CONSTRUCTORS_TABLE,
-            year=session.event.EventDate.year,
-            ergast_id=constructor_ergast_id,
-        )
-        if existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
-            constructor_map[constructor_ergast_id] = existing_constructor_by_ergast_id[0]["id"]
-            logger.debug(
-                f"Constructor with name {remove_accents(str(constructor_name))} already exists. Skipping ingestion."
-            )
-        else:
-            constructor_map[constructor_ergast_id] = constructor_id
-            constructor_data = Constructor(
-                id=constructor_id,
-                name=remove_accents(str(constructor_name)),
-                color=color,
-                ergast_id=constructor_ergast_id,
-                start_year=None,
-                engine=None,
-                nationality=None,
+            # Check if constructor already exists
+            existing_constructor_by_ergast_id = find_in_table(
+                CONSTRUCTORS_TABLE,
                 year=session.event.EventDate.year,
+                ergast_id=constructor_ergast_id,
             )
-            constructor_data_list.append(constructor_data.model_dump())
+            if existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
+                constructor_map[constructor_ergast_id] = existing_constructor_by_ergast_id[0]["id"]
+                logger.debug(
+                    f"Constructor with name {remove_accents(str(constructor_name))} already exists. Skipping ingestion."
+                )
+            else:
+                constructor_map[constructor_ergast_id] = constructor_id
+                constructor_data = Constructor(
+                    id=constructor_id,
+                    name=remove_accents(str(constructor_name)),
+                    color=color,
+                    ergast_id=constructor_ergast_id,
+                    start_year=None,
+                    engine=None,
+                    nationality=None,
+                    year=session.event.EventDate.year,
+                )
+                constructor_data_list.append(constructor_data.model_dump())
 
-    # bulk insert if there are any new constructors
-    if len(constructor_data_list) > 0:
-        logger.info("Inserting constructor data ...")
-        insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
-        logger.info("Constructor data inserted")
+        # bulk insert if there are any new constructors
+        if len(constructor_data_list) > 0:
+            logger.info("Inserting constructor data ...")
+            insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
+            logger.info("Constructor data inserted")
+    else:
+        logger.warning("No constructor data found.")
 
     return constructor_map
 
@@ -400,50 +405,57 @@ def update_driver_sessions_with_constructor(
     - Exception: If an error occurs while updating the 'driver_sessions' table.
     """
 
-    supabase = SupabaseClient.get_client()
-    if supabase is not None:
-        if len(session.drivers) > 20:
-            logger.warning("More than 20 drivers found.")
+    if not constructor_map:
+        logger.warning("No constructors found.")
+    else:
+        supabase = SupabaseClient.get_client()
+        if supabase is not None:
+            if len(session.drivers) > 20:
+                logger.warning("More than 20 drivers found.")
 
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-        # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-        filtered_results = session.results.copy()
-        if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
-            filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+            # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+            # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+            filtered_results = session.results.copy()
+            if (
+                session.event.EventDate.year == 2023
+                and session.event.RoundNumber == 11
+                and session.name == "Practice 1"
+            ):
+                filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
 
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-        # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
-        if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
-            filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+            # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+            # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+            if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+                filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
 
-        for drv in filtered_results["DriverNumber"].tolist():
-            # Check if DriverNumber is between 1 and 99
-            if not (1 <= int(drv) <= 99):
-                logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
-                continue
+            for drv in filtered_results["DriverNumber"].tolist():
+                # Check if DriverNumber is between 1 and 99
+                if not (1 <= int(drv) <= 99):
+                    logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
+                    continue
 
-            driver_info = session.get_driver(drv)
-            driver_id = driver_map[drv]
-            constructor_ergast_id = driver_info["TeamId"]
-            if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
-                logger.warning(
-                    f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
-                )
-                continue
-            constructor_id = constructor_map[constructor_ergast_id]
+                driver_info = session.get_driver(drv)
+                driver_id = driver_map[drv]
+                constructor_ergast_id = driver_info["TeamId"]
+                if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
+                    logger.warning(
+                        f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
+                    )
+                    continue
+                constructor_id = constructor_map[constructor_ergast_id]
 
-            # Update 'driver_sessions' table
-            try:
-                logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
-                update_table(
-                    DRIVER_SESSIONS_TABLE,
-                    {"constructor_id": constructor_id},
-                    driver_id=driver_id,
-                    session_id=session_id,
-                )
-                logger.debug(f"Driver {driver_id} updated with constructor {constructor_id}")
-            except Exception as e:
-                logger.error(f"Exception when updating driver_sessions for driver {driver_id}: {e}")
+                # Update 'driver_sessions' table
+                try:
+                    logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
+                    update_table(
+                        DRIVER_SESSIONS_TABLE,
+                        {"constructor_id": constructor_id},
+                        driver_id=driver_id,
+                        session_id=session_id,
+                    )
+                    logger.debug(f"Driver {driver_id} updated with constructor {constructor_id}")
+                except Exception as e:
+                    logger.error(f"Exception when updating driver_sessions for driver {driver_id}: {e}")
 
 
 def insert_results(session: fastf1.core.Session, driver_session_map: dict):
