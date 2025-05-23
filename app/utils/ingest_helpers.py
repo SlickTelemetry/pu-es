@@ -111,8 +111,12 @@ def insert_event_data(session: fastf1.core.Session):
     date = sanitize_date(event_date)
     year = int(event_date.year)
 
-    # Check for existing event
-    existing_event = find_in_table(EVENTS_TABLE, date=date)
+    try:
+        # Check for existing event
+        existing_event = find_in_table(EVENTS_TABLE, date=date)
+    except Exception as e:
+        logger.error(f"Error finding event in table: {e}")
+        existing_event = []
 
     if existing_event and len(existing_event) > 0:
         logger.debug(
@@ -155,7 +159,11 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
     circuit_key = session.session_info["Meeting"]["Circuit"]["Key"]
 
     # Check if circuit already exists
-    existing_circuit = find_in_table(CIRCUITS_TABLE, f1_key=circuit_key)
+    try:
+        existing_circuit = find_in_table(CIRCUITS_TABLE, f1_key=circuit_key)
+    except Exception as e:
+        logger.error(f"Error finding circuit in table: {e}")
+        existing_circuit = []
 
     if existing_circuit and len(existing_circuit) > 0:
         logger.debug(f"Circuit with F1 key {circuit_key} already exists. Skipping ingestion.")
@@ -275,12 +283,17 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         if driver_full_name.lower() == "nyck de vries":
             driver_full_name = "Nyck de Vries"
 
-        # Check if driver already exists
-        existing_driver_by_full_name = find_in_table(
-            DRIVERS_TABLE,
-            year=session.event.EventDate.year,
-            full_name=driver_full_name,
-        )
+        try:
+            # Check if driver already exists
+            existing_driver_by_full_name = find_in_table(
+                DRIVERS_TABLE,
+                year=session.event.EventDate.year,
+                full_name=driver_full_name,
+            )
+        except Exception as e:
+            logger.error(f"Error finding driver in table: {e}")
+            existing_driver_by_full_name = []
+
         if existing_driver_by_full_name and len(existing_driver_by_full_name) > 0:
             existing_driver_by_full_name = [Driver(**d) for d in existing_driver_by_full_name]
             driver_id = existing_driver_by_full_name[0].id
@@ -363,11 +376,16 @@ def insert_constructors(session: fastf1.core.Session):
             color = constructor_row.get("TeamColor", None)
 
             # Check if constructor already exists
-            existing_constructor_by_ergast_id = find_in_table(
-                CONSTRUCTORS_TABLE,
-                year=session.event.EventDate.year,
-                ergast_id=constructor_ergast_id,
-            )
+            try:
+                existing_constructor_by_ergast_id = find_in_table(
+                    CONSTRUCTORS_TABLE,
+                    year=session.event.EventDate.year,
+                    ergast_id=constructor_ergast_id,
+                )
+            except Exception as e:
+                logger.error(f"Error finding constructor in table: {e}")
+                existing_constructor_by_ergast_id = []
+
             if existing_constructor_by_ergast_id and len(existing_constructor_by_ergast_id) > 0:
                 constructor_map[constructor_ergast_id] = existing_constructor_by_ergast_id[0]["id"]
                 logger.debug(
