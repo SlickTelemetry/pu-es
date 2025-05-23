@@ -1,3 +1,13 @@
+## 0.11.20 (2025-05-23)
+
+### Fix
+
+- **drivers**: handle nyck de vries name edge case
+
+### Refactor
+
+- **utils**: PUES-64 handle raised errors from supabase
+
 ## 0.11.19 (2025-05-17)
 
 ### Fix
