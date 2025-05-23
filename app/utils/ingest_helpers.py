@@ -268,11 +268,18 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         driver_id = str(uuid.uuid4())
         driver_map[drv] = driver_id  # Map for later use
 
+        driver_full_name = remove_accents(str(driver_result["FullName"]))
+
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-81
+        # Check if the deaccented name lower case is "nyck de vries" and set the full name accordingly
+        if driver_full_name.lower() == "nyck de vries":
+            driver_full_name = "Nyck de Vries"
+
         # Check if driver already exists
         existing_driver_by_full_name = find_in_table(
             DRIVERS_TABLE,
             year=session.event.EventDate.year,
-            full_name=remove_accents(str(driver_result["FullName"])),
+            full_name=driver_full_name,
         )
         if existing_driver_by_full_name and len(existing_driver_by_full_name) > 0:
             existing_driver_by_full_name = [Driver(**d) for d in existing_driver_by_full_name]
@@ -280,12 +287,13 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             driver_map[drv] = driver_id
 
         # Insert into 'drivers' table
-        logger.debug(f"Inserting driver data for {remove_accents(str(driver_result['FullName']))} ...")
+        logger.debug(f"Inserting driver data for {driver_full_name} ...")
+
         driver_data = Driver(
             id=driver_id,
             number=driver_result["DriverNumber"],
             broadcast_name=None,
-            full_name=remove_accents(str(driver_result["FullName"])),
+            full_name=driver_full_name,
             abbreviation=None,
             ergast_id=driver_result["DriverId"] if driver_result["DriverId"] != "nan" else None,
             first_name=remove_accents(str(driver_result["FirstName"])),
