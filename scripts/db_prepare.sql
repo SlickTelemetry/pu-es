@@ -129,7 +129,9 @@ CREATE TABLE "circuits" (
   "country" TEXT,
   "location" TEXT,
   "latitude" NUMERIC,
-  "longitude" NUMERIC
+  "longitude" NUMERIC,
+  "year" INTEGER,
+  "track_map" JSONB
 );
 
 CREATE TABLE "drivers" (

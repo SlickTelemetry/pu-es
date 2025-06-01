@@ -160,7 +160,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
 
     # Check if circuit already exists
     try:
-        existing_circuit = find_in_table(CIRCUITS_TABLE, f1_key=circuit_key)
+        existing_circuit = find_in_table(CIRCUITS_TABLE, year=year, f1_key=circuit_key)
     except Exception as e:
         logger.error(f"Error finding circuit in table: {e}")
         existing_circuit = []
@@ -184,6 +184,11 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         except Exception as e:
             logger.error(f"Failed to fetch circuit lat/long data from Ergast: {e}")
 
+        # Get track map data
+        telemetry_data = session.laps.pick_fastest().telemetry
+        xy_values = telemetry_data[["X", "Y"]]
+        xy_json = xy_values.to_json(orient="records")
+
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
@@ -192,6 +197,8 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
             location=remove_accents(str(session.event["Location"])),
             latitude=latitude,
             longitude=longitude,
+            year=year,
+            track_map=xy_json,
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
         logger.info(f"Circuit data inserted for {remove_accents(str(session.event['Location']))}")

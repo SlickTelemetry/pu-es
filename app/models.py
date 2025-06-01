@@ -1,6 +1,6 @@
 from typing import Optional, Tuple
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, Json
 
 # 1. Base Models
 
@@ -26,6 +26,8 @@ class Circuit(BaseModel):
     location: str
     latitude: Optional[float]
     longitude: Optional[float]
+    year: int
+    track_map: Json[list[dict[str, float]]]
 
 
 class Driver(BaseModel):

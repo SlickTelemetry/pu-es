@@ -1,5 +1,5 @@
 {
-  "resource_version": 15,
+  "resource_version": 18,
   "metadata": {
     "version": 3,
     "sources": [
@@ -31,12 +31,14 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "country",
                     "f1_key",
                     "latitude",
-                    "longitude",
-                    "country",
                     "location",
-                    "name"
+                    "longitude",
+                    "name",
+                    "track_map",
+                    "year"
                   ],
                   "filter": {},
                   "allow_aggregations": true
