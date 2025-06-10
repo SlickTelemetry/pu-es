@@ -1,3 +1,9 @@
+## 0.12.1 (2025-06-10)
+
+### Fix
+
+- **circuit**: PUES-85 add missing info
+
 ## 0.12.0 (2025-06-01)
 
 ### Feat
