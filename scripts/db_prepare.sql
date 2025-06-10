@@ -131,7 +131,7 @@ CREATE TABLE "circuits" (
   "latitude" NUMERIC,
   "longitude" NUMERIC,
   "year" INTEGER,
-  "track_map" JSONB
+  "circuit_details" JSONB
 );
 
 CREATE TABLE "drivers" (

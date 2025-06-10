@@ -6,6 +6,7 @@
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "ruff.configuration": "/pyproject.toml",
+  "notebook.lineNumbers": "on",
   "[python]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {

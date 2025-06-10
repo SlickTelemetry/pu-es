@@ -27,7 +27,7 @@ class Circuit(BaseModel):
     latitude: Optional[float]
     longitude: Optional[float]
     year: int
-    track_map: Json[list[dict[str, float]]]
+    circuit_details: Json
 
 
 class Driver(BaseModel):

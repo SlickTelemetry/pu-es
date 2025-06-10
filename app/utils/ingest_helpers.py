@@ -1,4 +1,5 @@
 import datetime
+import json
 import time
 import uuid
 
@@ -187,7 +188,17 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         # Get track map data
         telemetry_data = session.laps.pick_fastest().telemetry
         xy_values = telemetry_data[["X", "Y"]]
-        xy_json = xy_values.to_json(orient="records")
+
+        # Get circuit info and combine with XY values
+        circuit_info = session.get_circuit_info()
+        circuit_details_dict = {
+            "corners": circuit_info.corners.to_dict(orient="records"),
+            "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
+            "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
+            "rotation": -circuit_info.rotation,
+            "xy_values": xy_values.to_dict(orient="records"),
+        }
+        circuit_details_json = json.dumps(circuit_details_dict)
 
         circuit_data = Circuit(
             id=circuit_id,
@@ -198,7 +209,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
             latitude=latitude,
             longitude=longitude,
             year=year,
-            track_map=xy_json,
+            circuit_details=circuit_details_json,
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
         logger.info(f"Circuit data inserted for {remove_accents(str(session.event['Location']))}")
