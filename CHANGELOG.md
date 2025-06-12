@@ -1,3 +1,9 @@
+## 0.12.2 (2025-06-12)
+
+### Fix
+
+- remove unnecessary scheduled_laps property
+
 ## 0.12.1 (2025-06-10)
 
 ### Fix
