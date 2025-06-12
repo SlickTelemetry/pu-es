@@ -172,7 +172,6 @@ CREATE TABLE "sessions" (
   "name" TEXT,
   "scheduled_start_time" TEXT,
   "scheduled_start_time_utc" TEXT,
-  "scheduled_laps" INTEGER,
   "start_time" NUMERIC,
   "total_laps" INTEGER,
   "event_id" TEXT,

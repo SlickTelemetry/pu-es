@@ -1,5 +1,5 @@
 {
-  "resource_version": 18,
+  "resource_version": 11,
   "metadata": {
     "version": 3,
     "sources": [
@@ -31,13 +31,12 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "circuit_details",
                     "country",
-                    "f1_key",
                     "latitude",
                     "location",
                     "longitude",
                     "name",
-                    "track_map",
                     "year"
                   ],
                   "filter": {},
@@ -933,15 +932,12 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "scheduled_laps",
-                    "total_laps",
-                    "start_time",
-                    "circuit_id",
                     "date",
-                    "event_id",
                     "name",
                     "scheduled_start_time",
-                    "scheduled_start_time_utc"
+                    "scheduled_start_time_utc",
+                    "start_time",
+                    "total_laps"
                   ],
                   "filter": {},
                   "allow_aggregations": true

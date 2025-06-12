@@ -240,7 +240,6 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
         name=name,
         scheduled_start_time=sanitize_date(session.date),
         scheduled_start_time_utc=sanitize_date(session.date),
-        scheduled_laps=int(session.event.get("NumberOfLaps", 0)),
         start_time=session.session_start_time.total_seconds(),
         total_laps=session.total_laps,
         event_id=event_id,
