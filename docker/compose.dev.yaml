@@ -27,7 +27,7 @@ services:
       REFLEX_USE_GRANIAN: 1
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
-      SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:5432/${POSTGRES_DB}
+      SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:${POSTGRES_PORT}/${POSTGRES_DB}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.reflex.rule=Host(`reflex.localhost`)"
@@ -60,7 +60,7 @@ services:
       DEFAULT_PROJECT_NAME: ${STUDIO_DEFAULT_PROJECT}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
 
-      SUPABASE_URL: http://kong:8000
+      SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
@@ -317,7 +317,7 @@ services:
         condition: service_healthy
     environment:
       JWT_SECRET: ${JWT_SECRET}
-      SUPABASE_URL: http://kong:8000
+      SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
@@ -503,9 +503,9 @@ services:
       # disable telemetry; https://hasura.io/docs/2.0/policies/telemetry/#telemetry-optout
       HASURA_GRAPHQL_ENABLE_TELEMETRY: false
       ## postgres database to store Hasura metadata
-      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
       ## this env var can be used to add the above postgres database to Hasura as a data source. this can be removed/updated based on your needs
-      PG_DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
+      PG_DATABASE_URL: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
       ## enable the console served by server
       HASURA_GRAPHQL_ENABLE_CONSOLE: "true" # set to "false" to disable console
       ## enable debugging mode. It is recommended to disable this in production
