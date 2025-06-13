@@ -9,7 +9,7 @@ if not os.getenv("DOCKER_ENV"):
 
 # Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("ANON_KEY")
+SUPABASE_KEY = os.getenv("SERVICE_ROLE_KEY")
 SUPABASE_CONNECTION_STRING = os.getenv("SUPABASE_CONNECTION_STRING")
 
 # Other

@@ -24,7 +24,7 @@ services:
       DOCKER_ENV: "true"
       REFLEX_USE_GRANIAN: 1
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
-      ANON_KEY: ${ANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:5432/${POSTGRES_DB}
     labels:
       - "traefik.enable=true"

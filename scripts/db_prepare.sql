@@ -5,6 +5,7 @@ CREATE TABLE event_format_choices (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE event_format_choices ENABLE ROW LEVEL SECURITY;
 
 -- https://docs.fastf1.dev/events.html#event-formats
 INSERT INTO event_format_choices (value, comment) VALUES
@@ -18,6 +19,7 @@ CREATE TABLE tyre_compounds (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE tyre_compounds ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO tyre_compounds (value, comment) VALUES
   ('HYPERSOFT', 'Hypersoft tyre compound'),
@@ -36,6 +38,7 @@ CREATE TABLE session_name_choices (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE session_name_choices ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO session_name_choices (value, comment) VALUES
   ('Practice_1', 'Practice 1 session'),
@@ -52,6 +55,7 @@ CREATE TABLE race_control_messages_categories (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE race_control_messages_categories ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO race_control_messages_categories (value, comment) VALUES
   ('Other', 'Other category'),
@@ -64,6 +68,7 @@ CREATE TABLE race_control_messages_flags (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE race_control_messages_flags ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO race_control_messages_flags (value, comment) VALUES
   ('GREEN', 'Green flag'),
@@ -80,6 +85,7 @@ CREATE TABLE race_control_messages_scopes (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE race_control_messages_scopes ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO race_control_messages_scopes (value, comment) VALUES
   ('Track', 'Track scope'),
@@ -90,6 +96,7 @@ CREATE TABLE telemetry_sources (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE telemetry_sources ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO telemetry_sources (value, comment) VALUES
   ('car', 'Car telemetry source'),
@@ -100,6 +107,7 @@ CREATE TABLE telemetry_car_status (
   value TEXT PRIMARY KEY,
   comment TEXT
 );
+ALTER TABLE telemetry_car_status ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO telemetry_car_status (value, comment) VALUES
   ('OnTrack', 'Car is on track'),
@@ -118,7 +126,7 @@ CREATE TABLE "events" (
   "format" TEXT,
   "f1_api_support" BOOLEAN
 );
-
+ALTER TABLE "events" ENABLE ROW LEVEL SECURITY;
 COMMENT ON COLUMN "events"."round_number" IS 'All test sessions = 0';
 ALTER TABLE "events" ADD FOREIGN KEY ("format") REFERENCES "event_format_choices" ("value");
 
@@ -133,6 +141,7 @@ CREATE TABLE "circuits" (
   "year" INTEGER,
   "circuit_details" JSONB
 );
+ALTER TABLE "circuits" ENABLE ROW LEVEL SECURITY;
 
 CREATE TABLE "drivers" (
   "id" TEXT PRIMARY KEY,
@@ -149,7 +158,7 @@ CREATE TABLE "drivers" (
   "nationality" TEXT,
   "year" INTEGER
 );
-
+ALTER TABLE "drivers" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "drivers" ADD CONSTRAINT "drivers_full_name_year_unique" UNIQUE ("full_name", "year");
 
 CREATE TABLE "constructors" (
@@ -162,7 +171,7 @@ CREATE TABLE "constructors" (
   "nationality" TEXT,
   "year" INTEGER
 );
-
+ALTER TABLE "constructors" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "constructors" ADD CONSTRAINT "constructors_ergast_id_year_unique" UNIQUE ("ergast_id", "year");
 
 -- 3. Create Dependent Tables
@@ -177,7 +186,7 @@ CREATE TABLE "sessions" (
   "event_id" TEXT,
   "circuit_id" TEXT
 );
-
+ALTER TABLE "sessions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "sessions" ADD FOREIGN KEY ("event_id") REFERENCES "events" ("id");
 ALTER TABLE "sessions" ADD FOREIGN KEY ("circuit_id") REFERENCES "circuits" ("id");
 ALTER TABLE "sessions" ADD FOREIGN KEY ("name") REFERENCES "session_name_choices" ("value");
@@ -188,7 +197,7 @@ CREATE TABLE "driver_sessions" (
   "session_id" TEXT,
   "constructor_id" TEXT
 );
-
+ALTER TABLE "driver_sessions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "driver_sessions" ADD FOREIGN KEY ("driver_id") REFERENCES "drivers" ("id");
 ALTER TABLE "driver_sessions" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
 ALTER TABLE "driver_sessions" ADD FOREIGN KEY ("constructor_id") REFERENCES "constructors" ("id");
@@ -206,7 +215,7 @@ CREATE TABLE "results" (
   "points" NUMERIC,
   "driver_session_id" TEXT
 );
-
+ALTER TABLE "results" ENABLE ROW LEVEL SECURITY;
 COMMENT ON COLUMN "results"."finishing_position" IS 'The drivers finishing position (values only given if session is ‘Race’, ‘Qualifying’, ‘Sprint Shootout’, ‘Sprint’, or ‘Sprint Qualifying’';
 COMMENT ON COLUMN "results"."classified_position" IS 'This is either an INTEGER value if the driver is officially classified or one of “R” (retired), “D” (disqualified), “E” (excluded), “W” (withdrawn), “F” (failed to qualify) or “N” (not classified)';
 
@@ -244,7 +253,7 @@ CREATE TABLE "laps" (
   "is_accurate" BOOLEAN,
   "driver_session_id" TEXT
 );
-
+ALTER TABLE "laps" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "laps" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
 ALTER TABLE "laps" ADD FOREIGN KEY ("compound") REFERENCES "tyre_compounds" ("value");
 
@@ -270,7 +279,7 @@ CREATE TABLE "telemetry" (
   "brake" BOOLEAN,
   "driver_session_id" TEXT
 );
-
+ALTER TABLE "telemetry" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("source") REFERENCES "telemetry_sources" ("value");
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("status") REFERENCES "telemetry_car_status" ("value");
@@ -282,7 +291,7 @@ CREATE TABLE "track_status" (
   "message" TEXT,
   "session_id" TEXT
 );
-
+ALTER TABLE "track_status" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "track_status" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
 
 CREATE TABLE "race_control_messages" (
@@ -297,7 +306,7 @@ CREATE TABLE "race_control_messages" (
   "racing_number" TEXT,
   "session_id" TEXT
 );
-
+ALTER TABLE "race_control_messages" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
 ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("category") REFERENCES "race_control_messages_categories" ("value");
 ALTER TABLE "race_control_messages" ADD FOREIGN KEY ("flag") REFERENCES "race_control_messages_flags" ("value");
@@ -315,7 +324,7 @@ CREATE TABLE "weather_data" (
   "wind_speed" NUMERIC,
   "session_id" TEXT
 );
-
+ALTER TABLE "weather_data" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "weather_data" ADD FOREIGN KEY ("session_id") REFERENCES "sessions" ("id");
 
 CREATE TABLE "driver_standings" (
@@ -329,7 +338,7 @@ CREATE TABLE "driver_standings" (
   "driver_id" TEXT,
   "driver_full_name" TEXT
 );
-
+ALTER TABLE "driver_standings" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "driver_standings"
   ADD CONSTRAINT "driver_standings_full_name_season_fkey"
   FOREIGN KEY ("driver_full_name", "season")
@@ -345,7 +354,7 @@ CREATE TABLE "constructor_standings" (
   "round" INTEGER,
   "constructor_id" TEXT
 );
-
+ALTER TABLE "constructor_standings" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "constructor_standings"
   ADD CONSTRAINT "constructor_standings_id_season_fkey"
   FOREIGN KEY ("constructor_id", "season")
@@ -378,7 +387,7 @@ CREATE TABLE "schedule" (
   "session5_date_utc" TEXT,
   "f1_api_support" BOOLEAN
 );
-
+ALTER TABLE "schedule" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "schedule" ADD FOREIGN KEY ("event_format") REFERENCES "event_format_choices" ("value");
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session1") REFERENCES "session_name_choices" ("value");
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session2") REFERENCES "session_name_choices" ("value");
