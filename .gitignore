@@ -1,4 +1,3 @@
-.states
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -169,11 +168,6 @@ newrelic.ini
 
 # FastF1 cache
 fastf1-cache/
-
-# Reflex
-*.db
-assets/external/
-.web
 
 .DS_Store
 letsencrypt/

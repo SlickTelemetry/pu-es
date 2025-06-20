@@ -1,0 +1,387 @@
+import asyncio
+import logging
+import re
+
+from loguru import logger
+from nicegui import binding, ui
+
+from app.main import main
+from app.utils.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
+from app.utils.ingest_helpers import insert_event_schedule
+
+with open("VERSION", "r") as f:
+    for line in f:
+        __version__ = line
+        break
+
+
+class LoguruHandler(logging.Handler):
+    def __init__(self, log_element):
+        super().__init__()
+        self.log_element = log_element
+        self.level_styles = {
+            logging.DEBUG: "text-grey",
+            logging.INFO: "text-blue",
+            logging.WARNING: "text-orange",
+            logging.ERROR: "text-red",
+            logging.CRITICAL: "text-purple",
+        }
+
+    def emit(self, record):
+        log_entry = self.format(record)
+        classes = self.level_styles.get(record.levelno, "")
+        self.log_element.push(log_entry, classes=classes)
+
+
+@binding.bindable_dataclass
+class Sessions:
+    selected_year: int = MAX_YEAR
+    selected_weekend: int = MAX_GPS
+    cache_only: bool = False
+    force_update: bool = False
+    drop_telemetry_indexes: bool = False
+    skip_telemetry_ingestion: bool = False
+
+
+sessions_obj = Sessions()
+
+
+@binding.bindable_dataclass
+class Weekends:
+    selected_year: int = MAX_YEAR
+    cache_only: bool = False
+    force_update: bool = False
+    drop_telemetry_indexes: bool = False
+    skip_telemetry_ingestion: bool = False
+
+
+weekends_obj = Weekends()
+
+
+@binding.bindable_dataclass
+class Seasons:
+    cache_only: bool = False
+    force_update: bool = False
+    drop_telemetry_indexes: bool = False
+    skip_telemetry_ingestion: bool = False
+
+
+seasons_obj = Seasons()
+
+
+def db_clean():
+    from app.utils.utils import db_clean
+
+    success = db_clean()
+    if success:
+        ui.notify("Database clean successful.", type="positive")
+    else:
+        ui.notify("Failed to clean the database.", type="negative")
+
+
+def db_prepare():
+    from app.utils.utils import db_prepare
+
+    success = db_prepare()
+    if success:
+        ui.notify("Database prepare successful.", type="positive")
+    else:
+        ui.notify("Failed to prepare the database.", type="negative")
+
+
+def setup_hasura():
+    from app.utils.utils import setup_hasura
+
+    success = setup_hasura()
+    if success:
+        ui.notify("Hasura setup successful.", type="positive")
+    else:
+        ui.notify("Failed to set up Hasura.", type="negative")
+
+
+def export_hasura_metadata():
+    from app.utils.utils import export_hasura_metadata
+
+    success = export_hasura_metadata()
+    if success:
+        ui.notify("Hasura metadata export successful.", type="positive")
+    else:
+        ui.notify("Failed to export Hasura metadata.", type="negative")
+
+
+def drop_telemetry_indexes():
+    from app.utils.utils import drop_telemetry_indexes
+
+    success = drop_telemetry_indexes()
+    if success:
+        ui.notify("Telemetry indexes drop successful.", type="positive")
+    else:
+        ui.notify("Failed to drop telemetry indexes.", type="negative")
+
+
+def create_telemetry_indexes():
+    from app.utils.utils import create_telemetry_indexes
+
+    success = create_telemetry_indexes()
+    if success:
+        ui.notify("Telemetry indexes create successful.", type="positive")
+    else:
+        ui.notify("Failed to create telemetry indexes.", type="negative")
+
+
+def clear_fastf1_cache():
+    from app.utils.constants import FASTF1_CACHE_DIR
+    from app.utils.utils import delete_directory
+
+    success = delete_directory(FASTF1_CACHE_DIR)
+    if success:
+        ui.notify("FastF1 cache clear successful.", type="positive")
+    else:
+        ui.notify("Failed to clear FastF1 cache.", type="negative")
+
+
+def ingest_event_schedule():
+    if event_schedule_years.validate() and event_schedule_years.value != "":
+        years = [int(num) for num in event_schedule_years.value.split(",")]
+        unique_years = list(set(years))
+        success = insert_event_schedule(unique_years)
+
+        if success:
+            ui.notify("Ingest event schedule successful.", type="positive")
+        else:
+            ui.notify("Failed to ingest event schedule.", type="negative")
+
+
+async def ingest_sessions():
+    if sessions_input.validate() and sessions_input.value != "":
+        sessions = [int(num) for num in sessions_input.value.split(",")]
+        unique_sessions = list(set(sessions))
+        success = await asyncio.to_thread(
+            main,
+            sessions_obj.selected_year,
+            sessions_obj.selected_weekend,
+            unique_sessions,
+            cache_only=sessions_obj.cache_only,
+            force_update=sessions_obj.force_update,
+            drop_telemetry_indexes=sessions_obj.drop_telemetry_indexes,
+            skip_telemetry_ingestion=sessions_obj.skip_telemetry_ingestion,
+        )
+
+        if success:
+            ui.notify("Ingest sessions successful.", type="positive")
+        else:
+            ui.notify("Failed to ingest sessions.", type="negative")
+
+
+async def ingest_weekends():
+    if weekends_input.validate() and weekends_input.value != "":
+        weekends = [int(num) for num in weekends_input.value.split(",")]
+        unique_weekends = list(set(weekends))
+        success = await asyncio.to_thread(
+            main,
+            weekends_obj.selected_year,
+            unique_weekends,
+            cache_only=weekends_obj.cache_only,
+            force_update=weekends_obj.force_update,
+            drop_telemetry_indexes=weekends_obj.drop_telemetry_indexes,
+            skip_telemetry_ingestion=weekends_obj.skip_telemetry_ingestion,
+        )
+
+        if success:
+            ui.notify("Ingest weekends successful.", type="positive")
+        else:
+            ui.notify("Failed to ingest weekends.", type="negative")
+
+
+async def ingest_seasons():
+    if seasons_input.validate() and seasons_input.value != "":
+        years = [int(num) for num in seasons_input.value.split(",")]
+        unique_years = list(set(years))
+        success = await asyncio.to_thread(
+            main,
+            unique_years,
+            cache_only=seasons_obj.cache_only,
+            force_update=seasons_obj.force_update,
+            drop_telemetry_indexes=seasons_obj.drop_telemetry_indexes,
+            skip_telemetry_ingestion=seasons_obj.skip_telemetry_ingestion,
+        )
+
+        if success:
+            ui.notify("Ingest seasons successful.", type="positive")
+        else:
+            ui.notify("Failed to ingest seasons.", type="negative")
+
+
+def validate_years_input(value: str | None) -> str | None:
+    """
+    Validates a comma-separated string of four-digit years.
+
+    Args:
+    - value: The input string to validate.
+
+    Returns:
+    - An error message string if validation fails, otherwise None.
+    """
+
+    if value is None or value == "":
+        return None
+
+    if not re.fullmatch(r"^(\d{4}(?:,\d{4})*)?$", value):
+        return "Invalid format: only comma-separated four-digit years allowed (e.g., 2020,2023)"
+
+    years = [int(year) for year in value.split(",") if year]
+    for year in years:
+        if not (MIN_YEAR <= year <= MAX_YEAR):
+            return f"Years must be between {MIN_YEAR} and {MAX_YEAR} inclusive."
+
+    return None
+
+
+def validate_weekends_input(value: str | None) -> str | None:
+    """
+    Validates a comma-separated string of integer weekends.
+
+    Args:
+    - value: The input string to validate.
+
+    Returns:
+    - An error message string if validation fails, otherwise None.
+    """
+
+    if value is None or value == "":
+        return None
+
+    if not re.fullmatch(r"^(\d+(?:,\d+)*)?$", value):
+        return "Invalid format: only comma-separated integers allowed (e.g., 1,14,20)"
+
+    weekends = [int(weekend) for weekend in value.split(",") if weekend]
+    for weekend in weekends:
+        if not (MIN_GPS <= weekend <= MAX_GPS):
+            return f"Weekends must be between {MIN_GPS} and {MAX_GPS} inclusive."
+
+    return None
+
+
+def validate_sessions_input(value: str | None) -> str | None:
+    """
+    Validates a comma-separated string of integer sessions.
+
+    Args:
+    - value: The input string to validate.
+
+    Returns:
+    - An error message string if validation fails, otherwise None.
+    """
+
+    if value is None or value == "":
+        return None
+
+    if not re.fullmatch(r"^(\d+(?:,\d+)*)?$", value):
+        return "Invalid format: only comma-separated integers allowed (e.g., 1,3,4)"
+
+    sessions = [int(session) for session in value.split(",") if session]
+    for session in sessions:
+        if not (MIN_SESSIONS <= session <= MAX_SESSIONS):
+            return f"Sessions must be between {MIN_SESSIONS} and {MAX_SESSIONS} inclusive."
+
+    return None
+
+
+with ui.column().classes("items-center w-full"):
+    ui.label("Slickery & Chicanery!").classes("text-4xl font-bold")
+    ui.label(f"🏎️ SlickTelemetry data ingestion tool v{__version__} 🏎️")
+
+with ui.row().classes("w-full flex"):
+    with ui.column().classes("w-1/2"):
+        # Sessions
+        ui.label("Sessions").classes("text-lg font-semibold")
+        with ui.row().classes("justify-left w-full"):
+            ui.checkbox("cache_only (-c)").bind_value(sessions_obj, "cache_only")
+            ui.checkbox("force_update (-f)").bind_value(sessions_obj, "force_update")
+            ui.checkbox("drop_telemetry_indexes (-d)").bind_value(sessions_obj, "drop_telemetry_indexes")
+            ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(sessions_obj, "skip_telemetry_ingestion")
+        with ui.row().classes("items-center w-full"):
+            ui.button("Ingest Sessions", on_click=ingest_sessions)
+            ui.select([i for i in range(MAX_YEAR, MIN_YEAR - 1, -1)], value=MAX_YEAR).bind_value(
+                sessions_obj, "selected_year"
+            )
+            ui.select([i for i in range(MAX_GPS, MIN_GPS - 1, -1)], value=MAX_GPS).bind_value(
+                sessions_obj, "selected_weekend"
+            )
+            sessions_input = (
+                ui.input(label="Sessions (e.g. 1,3,4, ...)", validation=validate_sessions_input)
+                .props("clearable")
+                .classes("grow")
+            )
+        ui.separator()
+        # Weekends
+        ui.label("Weekends").classes("text-lg font-semibold")
+        with ui.row().classes("justify-left w-full"):
+            ui.checkbox("cache_only (-c)").bind_value(weekends_obj, "cache_only")
+            ui.checkbox("force_update (-f)").bind_value(weekends_obj, "force_update")
+            ui.checkbox("drop_telemetry_indexes (-d)").bind_value(weekends_obj, "drop_telemetry_indexes")
+            ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(weekends_obj, "skip_telemetry_ingestion")
+        with ui.row().classes("items-center w-full"):
+            ui.button("Ingest Weekends", on_click=ingest_weekends)
+            ui.select([i for i in range(MAX_YEAR, MIN_YEAR - 1, -1)], value=MAX_YEAR).bind_value(
+                weekends_obj, "selected_year"
+            )
+            weekends_input = (
+                ui.input(label="Weekends (e.g. 1,14,20)", validation=validate_weekends_input)
+                .props("clearable")
+                .classes("grow")
+            )
+        ui.separator()
+        # Seasons
+        ui.label("Seasons").classes("text-lg font-semibold")
+        with ui.row().classes("justify-left w-full"):
+            ui.checkbox("cache_only (-c)").bind_value(seasons_obj, "cache_only")
+            ui.checkbox("force_update (-f)").bind_value(seasons_obj, "force_update")
+            ui.checkbox("drop_telemetry_indexes (-d)").bind_value(seasons_obj, "drop_telemetry_indexes")
+            ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(seasons_obj, "skip_telemetry_ingestion")
+        with ui.row().classes("items-center w-full"):
+            ui.button("Ingest Seasons", on_click=ingest_seasons)
+            seasons_input = (
+                ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
+                .props("clearable")
+                .classes("grow")
+            )
+        ui.separator()
+        # Event Schedule
+        ui.label("Event Schedule").classes("text-lg font-semibold")
+        with ui.row().classes("items-center w-full"):
+            ui.button("ingest-event-schedule", on_click=ingest_event_schedule)
+            event_schedule_years = (
+                ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
+                .props("clearable")
+                .classes("grow")
+            )
+        ui.separator()
+    ui.separator().props("vertical")
+    with ui.column().classes("grow"):
+        # Destructive Operations
+        with ui.row().classes("justify-center w-full"):
+            ui.label("Destructive Operations!").classes("text-lg font-semibold text-red-500")
+        with ui.row().classes("justify-center w-full"):
+            ui.button("db clean", color="red", on_click=db_clean)
+            ui.button("db prepare", color="red", on_click=db_prepare)
+            ui.button("drop telemetry indexes", color="red", on_click=drop_telemetry_indexes)
+            ui.button("create telemetry indexes", color="red", on_click=create_telemetry_indexes)
+        with ui.row().classes("justify-center w-full"):
+            ui.button("clear fastf1 cache", color="red", on_click=clear_fastf1_cache)
+            ui.button("setup hasura", color="red", on_click=setup_hasura)
+            ui.button("export hasura metadata", color="red", on_click=export_hasura_metadata)
+        ui.separator()
+        # Logs
+        with ui.row().classes("items-center"):
+            ui.label("Logs")
+            clear_button = ui.button(icon="delete", color="red").classes("rounded")
+        log_element = ui.log().classes("w-full h-96 border")
+
+loguru_handler = LoguruHandler(log_element)
+
+logger.add(loguru_handler, level="INFO", format="{time} | {level} | {message}")
+
+clear_button.on_click(log_element.clear)
+
+ui.run(port=54321, dark=True, title="Slickery & Chicanery!")
