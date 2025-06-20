@@ -2,12 +2,8 @@ __pycache__/
 .github
 .mypy_cache
 .ruff_cache
-.states
 .venv
 .vscode
-.web
-!.web/bun.lockb
-!.web/package.json
 docker/
 fastf1-cache/
 letsencrypt/

@@ -88,13 +88,13 @@ def delete_directory(directory_path: str) -> bool:
     try:
         if os.path.exists(directory_path) and os.path.isdir(directory_path):
             shutil.rmtree(directory_path)
-            logger.debug(f"Deleted {directory_path}")
+            logger.info(f"Deleted {directory_path}")
             return True
         else:
-            logger.error(f"{directory_path} does not exist")
+            logger.error(f"{directory_path} directory already deleted or does not exist.")
             return False
     except Exception as e:
-        logger.error(f"Failed to delete {directory_path}. Reason: {e}")
+        logger.error(f"Failed to delete {directory_path} directory. Reason: {e}")
         return False
 
 
@@ -690,7 +690,7 @@ def setup_hasura() -> bool:
         return False
 
 
-def export_hasura_metadata():
+def export_hasura_metadata() -> bool:
     """
     Exports Hasura metadata to a JSON file.
 
@@ -699,6 +699,9 @@ def export_hasura_metadata():
 
     Raises:
     - Exception: If there is an error during the request or file writing process.
+
+    Returns:
+    - bool: True if the Hasura metadata export was successful, False
     """
 
     import json
@@ -719,10 +722,13 @@ def export_hasura_metadata():
             with open("docker/hasura_metadata.json", "w", encoding="utf-8") as f:
                 json.dump(response.json(), f, indent=2)
             logger.info("Hasura metadata exported successfully.")
+            return True
         else:
             logger.error(f"Failed to export Hasura metadata. {response.status_code} - {response.text}")
+            return False
     except Exception as e:
         logger.error(f"Failed to export Hasura metadata. Error: {e}")
+        return False
 
 
 # endregion hasura

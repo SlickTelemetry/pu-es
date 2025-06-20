@@ -21,11 +21,11 @@ docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build 
 
 ## Frontend GUI
 
-[Reflex](https://reflex.dev/)
+[NiceGUI](https://nicegui.io/)
 
-docs: https://reflex.dev/docs/hosting/self-hosting/
+docs: https://nicegui.io/documentation/section_configuration_deployment
 
-http://reflex.localhost
+http://nicegui.localhost
 
 
 ## Database

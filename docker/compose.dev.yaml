@@ -1,20 +1,19 @@
 name: pu-es
 services:
 
-  # Reflex app
-  # https://reflex.dev/docs/hosting/self-hosting/
+  # NiceGUI app
+  # https://nicegui.io/documentation/section_configuration_deployment
 
   frontend:
     build:
       context: ..
       dockerfile: ./docker/Dockerfile
-    container_name: reflex
+    container_name: nicegui
     restart: unless-stopped
     ports:
       - "54321:54321"
-      - "54322:54322"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:54322/ping" ]
+      test: [ "CMD", "curl", "-f", "http://localhost:54321" ]
       interval: 10s
       timeout: 30s
       retries: 3
@@ -24,17 +23,16 @@ services:
         condition: service_healthy
     environment:
       DOCKER_ENV: "true"
-      REFLEX_USE_GRANIAN: 1
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:${POSTGRES_PORT}/${POSTGRES_DB}
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.reflex.rule=Host(`reflex.localhost`)"
-      - "traefik.http.routers.reflex.entrypoints=web"
-      - "traefik.http.services.reflex.loadbalancer.server.port=54321"
-      - "traefik.http.services.reflex.loadbalancer.healthcheck.path=ping"
-      - "traefik.http.services.reflex.loadbalancer.healthcheck.port=54322"
+      - "traefik.http.routers.nicegui.rule=Host(`nicegui.localhost`)"
+      - "traefik.http.routers.nicegui.entrypoints=web"
+      - "traefik.http.services.nicegui.loadbalancer.server.port=54321"
+      - "traefik.http.services.nicegui.loadbalancer.healthcheck.path=ping"
+      - "traefik.http.services.nicegui.loadbalancer.healthcheck.port=54322"
 
   # Supabase
   # https://supabase.com/docs/guides/self-hosting/docker

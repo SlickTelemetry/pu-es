@@ -16,9 +16,9 @@ requires-poetry = ">=2.0"
 [tool.poetry.dependencies]
 fastf1 = "^3.5.3"
 loguru = "^0.7.3"
+nicegui = "^2.20.0"
 psycopg = { extras = ["binary"], version = "^3.2.9" }
 python-dotenv = "^1.0.1"
-reflex = "0.7.14"
 supabase = "^2.15.3"
 typer = "^0.16.0"
 
@@ -37,8 +37,8 @@ ruff = "*"
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
 sanity-check = ["ruff", "typings"]
-ruff = "ruff check --fix app rxconfig.py cli.py"
-typings = "mypy app rxconfig.py cli.py"
+ruff = "ruff check --fix app cli.py"
+typings = "mypy app cli.py"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
