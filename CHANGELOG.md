@@ -1,3 +1,9 @@
+## 0.13.0 (2025-06-22)
+
+### Feat
+
+- PUES-86 replace reflex with nicegui
+
 ## 0.12.2 (2025-06-12)
 
 ### Fix
