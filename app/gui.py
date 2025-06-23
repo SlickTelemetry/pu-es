@@ -5,14 +5,10 @@ import re
 from loguru import logger
 from nicegui import binding, ui
 
-from app.main import main
+from app import __version__
+from app.main import main as app_main
 from app.utils.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
 from app.utils.ingest_helpers import insert_event_schedule
-
-with open("VERSION", "r") as f:
-    for line in f:
-        __version__ = line
-        break
 
 
 class LoguruHandler(logging.Handler):
@@ -69,8 +65,38 @@ class Seasons:
 seasons_obj = Seasons()
 
 
+def disable_buttons():
+    ingest_sessions_button.set_enabled(False)
+    ingest_weekends_button.set_enabled(False)
+    ingest_seasons_button.set_enabled(False)
+    ingest_event_schedule_button.set_enabled(False)
+    db_clear_button.set_enabled(False)
+    db_prepare_button.set_enabled(False)
+    drop_telemetry_indexes_button.set_enabled(False)
+    create_telemetry_indexes_button.set_enabled(False)
+    clear_fastf1_cache_button.set_enabled(False)
+    setup_hasura_button.set_enabled(False)
+    export_hasura_metadata_button.set_enabled(False)
+
+
+def enable_buttons():
+    ingest_sessions_button.set_enabled(True)
+    ingest_weekends_button.set_enabled(True)
+    ingest_seasons_button.set_enabled(True)
+    ingest_event_schedule_button.set_enabled(True)
+    db_clear_button.set_enabled(True)
+    db_prepare_button.set_enabled(True)
+    drop_telemetry_indexes_button.set_enabled(True)
+    create_telemetry_indexes_button.set_enabled(True)
+    clear_fastf1_cache_button.set_enabled(True)
+    setup_hasura_button.set_enabled(True)
+    export_hasura_metadata_button.set_enabled(True)
+
+
 def db_clean():
     from app.utils.utils import db_clean
+
+    disable_buttons()
 
     success = db_clean()
     if success:
@@ -78,9 +104,13 @@ def db_clean():
     else:
         ui.notify("Failed to clean the database.", type="negative")
 
+    enable_buttons()
+
 
 def db_prepare():
     from app.utils.utils import db_prepare
+
+    disable_buttons()
 
     success = db_prepare()
     if success:
@@ -88,9 +118,13 @@ def db_prepare():
     else:
         ui.notify("Failed to prepare the database.", type="negative")
 
+    enable_buttons()
+
 
 def setup_hasura():
     from app.utils.utils import setup_hasura
+
+    disable_buttons()
 
     success = setup_hasura()
     if success:
@@ -98,9 +132,13 @@ def setup_hasura():
     else:
         ui.notify("Failed to set up Hasura.", type="negative")
 
+    enable_buttons()
+
 
 def export_hasura_metadata():
     from app.utils.utils import export_hasura_metadata
+
+    disable_buttons()
 
     success = export_hasura_metadata()
     if success:
@@ -108,9 +146,13 @@ def export_hasura_metadata():
     else:
         ui.notify("Failed to export Hasura metadata.", type="negative")
 
+    enable_buttons()
+
 
 def drop_telemetry_indexes():
     from app.utils.utils import drop_telemetry_indexes
+
+    disable_buttons()
 
     success = drop_telemetry_indexes()
     if success:
@@ -118,9 +160,13 @@ def drop_telemetry_indexes():
     else:
         ui.notify("Failed to drop telemetry indexes.", type="negative")
 
+    enable_buttons()
+
 
 def create_telemetry_indexes():
     from app.utils.utils import create_telemetry_indexes
+
+    disable_buttons()
 
     success = create_telemetry_indexes()
     if success:
@@ -128,10 +174,14 @@ def create_telemetry_indexes():
     else:
         ui.notify("Failed to create telemetry indexes.", type="negative")
 
+    enable_buttons()
+
 
 def clear_fastf1_cache():
     from app.utils.constants import FASTF1_CACHE_DIR
     from app.utils.utils import delete_directory
+
+    disable_buttons()
 
     success = delete_directory(FASTF1_CACHE_DIR)
     if success:
@@ -139,25 +189,33 @@ def clear_fastf1_cache():
     else:
         ui.notify("Failed to clear FastF1 cache.", type="negative")
 
+    enable_buttons()
 
-def ingest_event_schedule():
+
+async def ingest_event_schedule():
     if event_schedule_years.validate() and event_schedule_years.value != "":
+        disable_buttons()
+
         years = [int(num) for num in event_schedule_years.value.split(",")]
         unique_years = list(set(years))
-        success = insert_event_schedule(unique_years)
+        success = await asyncio.to_thread(insert_event_schedule, unique_years)
 
         if success:
             ui.notify("Ingest event schedule successful.", type="positive")
         else:
             ui.notify("Failed to ingest event schedule.", type="negative")
 
+        enable_buttons()
+
 
 async def ingest_sessions():
     if sessions_input.validate() and sessions_input.value != "":
+        disable_buttons()
+
         sessions = [int(num) for num in sessions_input.value.split(",")]
         unique_sessions = list(set(sessions))
         success = await asyncio.to_thread(
-            main,
+            app_main,
             sessions_obj.selected_year,
             sessions_obj.selected_weekend,
             unique_sessions,
@@ -172,13 +230,17 @@ async def ingest_sessions():
         else:
             ui.notify("Failed to ingest sessions.", type="negative")
 
+        enable_buttons()
+
 
 async def ingest_weekends():
     if weekends_input.validate() and weekends_input.value != "":
+        disable_buttons()
+
         weekends = [int(num) for num in weekends_input.value.split(",")]
         unique_weekends = list(set(weekends))
         success = await asyncio.to_thread(
-            main,
+            app_main,
             weekends_obj.selected_year,
             unique_weekends,
             cache_only=weekends_obj.cache_only,
@@ -192,13 +254,17 @@ async def ingest_weekends():
         else:
             ui.notify("Failed to ingest weekends.", type="negative")
 
+        enable_buttons()
+
 
 async def ingest_seasons():
     if seasons_input.validate() and seasons_input.value != "":
+        disable_buttons()
+
         years = [int(num) for num in seasons_input.value.split(",")]
         unique_years = list(set(years))
         success = await asyncio.to_thread(
-            main,
+            app_main,
             unique_years,
             cache_only=seasons_obj.cache_only,
             force_update=seasons_obj.force_update,
@@ -210,6 +276,8 @@ async def ingest_seasons():
             ui.notify("Ingest seasons successful.", type="positive")
         else:
             ui.notify("Failed to ingest seasons.", type="negative")
+
+        enable_buttons()
 
 
 def validate_years_input(value: str | None) -> str | None:
@@ -301,7 +369,7 @@ with ui.row().classes("w-full flex"):
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(sessions_obj, "drop_telemetry_indexes")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(sessions_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
-            ui.button("Ingest Sessions", on_click=ingest_sessions)
+            ingest_sessions_button = ui.button("Ingest Sessions", on_click=ingest_sessions)
             ui.select([i for i in range(MAX_YEAR, MIN_YEAR - 1, -1)], value=MAX_YEAR).bind_value(
                 sessions_obj, "selected_year"
             )
@@ -322,7 +390,7 @@ with ui.row().classes("w-full flex"):
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(weekends_obj, "drop_telemetry_indexes")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(weekends_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
-            ui.button("Ingest Weekends", on_click=ingest_weekends)
+            ingest_weekends_button = ui.button("Ingest Weekends", on_click=ingest_weekends)
             ui.select([i for i in range(MAX_YEAR, MIN_YEAR - 1, -1)], value=MAX_YEAR).bind_value(
                 weekends_obj, "selected_year"
             )
@@ -340,7 +408,7 @@ with ui.row().classes("w-full flex"):
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(seasons_obj, "drop_telemetry_indexes")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(seasons_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
-            ui.button("Ingest Seasons", on_click=ingest_seasons)
+            ingest_seasons_button = ui.button("Ingest Seasons", on_click=ingest_seasons)
             seasons_input = (
                 ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
                 .props("clearable")
@@ -350,7 +418,7 @@ with ui.row().classes("w-full flex"):
         # Event Schedule
         ui.label("Event Schedule").classes("text-lg font-semibold")
         with ui.row().classes("items-center w-full"):
-            ui.button("ingest-event-schedule", on_click=ingest_event_schedule)
+            ingest_event_schedule_button = ui.button("ingest-event-schedule", on_click=ingest_event_schedule)
             event_schedule_years = (
                 ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
                 .props("clearable")
@@ -363,14 +431,20 @@ with ui.row().classes("w-full flex"):
         with ui.row().classes("justify-center w-full"):
             ui.label("Destructive Operations!").classes("text-lg font-semibold text-red-500")
         with ui.row().classes("justify-center w-full"):
-            ui.button("db clean", color="red", on_click=db_clean)
-            ui.button("db prepare", color="red", on_click=db_prepare)
-            ui.button("drop telemetry indexes", color="red", on_click=drop_telemetry_indexes)
-            ui.button("create telemetry indexes", color="red", on_click=create_telemetry_indexes)
+            db_clear_button = ui.button("db clean", color="red", on_click=db_clean)
+            db_prepare_button = ui.button("db prepare", color="red", on_click=db_prepare)
+            drop_telemetry_indexes_button = ui.button(
+                "drop telemetry indexes", color="red", on_click=drop_telemetry_indexes
+            )
+            create_telemetry_indexes_button = ui.button(
+                "create telemetry indexes", color="red", on_click=create_telemetry_indexes
+            )
         with ui.row().classes("justify-center w-full"):
-            ui.button("clear fastf1 cache", color="red", on_click=clear_fastf1_cache)
-            ui.button("setup hasura", color="red", on_click=setup_hasura)
-            ui.button("export hasura metadata", color="red", on_click=export_hasura_metadata)
+            clear_fastf1_cache_button = ui.button("clear fastf1 cache", color="red", on_click=clear_fastf1_cache)
+            setup_hasura_button = ui.button("setup hasura", color="red", on_click=setup_hasura)
+            export_hasura_metadata_button = ui.button(
+                "export hasura metadata", color="red", on_click=export_hasura_metadata
+            )
         ui.separator()
         # Logs
         with ui.row().classes("items-center"):
@@ -384,4 +458,4 @@ logger.add(loguru_handler, level="INFO", format="{time} | {level} | {message}")
 
 clear_button.on_click(log_element.clear)
 
-ui.run(port=54321, dark=True, title="Slickery & Chicanery!")
+ui.run(port=54321, dark=True, title="Slickery & Chicanery!", favicon="assets/favicon.ico")
