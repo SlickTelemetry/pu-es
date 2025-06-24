@@ -194,6 +194,7 @@ def clear_fastf1_cache():
 
 async def ingest_event_schedule():
     if event_schedule_years.validate() and event_schedule_years.value != "":
+        ingest_event_schedule_spinner.set_visibility(True)
         disable_buttons()
 
         years = [int(num) for num in event_schedule_years.value.split(",")]
@@ -206,10 +207,12 @@ async def ingest_event_schedule():
             ui.notify("Failed to ingest event schedule.", type="negative")
 
         enable_buttons()
+        ingest_event_schedule_spinner.set_visibility(False)
 
 
 async def ingest_sessions():
     if sessions_input.validate() and sessions_input.value != "":
+        ingest_sessions_spinner.set_visibility(True)
         disable_buttons()
 
         sessions = [int(num) for num in sessions_input.value.split(",")]
@@ -231,10 +234,12 @@ async def ingest_sessions():
             ui.notify("Failed to ingest sessions.", type="negative")
 
         enable_buttons()
+        ingest_sessions_spinner.set_visibility(False)
 
 
 async def ingest_weekends():
     if weekends_input.validate() and weekends_input.value != "":
+        ingest_weekends_spinner.set_visibility(True)
         disable_buttons()
 
         weekends = [int(num) for num in weekends_input.value.split(",")]
@@ -255,10 +260,12 @@ async def ingest_weekends():
             ui.notify("Failed to ingest weekends.", type="negative")
 
         enable_buttons()
+        ingest_weekends_spinner.set_visibility(False)
 
 
 async def ingest_seasons():
     if seasons_input.validate() and seasons_input.value != "":
+        ingest_seasons_spinner.set_visibility(True)
         disable_buttons()
 
         years = [int(num) for num in seasons_input.value.split(",")]
@@ -278,6 +285,7 @@ async def ingest_seasons():
             ui.notify("Failed to ingest seasons.", type="negative")
 
         enable_buttons()
+        ingest_seasons_spinner.set_visibility(False)
 
 
 def validate_years_input(value: str | None) -> str | None:
@@ -370,6 +378,8 @@ with ui.row().classes("w-full flex"):
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(sessions_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
             ingest_sessions_button = ui.button("Ingest Sessions", on_click=ingest_sessions)
+            ingest_sessions_spinner = ui.spinner(size="sm").props("color=primary")
+            ingest_sessions_spinner.set_visibility(False)
             ui.select([i for i in range(MAX_YEAR, MIN_YEAR - 1, -1)], value=MAX_YEAR).bind_value(
                 sessions_obj, "selected_year"
             )
@@ -391,6 +401,8 @@ with ui.row().classes("w-full flex"):
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(weekends_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
             ingest_weekends_button = ui.button("Ingest Weekends", on_click=ingest_weekends)
+            ingest_weekends_spinner = ui.spinner(size="sm").props("color=primary")
+            ingest_weekends_spinner.set_visibility(False)
             ui.select([i for i in range(MAX_YEAR, MIN_YEAR - 1, -1)], value=MAX_YEAR).bind_value(
                 weekends_obj, "selected_year"
             )
@@ -409,6 +421,8 @@ with ui.row().classes("w-full flex"):
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(seasons_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
             ingest_seasons_button = ui.button("Ingest Seasons", on_click=ingest_seasons)
+            ingest_seasons_spinner = ui.spinner(size="sm").props("color=primary")
+            ingest_seasons_spinner.set_visibility(False)
             seasons_input = (
                 ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
                 .props("clearable")
@@ -419,6 +433,8 @@ with ui.row().classes("w-full flex"):
         ui.label("Event Schedule").classes("text-lg font-semibold")
         with ui.row().classes("items-center w-full"):
             ingest_event_schedule_button = ui.button("ingest-event-schedule", on_click=ingest_event_schedule)
+            ingest_event_schedule_spinner = ui.spinner(size="sm").props("color=primary")
+            ingest_event_schedule_spinner.set_visibility(False)
             event_schedule_years = (
                 ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
                 .props("clearable")
