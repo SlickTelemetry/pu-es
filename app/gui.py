@@ -367,8 +367,8 @@ with ui.column().classes("items-center w-full"):
     ui.label("Slickery & Chicanery!").classes("text-4xl font-bold")
     ui.label(f"🏎️ SlickTelemetry data ingestion tool v{__version__} 🏎️")
 
-with ui.row().classes("w-full flex"):
-    with ui.column().classes("w-1/2"):
+with ui.row().classes("w-full flex flex-nowrap"):
+    with ui.column().classes("w-1/2 flex-shrink-0"):
         # Sessions
         ui.label("Sessions").classes("text-lg font-semibold")
         with ui.row().classes("justify-left w-full"):
@@ -442,7 +442,7 @@ with ui.row().classes("w-full flex"):
             )
         ui.separator()
     ui.separator().props("vertical")
-    with ui.column().classes("grow"):
+    with ui.column().classes("flex-1 min-w-0 max-w-1/2"):
         # Destructive Operations
         with ui.row().classes("justify-center w-full"):
             ui.label("Destructive Operations!").classes("text-lg font-semibold text-red-500")
@@ -466,12 +466,15 @@ with ui.row().classes("w-full flex"):
         with ui.row().classes("items-center"):
             ui.label("Logs")
             clear_button = ui.button(icon="delete", color="red").classes("rounded")
-        log_element = ui.log().classes("w-full h-96 border")
+        with ui.column().classes("w-full"):
+            log_element = ui.log().classes("w-full h-96 border overflow-auto")
 
 loguru_handler = LoguruHandler(log_element)
 
-logger.add(loguru_handler, level="INFO", format="{time} | {level} | {message}")
+logger.add(loguru_handler, level="INFO", format="{time} | {message}")
 
 clear_button.on_click(log_element.clear)
+
+# ui.context.client.on_disconnect(lambda: logger.remove())
 
 ui.run(port=54321, dark=True, title="Slickery & Chicanery!", favicon="assets/favicon.ico")
