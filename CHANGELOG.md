@@ -1,3 +1,9 @@
+## 0.13.1 (2025-06-25)
+
+### Fix
+
+- **gui**: fix layout issues due to long log lines
+
 ## 0.13.0 (2025-06-22)
 
 ### Feat
