@@ -263,7 +263,9 @@ def clear_fastf1_cache():
     Clear FastF1 cache.
     """
 
-    delete_directory(FASTF1_CACHE_DIR)
+    delete = typer.confirm("Are you sure you want to delete it?", abort=True)
+    if delete:
+        delete_directory(FASTF1_CACHE_DIR)
 
 
 @cli.command(rich_help_panel="Utils and Configs")

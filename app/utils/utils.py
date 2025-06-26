@@ -91,7 +91,7 @@ def delete_directory(directory_path: str) -> bool:
             logger.info(f"Deleted {directory_path}")
             return True
         else:
-            logger.error(f"{directory_path} directory already deleted or does not exist.")
+            logger.warning(f"{directory_path} directory already deleted or does not exist.")
             return False
     except Exception as e:
         logger.error(f"Failed to delete {directory_path} directory. Reason: {e}")

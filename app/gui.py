@@ -177,17 +177,25 @@ def create_telemetry_indexes():
     enable_buttons()
 
 
-def clear_fastf1_cache():
+async def clear_fastf1_cache():
     from app.utils.constants import FASTF1_CACHE_DIR
     from app.utils.utils import delete_directory
 
     disable_buttons()
 
-    success = delete_directory(FASTF1_CACHE_DIR)
-    if success:
-        ui.notify("FastF1 cache clear successful.", type="positive")
-    else:
-        ui.notify("Failed to clear FastF1 cache.", type="negative")
+    with ui.dialog() as dialog, ui.card():
+        ui.label("Are you sure?")
+        with ui.row():
+            ui.button("Yes", on_click=lambda: dialog.submit("Yes")).props("color=red")
+            ui.button("No", on_click=lambda: dialog.submit("No"))
+
+    result = await dialog
+    if result == "Yes":
+        success = delete_directory(FASTF1_CACHE_DIR)
+        if success:
+            ui.notify("FastF1 cache clear successful.", type="positive")
+        else:
+            ui.notify("Failed to clear FastF1 cache.", type="negative")
 
     enable_buttons()
 
