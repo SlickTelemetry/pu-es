@@ -10,6 +10,9 @@ from app.main import main as app_main
 from app.utils.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
 from app.utils.ingest_helpers import insert_event_schedule
 
+# Store logs in a list for download
+log_storage = []
+
 
 class LoguruHandler(logging.Handler):
     def __init__(self, log_element):
@@ -27,6 +30,7 @@ class LoguruHandler(logging.Handler):
         log_entry = self.format(record)
         classes = self.level_styles.get(record.levelno, "")
         self.log_element.push(log_entry, classes=classes)
+        log_storage.append(log_entry)
 
 
 @binding.bindable_dataclass
@@ -485,6 +489,11 @@ with ui.row().classes("w-full flex flex-nowrap"):
         with ui.row().classes("items-center"):
             ui.label("Logs")
             clear_button = ui.button(icon="delete", color="red").classes("rounded")
+            download_button = ui.button(
+                icon="download_for_offline",
+                color="primary",
+                on_click=lambda: ui.download.content("\n".join(log_storage), "logs.txt"),
+            ).classes("rounded")
         with ui.column().classes("w-full"):
             log_element = ui.log().classes("w-full h-96 border overflow-auto")
 
@@ -492,8 +501,13 @@ loguru_handler = LoguruHandler(log_element)
 
 logger.add(loguru_handler, level="INFO", format="{time} | {message}")
 
-clear_button.on_click(log_element.clear)
 
-# ui.context.client.on_disconnect(lambda: logger.remove())
+def clear_logs():
+    log_element.clear()
+    log_storage.clear()
+
+
+clear_button.on_click(clear_logs)
+
 
 ui.run(port=54321, dark=True, title="Slickery & Chicanery!", favicon="assets/favicon.ico")
