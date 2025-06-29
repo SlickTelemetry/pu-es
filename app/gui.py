@@ -201,21 +201,30 @@ async def clear_fastf1_cache():
 
 
 async def ingest_event_schedule():
-    if event_schedule_years.validate() and event_schedule_years.value != "":
+    all_years = all_years_checkbox.value
+    if all_years:
         ingest_event_schedule_spinner.set_visibility(True)
         disable_buttons()
 
-        years = [int(num) for num in event_schedule_years.value.split(",")]
-        unique_years = list(set(years))
-        success = await asyncio.to_thread(insert_event_schedule, unique_years)
+        success = await asyncio.to_thread(insert_event_schedule, [], all=True)
+    else:
+        if event_schedule_years.validate() and event_schedule_years.value != "":
+            ingest_event_schedule_spinner.set_visibility(True)
+            disable_buttons()
 
-        if success:
-            ui.notify("Ingest event schedule successful.", type="positive")
+            years = [int(num) for num in event_schedule_years.value.split(",")]
+            unique_years = list(set(years))
+            success = await asyncio.to_thread(insert_event_schedule, unique_years, all=False)
         else:
-            ui.notify("Failed to ingest event schedule.", type="negative")
+            return
 
-        enable_buttons()
-        ingest_event_schedule_spinner.set_visibility(False)
+    if success:
+        ui.notify("Ingest event schedule successful for all years.", type="positive")
+    else:
+        ui.notify("Failed to ingest event schedule for all years.", type="negative")
+
+    enable_buttons()
+    ingest_event_schedule_spinner.set_visibility(False)
 
 
 async def ingest_sessions():
@@ -439,6 +448,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
         ui.separator()
         # Event Schedule
         ui.label("Event Schedule").classes("text-lg font-semibold")
+        with ui.row().classes("justify-left w-full"):
+            all_years_checkbox = ui.checkbox("all years (-a)")
         with ui.row().classes("items-center w-full"):
             ingest_event_schedule_button = ui.button("ingest-event-schedule", on_click=ingest_event_schedule)
             ingest_event_schedule_spinner = ui.spinner(size="sm").props("color=primary")

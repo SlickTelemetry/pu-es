@@ -216,23 +216,24 @@ def seasons(
     )
 
 
-@cli.command()
+@cli.command(no_args_is_help=True)
 def event_schedule(
     years: Annotated[
         list[int],
-        typer.Argument(
+        typer.Option(
             min=MIN_YEAR,
             max=MAX_YEAR,
             help="List of years of season",
             callback=validate_unique_list_items,
         ),
-    ],
+    ] = [],
+    all: Annotated[bool, typer.Option("--all", "-a", help="Populate all years")] = False,
 ):
     """
     Populate event schedule for the given years.
     """
 
-    insert_event_schedule(years=years)
+    insert_event_schedule(years=years, all=all)
 
 
 @cli.command(rich_help_panel="Utils and Configs")

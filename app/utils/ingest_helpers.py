@@ -18,6 +18,8 @@ from app.utils.constants import (
     DRIVERS_TABLE,
     EVENTS_TABLE,
     LAPS_TABLE,
+    MAX_YEAR,
+    MIN_YEAR,
     RESULTS_TABLE,
     SCHEDULE_TABLE,
     SESSIONS_TABLE,
@@ -977,7 +979,7 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
     logger.info("Race control messages insert successful.")
 
 
-def insert_event_schedule(years: list[int]) -> bool:
+def insert_event_schedule(years: list[int], all: bool) -> bool:
     """
     Insert event schedule data for all years into the database.
 
@@ -989,6 +991,9 @@ def insert_event_schedule(years: list[int]) -> bool:
     """
 
     logger.info("Inserting event schedule data ...")
+
+    if all:
+        years = list(range(MIN_YEAR, MAX_YEAR + 1))
 
     for year in years:
         try:
