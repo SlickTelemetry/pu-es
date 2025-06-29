@@ -1,3 +1,9 @@
+## 0.13.3 (2025-06-29)
+
+### Fix
+
+- **circuits**: remove double json encoding
+
 ## 0.13.2 (2025-06-29)
 
 ### Fix
