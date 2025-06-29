@@ -1,3 +1,9 @@
+## 0.13.2 (2025-06-29)
+
+### Fix
+
+- **circuits**: ingest circuit details from fastest qualifying lap
+
 ## 0.13.1 (2025-06-25)
 
 ### Fix
