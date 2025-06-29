@@ -186,7 +186,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
                 "rotation": -circuit_info.rotation,
                 "xy_values": xy_values.to_dict(orient="records"),
             }
-            circuit_details_json = json.dumps(circuit_details_dict)
+            circuit_details_json = circuit_details_dict
 
             # Update circuit details in the existing circuit
             try:
