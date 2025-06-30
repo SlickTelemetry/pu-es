@@ -31,8 +31,6 @@ services:
       - "traefik.http.routers.nicegui.rule=Host(`nicegui.localhost`)"
       - "traefik.http.routers.nicegui.entrypoints=web"
       - "traefik.http.services.nicegui.loadbalancer.server.port=54321"
-      - "traefik.http.services.nicegui.loadbalancer.healthcheck.path=ping"
-      - "traefik.http.services.nicegui.loadbalancer.healthcheck.port=54322"
 
   # Supabase
   # https://supabase.com/docs/guides/self-hosting/docker
