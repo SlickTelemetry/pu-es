@@ -1,3 +1,9 @@
+## 0.14.0 (2025-06-30)
+
+### Feat
+
+- PUES-84 add missing teams in sprint shootout and qualifying
+
 ## 0.13.3 (2025-06-29)
 
 ### Fix
