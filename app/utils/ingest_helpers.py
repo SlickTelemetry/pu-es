@@ -61,6 +61,10 @@ from .utils import (
     validate_float,
 )
 
+# Cache for driver and constructor data from race sessions
+race_data_cache = {}
+_last_processed_event_key = None
+
 
 def load_session_data(year: int, grand_prix: int, session_number: int):
     """
@@ -77,6 +81,14 @@ def load_session_data(year: int, grand_prix: int, session_number: int):
     Raises:
     - Exception: If there is an error while loading the session data.
     """
+
+    global _last_processed_event_key, race_data_cache
+
+    current_event_key = f"{year}-{grand_prix}"
+    if _last_processed_event_key is not None and _last_processed_event_key != current_event_key:  # type: ignore[unreachable]
+        race_data_cache.clear()  # type: ignore[unreachable]
+
+    _last_processed_event_key = current_event_key
 
     try:
         if check_round_exists(year, grand_prix):
@@ -380,6 +392,11 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         logger.debug(f"Driver session data insert successful for {remove_accents(str(driver_result['FullName']))}.")
         driver_session_map[drv] = driver_session_id
 
+    # If it's a Race session, store the driver_map in the cache
+    if session.name == "Race":
+        event_key = f"{session.event.EventDate.year}-{session.event.RoundNumber}"
+        race_data_cache[event_key] = {"driver_map": driver_map}
+
     return driver_map, driver_session_map
 
 
@@ -444,6 +461,15 @@ def insert_constructors(session: fastf1.core.Session):
             logger.info("Inserting constructor data ...")
             insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
             logger.info("Constructor data insert successful.")
+
+        # If it's a Race session, store the constructor_map in the cache
+        if session.name == "Race":
+            event_key = f"{session.event.EventDate.year}-{session.event.RoundNumber}"
+            if event_key in race_data_cache:
+                race_data_cache[event_key]["constructor_map"] = constructor_map
+            else:
+                race_data_cache[event_key] = {"constructor_map": constructor_map}
+
     else:
         logger.warning("No constructor data found.")
 
@@ -466,56 +492,75 @@ def update_driver_sessions_with_constructor(
     """
 
     if not constructor_map:
-        logger.warning("No constructors found.")
-    else:
-        supabase = SupabaseClient.get_client()
-        if supabase is not None:
-            if len(session.drivers) > 20:
-                logger.warning("More than 20 drivers found.")
+        logger.warning("No constructors found in current session's data.")
 
-            # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-            # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-            filtered_results = session.results.copy()
-            if (
-                session.event.EventDate.year == 2023
-                and session.event.RoundNumber == 11
-                and session.name == "Practice 1"
-            ):
-                filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+    supabase = SupabaseClient.get_client()
+    if supabase is None:
+        logger.error("Supabase client is not available.")
+        return
 
-            # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-            # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
-            if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
-                filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+    filtered_results = session.results.copy()
+    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
 
-            for drv in filtered_results["DriverNumber"].tolist():
-                # Check if DriverNumber is between 1 and 99
-                if not (1 <= int(drv) <= 99):
-                    logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
-                    continue
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
 
-                driver_info = session.get_driver(drv)
-                driver_id = driver_map[drv]
-                constructor_ergast_id = driver_info["TeamId"]
-                if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
-                    logger.warning(
-                        f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
-                    )
-                    continue
-                constructor_id = constructor_map[constructor_ergast_id]
+    event_key = f"{session.event.EventDate.year}-{session.event.RoundNumber}"
+    cached_driver_to_constructor_map = race_data_cache.get(event_key, {}).get("driver_id_to_constructor_id", {})
 
-                # Update 'driver_sessions' table
-                try:
-                    logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
-                    update_table(
-                        DRIVER_SESSIONS_TABLE,
-                        {"constructor_id": constructor_id},
-                        driver_id=driver_id,
-                        session_id=session_id,
-                    )
-                    logger.debug(f"Driver {driver_id} update successful with constructor {constructor_id}.")
-                except Exception as e:
-                    logger.error(f"Exception when updating driver_sessions for driver {driver_id}. Error: {e}")
+    for drv in filtered_results["DriverNumber"].tolist():
+        # Check if DriverNumber is between 1 and 99
+        if not (1 <= int(drv) <= 99):
+            logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
+            continue
+
+        driver_info = session.get_driver(drv)
+        driver_id = driver_map[drv]
+        constructor_ergast_id = driver_info.get("TeamId", "nan")
+
+        resolved_constructor_id = None
+
+        # 1. Try to get constructor from the current session's data
+        if constructor_ergast_id != "nan" and constructor_ergast_id != "None":
+            resolved_constructor_id = constructor_map.get(constructor_ergast_id)
+
+        # 2. Fallback to cached race data if constructor_id not resolved yet
+        if resolved_constructor_id is None and driver_id in cached_driver_to_constructor_map:
+            resolved_constructor_id = cached_driver_to_constructor_map[driver_id]
+
+        if resolved_constructor_id is None:
+            logger.warning(
+                f"No constructor data available for driver "
+                f"{remove_accents(str(driver_info['FullName']))}. Skipping update for this driver."
+            )
+            continue
+
+        # Update 'driver_sessions' table
+        try:
+            logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {resolved_constructor_id}")
+            update_table(
+                DRIVER_SESSIONS_TABLE,
+                {"constructor_id": resolved_constructor_id},
+                driver_id=driver_id,
+                session_id=session_id,
+            )
+            logger.debug(f"Driver {driver_id} update successful with constructor {resolved_constructor_id}.")
+
+            # If it's a Race session, populate the cache with driver_id to constructor_id mapping
+            if session.name == "Race":
+                if event_key not in race_data_cache:
+                    race_data_cache[event_key] = {}
+                if "driver_id_to_constructor_id" not in race_data_cache[event_key]:
+                    race_data_cache[event_key]["driver_id_to_constructor_id"] = {}
+                race_data_cache[event_key]["driver_id_to_constructor_id"][driver_id] = resolved_constructor_id
+
+        except Exception as e:
+            logger.error(f"Exception when updating driver_sessions for driver {driver_id}. Error: {e}")
 
 
 def insert_results(session: fastf1.core.Session, driver_session_map: dict):
