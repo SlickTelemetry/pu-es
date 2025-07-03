@@ -301,20 +301,3 @@ def main(
     logger.info(f"Total time: {total_time:.2f} seconds.")
 
     return True
-
-
-if __name__ == "__main__":
-    import sys
-    import threading
-
-    year = int(sys.argv[1])
-    grand_prix = int(sys.argv[2])
-    session_number = int(sys.argv[3])
-
-    def main_thread():
-        main(year, grand_prix, session_number)
-
-    thread = threading.Thread(target=main_thread)
-    thread.start()
-
-    thread.join()
