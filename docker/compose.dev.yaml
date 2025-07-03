@@ -38,7 +38,7 @@ services:
 
   studio:
     container_name: supabase-studio
-    image: supabase/studio:2025.06.02-sha-8f2993d
+    image: supabase/studio:2025.06.30-sha-6f5982d
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "node", "-e", "fetch('http://studio:3000/api/platform/profile').then((r) => {if (r.status !== 200) throw new Error(r.status)})" ]
@@ -105,7 +105,7 @@ services:
 
   auth:
     container_name: supabase-auth
-    image: supabase/gotrue:v2.174.0
+    image: supabase/gotrue:v2.176.1
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health" ]
@@ -234,7 +234,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.23.0
+    image: supabase/storage-api:v1.24.7
     restart: unless-stopped
     volumes:
       - ./volumes/storage:/var/lib/storage:z
@@ -439,7 +439,7 @@ services:
 
   supavisor:
     container_name: supabase-pooler
-    image: supabase/supavisor:2.5.1
+    image: supabase/supavisor:2.5.6
     restart: unless-stopped
     ports:
       - ${POSTGRES_PORT}:5432
