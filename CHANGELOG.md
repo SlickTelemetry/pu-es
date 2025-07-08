@@ -1,3 +1,9 @@
+## 0.14.1 (2025-07-08)
+
+### Fix
+
+- **gui**: check for truthiness in text inputs
+
 ## 0.14.0 (2025-06-30)
 
 ### Feat
