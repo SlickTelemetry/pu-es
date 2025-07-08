@@ -212,7 +212,7 @@ async def ingest_event_schedule():
 
         success = await asyncio.to_thread(insert_event_schedule, [], all=True)
     else:
-        if event_schedule_years.validate() and event_schedule_years.value != "":
+        if event_schedule_years.validate() and event_schedule_years.value:
             ingest_event_schedule_spinner.set_visibility(True)
             disable_buttons()
 
@@ -223,16 +223,16 @@ async def ingest_event_schedule():
             return
 
     if success:
-        ui.notify("Ingest event schedule successful for all years.", type="positive")
+        ui.notify("Ingest event schedule successful.", type="positive")
     else:
-        ui.notify("Failed to ingest event schedule for all years.", type="negative")
+        ui.notify("Failed to ingest event schedule.", type="negative")
 
     enable_buttons()
     ingest_event_schedule_spinner.set_visibility(False)
 
 
 async def ingest_sessions():
-    if sessions_input.validate() and sessions_input.value != "":
+    if sessions_input.validate() and sessions_input.value:
         ingest_sessions_spinner.set_visibility(True)
         disable_buttons()
 
@@ -259,7 +259,7 @@ async def ingest_sessions():
 
 
 async def ingest_weekends():
-    if weekends_input.validate() and weekends_input.value != "":
+    if weekends_input.validate() and weekends_input.value:
         ingest_weekends_spinner.set_visibility(True)
         disable_buttons()
 
@@ -285,7 +285,7 @@ async def ingest_weekends():
 
 
 async def ingest_seasons():
-    if seasons_input.validate() and seasons_input.value != "":
+    if seasons_input.validate() and seasons_input.value:
         ingest_seasons_spinner.set_visibility(True)
         disable_buttons()
 
