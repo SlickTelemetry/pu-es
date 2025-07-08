@@ -16,7 +16,7 @@ requires-poetry = ">=2.0"
 [tool.poetry.dependencies]
 fastf1 = "^3.5.3"
 loguru = "^0.7.3"
-nicegui = "^2.20.0"
+nicegui = "^2.21.0"
 psycopg = { extras = ["binary"], version = "^3.2.9" }
 python-dotenv = "^1.0.1"
 supabase = "^2.16.0"
