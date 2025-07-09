@@ -284,14 +284,14 @@ ujson = ["ujson (>=5.10.0)"]
 
 [[package]]
 name = "certifi"
-version = "2025.6.15"
+version = "2025.7.9"
 description = "Python package for providing Mozilla's CA Bundle."
 optional = false
 python-versions = ">=3.7"
 groups = ["main"]
 files = [
-    {file = "certifi-2025.6.15-py3-none-any.whl", hash = "sha256:2e0c7ce7cb5d8f8634ca55d2ba7e6ec2689a2fd6537d8dec1296a477a4910057"},
-    {file = "certifi-2025.6.15.tar.gz", hash = "sha256:d747aa5a8b9bbbb1bb8c22bb13e22bd1f18e9796defa16bab421f7f7a317323b"},
+    {file = "certifi-2025.7.9-py3-none-any.whl", hash = "sha256:d842783a14f8fdd646895ac26f719a061408834473cfc10203f6a575beb15d39"},
+    {file = "certifi-2025.7.9.tar.gz", hash = "sha256:c1d2ec05395148ee10cf672ffc28cd37ea0ab0d99f9cc74c43e588cbd111b079"},
 ]
 
 [[package]]
@@ -791,14 +791,14 @@ standard-no-fastapi-cloud-cli = ["email-validator (>=2.0.0)", "fastapi-cli[stand
 
 [[package]]
 name = "fastf1"
-version = "3.5.3"
+version = "3.6.0"
 description = "Python package for accessing and analyzing Formula 1 results, schedules, timing data and telemetry."
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
 files = [
-    {file = "fastf1-3.5.3-py3-none-any.whl", hash = "sha256:94ede57d7587e4c980b6745a955cc05890fecd932ed22b3b1b6774150bc50705"},
-    {file = "fastf1-3.5.3.tar.gz", hash = "sha256:eab5dbce9f28b41f27a0ef1cae0d235800337950b31505beec414d6c6ac5e857"},
+    {file = "fastf1-3.6.0-py3-none-any.whl", hash = "sha256:a843b038ddef673e9705c9f5b315ba5dd024fd114ba7338f5ff08ba3ec5f62e1"},
+    {file = "fastf1-3.6.0.tar.gz", hash = "sha256:4118f3b5d0e03ec0daf8b7d702b754ecc368ae0855f68bd76e632704f29734c0"},
 ]
 
 [package.dependencies]
@@ -4377,4 +4377,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = "==3.13.5"
-content-hash = "6d5870d47ca55fc03b1664ed84a1ee5bac13017c1472b6c242e70b38c66bbbd3"
+content-hash = "208b8d93a8036bb554b292bfa99c6af0658c09ccb1e7edef3855518bb19e8b44"
