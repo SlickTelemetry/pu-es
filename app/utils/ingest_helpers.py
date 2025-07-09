@@ -753,7 +753,7 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
             speed_trap_fastest_lap=(float(lap["SpeedFL"]) if pd.notnull(lap["SpeedFL"]) else None),
             speed_trap_straight=(float(lap["SpeedST"]) if pd.notnull(lap["SpeedST"]) else None),
             is_personal_best=bool(lap["IsPersonalBest"]),
-            compound=None,
+            compound="UNKNOWN",
             tyre_life=int(lap["TyreLife"]) if pd.notnull(lap["TyreLife"]) else None,
             fresh_tyre=bool(lap["FreshTyre"]) if pd.notnull(lap["FreshTyre"]) else None,
             lap_start_time=convert_to_milliseconds(lap["LapStartTime"]),
@@ -768,13 +768,13 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
         )
 
         # Set the compound value separately
-        if not lap["Compound"] or lap["Compound"] == "nan" or pd.isnull(lap["Compound"]):
-            lap_data.compound = None
+        if not lap["Compound"] or lap["Compound"] == "nan" or lap["Compound"] == "None" or pd.isnull(lap["Compound"]):
+            lap_data.compound = "UNKNOWN"
         else:
             try:
                 lap_data.compound = lap["Compound"]
             except Exception:
-                lap_data.compound = None
+                lap_data.compound = "UNKNOWN"
 
         lap_data_list.append(lap_data.model_dump())
 
