@@ -1,3 +1,9 @@
+## 0.14.3 (2025-07-09)
+
+### Fix
+
+- **laps**: check for "None" in tyre compounds
+
 ## 0.14.2 (2025-07-09)
 
 ### Fix
