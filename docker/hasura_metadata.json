@@ -1,5 +1,5 @@
 {
-  "resource_version": 11,
+  "resource_version": 5,
   "metadata": {
     "version": 3,
     "sources": [
@@ -33,6 +33,7 @@
                   "columns": [
                     "circuit_details",
                     "country",
+                    "f1_key",
                     "latitude",
                     "location",
                     "longitude",
@@ -251,13 +252,14 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "driver_full_name",
+                    "driver_id",
+                    "points",
                     "position",
+                    "position_text",
                     "round",
                     "season",
-                    "wins",
-                    "points",
-                    "driver_id",
-                    "position_text"
+                    "wins"
                   ],
                   "filter": {},
                   "allow_aggregations": true
@@ -932,7 +934,9 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "circuit_id",
                     "date",
+                    "event_id",
                     "name",
                     "scheduled_start_time",
                     "scheduled_start_time_utc",
