@@ -213,6 +213,7 @@ CREATE TABLE "results" (
   "total_race_time" BIGINT,
   "status" TEXT,
   "points" NUMERIC,
+  "laps" NUMERIC,
   "driver_session_id" TEXT
 );
 ALTER TABLE "results" ENABLE ROW LEVEL SECURITY;

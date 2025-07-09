@@ -613,6 +613,7 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
             total_race_time=convert_to_milliseconds(result.get("Time")),
             status=result["Status"],
             points=validate_float(result, "Points"),
+            laps=validate_float(result, "Laps"),
             driver_session_id=driver_session_id,
         )
         results_list.append(result_data.model_dump())

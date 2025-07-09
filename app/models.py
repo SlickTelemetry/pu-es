@@ -114,6 +114,7 @@ class Result(BaseModel):
     total_race_time: Optional[int]
     status: str
     points: Optional[float]
+    laps: Optional[float]
     driver_session_id: str
 
 

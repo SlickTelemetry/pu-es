@@ -1,5 +1,5 @@
 {
-  "resource_version": 5,
+  "resource_version": 6,
   "metadata": {
     "version": 3,
     "sources": [
@@ -661,16 +661,17 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "classified_position",
+                    "driver_session_id",
+                    "finishing_position",
+                    "grid_position",
+                    "laps",
+                    "points",
                     "q1_time",
                     "q2_time",
                     "q3_time",
-                    "total_race_time",
-                    "grid_position",
-                    "points",
-                    "driver_session_id",
                     "status",
-                    "finishing_position",
-                    "classified_position"
+                    "total_race_time"
                   ],
                   "filter": {},
                   "allow_aggregations": true
