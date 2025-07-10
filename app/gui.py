@@ -447,6 +447,34 @@ def validate_sessions_input(value: str | None) -> str | None:
     return None
 
 
+def ingest_db_size():
+    from app.utils.utils import db_size
+
+    success = db_size()
+    if success:
+        global db_size_label
+        if db_size_label is not None:
+            reset_countdown()
+            db_size_label.set_text(str(success)) if success else db_size_label.set_text("Error")
+    else:
+        ui.notify("Failed to get db size.", type="negative")
+
+
+# Initial set to one to trigger fetch on load
+countdown_seconds = [1]
+
+
+def reset_countdown():
+    countdown_seconds[0] = 120
+
+
+def countdown_tick():
+    countdown_seconds[0] -= 1
+    if countdown_seconds[0] == 0:
+        ingest_db_size()
+        reset_countdown()
+
+
 with ui.column().classes("items-center w-full"):
     ui.label("Slickery & Chicanery!").classes("text-4xl font-bold")
     ui.label(f"🏎️ SlickTelemetry data ingestion tool v{__version__} 🏎️")
@@ -565,8 +593,16 @@ with ui.row().classes("w-full flex flex-nowrap"):
             )
         ui.separator()
         # Logs
-        with ui.row().classes("items-center"):
-            ui.label("Logs")
+        with ui.row().classes("items-center w-full"):
+            ui.button("Ingest DB Size", on_click=lambda: [ingest_db_size(), reset_countdown()]).classes(
+                "rounded"
+            ).props("color=primary")
+            ui.label("DB Size: ").classes("font-mono")
+            db_size_label = ui.label("").classes("font-mono")
+            # timer = ui.label(f"Countdown: {countdown_seconds[0]}s")
+            ui.timer(1.0, countdown_tick)
+
+            ui.label("Logs").classes("ml-auto")
             clear_button = ui.button(icon="delete", color="red").classes("rounded")
             download_button = ui.button(
                 icon="download_for_offline",

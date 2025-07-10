@@ -211,6 +211,37 @@ def db_prepare() -> bool:
         return False
 
 
+def db_size() -> str | None:
+    """
+    Return database size as a human-readable string.
+
+    Returns:
+    - str: Size of db (e.g., '42 MB')
+    """
+
+    conn = DatabaseConnection.get_connection()
+    if conn is not None:
+        try:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT pg_size_pretty(pg_database_size(current_database()));")
+                response = cursor.fetchone()
+                if response is None or len(response) == 0:
+                    logger.error("Failed to retrieve database size.")
+                    return None
+
+                if response[0] is None:
+                    logger.error("Database size is None.")
+                    return None
+
+                size: str = str(response[0])
+                logger.info(f"Database size: {size}")
+                return size
+        except Exception as e:
+            logger.error(f"Failed to get database size: {e}")
+            return None
+    return None
+
+
 def drop_telemetry_indexes() -> bool:
     """
     Drops the indexes from telemetry, telemetry_sources and telemetry_car_status
