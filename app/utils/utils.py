@@ -52,25 +52,6 @@ def validate_float(text: dict, key: str):
     return value
 
 
-def validate_unique_list_items(values: List[int]) -> List[int]:
-    """
-    Validates that all items in the provided list are unique.
-
-    Args:
-    - values: A list of integers to be validated.
-
-    Returns:
-    - values: The original list if all items are unique.
-
-    Raises:
-    - typer.BadParameter: If the list contains duplicate items.
-    """
-
-    if len(values) != len(set(values)):
-        raise typer.BadParameter("Numbers must be unique.")
-    return values
-
-
 def delete_directory(directory_path: str) -> bool:
     """
     Deletes the specified directory and all its contents.

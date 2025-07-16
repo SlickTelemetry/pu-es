@@ -216,7 +216,15 @@ async def ingest_event_schedule():
             ingest_event_schedule_spinner.set_visibility(True)
             disable_buttons()
 
-            years = [int(num) for num in event_schedule_years.value.split(",")]
+            years = []
+            input_value = event_schedule_years.value
+
+            if "-" in input_value:
+                start_year, end_year = map(int, input_value.split("-"))
+                years = list(range(start_year, end_year + 1))
+            else:
+                years = [int(num) for num in input_value.split(",") if num]
+
             unique_years = list(set(years))
             success = await asyncio.to_thread(insert_event_schedule, unique_years, all=False)
         else:
@@ -236,7 +244,15 @@ async def ingest_sessions():
         ingest_sessions_spinner.set_visibility(True)
         disable_buttons()
 
-        sessions = [int(num) for num in sessions_input.value.split(",")]
+        sessions = []
+        input_value = sessions_input.value
+
+        if "-" in input_value:
+            start_session, end_session = map(int, input_value.split("-"))
+            sessions = list(range(start_session, end_session + 1))
+        else:
+            sessions = [int(num) for num in input_value.split(",") if num]
+
         unique_sessions = list(set(sessions))
         success = await asyncio.to_thread(
             app_main,
@@ -263,7 +279,15 @@ async def ingest_weekends():
         ingest_weekends_spinner.set_visibility(True)
         disable_buttons()
 
-        weekends = [int(num) for num in weekends_input.value.split(",")]
+        weekends = []
+        input_value = weekends_input.value
+
+        if "-" in input_value:
+            start_weekend, end_weekend = map(int, input_value.split("-"))
+            weekends = list(range(start_weekend, end_weekend + 1))
+        else:
+            weekends = [int(num) for num in input_value.split(",") if num]
+
         unique_weekends = list(set(weekends))
         success = await asyncio.to_thread(
             app_main,
@@ -289,7 +313,15 @@ async def ingest_seasons():
         ingest_seasons_spinner.set_visibility(True)
         disable_buttons()
 
-        years = [int(num) for num in seasons_input.value.split(",")]
+        years = []
+        input_value = seasons_input.value
+
+        if "-" in input_value:
+            start_year, end_year = map(int, input_value.split("-"))
+            years = list(range(start_year, end_year + 1))
+        else:
+            years = [int(num) for num in input_value.split(",") if num]
+
         unique_years = list(set(years))
         success = await asyncio.to_thread(
             app_main,
@@ -323,10 +355,21 @@ def validate_years_input(value: str | None) -> str | None:
     if value is None or value == "":
         return None
 
-    if not re.fullmatch(r"^(\d{4}(?:,\d{4})*)?$", value):
-        return "Invalid format: only comma-separated four-digit years allowed (e.g., 2020,2023)"
+    if not re.fullmatch(r"^((?:\d{4})(?:,\d{4})*|(?:\d{4})-(?:\d{4}))?$", value):
+        return "Invalid format: only comma-separated four-digit years or a year range \
+            (e.g., 2020,2023 or 2020-2023) allowed."
 
-    years = [int(year) for year in value.split(",") if year]
+    years = []
+    if "-" in value:
+        start_year, end_year = map(int, value.split("-"))
+        if not (MIN_YEAR <= start_year <= MAX_YEAR) or not (MIN_YEAR <= end_year <= MAX_YEAR):
+            return f"Years in range must be between {MIN_YEAR} and {MAX_YEAR} inclusive."
+        if start_year > end_year:
+            return "Start year cannot be greater than end year."
+        years = list(range(start_year, end_year + 1))
+    else:
+        years = [int(year) for year in value.split(",") if year]
+
     for year in years:
         if not (MIN_YEAR <= year <= MAX_YEAR):
             return f"Years must be between {MIN_YEAR} and {MAX_YEAR} inclusive."
@@ -348,10 +391,20 @@ def validate_weekends_input(value: str | None) -> str | None:
     if value is None or value == "":
         return None
 
-    if not re.fullmatch(r"^(\d+(?:,\d+)*)?$", value):
-        return "Invalid format: only comma-separated integers allowed (e.g., 1,14,20)"
+    if not re.fullmatch(r"^((?:\d+)(?:,\d+)*|(?:\d+)-(?:\d+))?$", value):
+        return "Invalid format: only comma-separated integers or an integer range (e.g., 1,14,20 or 1-10) allowed."
 
-    weekends = [int(weekend) for weekend in value.split(",") if weekend]
+    weekends = []
+    if "-" in value:
+        start_weekend, end_weekend = map(int, value.split("-"))
+        if not (MIN_GPS <= start_weekend <= MAX_GPS) or not (MIN_GPS <= end_weekend <= MAX_GPS):
+            return f"Weekends in range must be between {MIN_GPS} and {MAX_GPS} inclusive."
+        if start_weekend > end_weekend:
+            return "Start weekend cannot be greater than end weekend."
+        weekends = list(range(start_weekend, end_weekend + 1))
+    else:
+        weekends = [int(weekend) for weekend in value.split(",") if weekend]
+
     for weekend in weekends:
         if not (MIN_GPS <= weekend <= MAX_GPS):
             return f"Weekends must be between {MIN_GPS} and {MAX_GPS} inclusive."
@@ -373,10 +426,20 @@ def validate_sessions_input(value: str | None) -> str | None:
     if value is None or value == "":
         return None
 
-    if not re.fullmatch(r"^(\d+(?:,\d+)*)?$", value):
-        return "Invalid format: only comma-separated integers allowed (e.g., 1,3,4)"
+    if not re.fullmatch(r"^((?:\d+)(?:,\d+)*|(?:\d+)-(?:\d+))?$", value):
+        return "Invalid format: only comma-separated integers or an integer range (e.g., 1,3,4 or 1-5) allowed."
 
-    sessions = [int(session) for session in value.split(",") if session]
+    sessions = []
+    if "-" in value:
+        start_session, end_session = map(int, value.split("-"))
+        if not (MIN_SESSIONS <= start_session <= MAX_SESSIONS) or not (MIN_SESSIONS <= end_session <= MAX_SESSIONS):
+            return f"Sessions in range must be between {MIN_SESSIONS} and {MAX_SESSIONS} inclusive."
+        if start_session > end_session:
+            return "Start session cannot be greater than end session."
+        sessions = list(range(start_session, end_session + 1))
+    else:
+        sessions = [int(session) for session in value.split(",") if session]
+
     for session in sessions:
         if not (MIN_SESSIONS <= session <= MAX_SESSIONS):
             return f"Sessions must be between {MIN_SESSIONS} and {MAX_SESSIONS} inclusive."
@@ -408,7 +471,11 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 sessions_obj, "selected_weekend"
             )
             sessions_input = (
-                ui.input(label="Sessions (e.g. 1,3,4, ...)", validation=validate_sessions_input)
+                ui.input(
+                    label="Sessions",
+                    validation=validate_sessions_input,
+                    placeholder="1,3,4, ... or 1-5",
+                )
                 .props("clearable")
                 .classes("grow")
             )
@@ -428,7 +495,11 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 weekends_obj, "selected_year"
             )
             weekends_input = (
-                ui.input(label="Weekends (e.g. 1,14,20)", validation=validate_weekends_input)
+                ui.input(
+                    label="Weekends",
+                    validation=validate_weekends_input,
+                    placeholder="1,14,20 or 1-10",
+                )
                 .props("clearable")
                 .classes("grow")
             )
@@ -445,7 +516,11 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ingest_seasons_spinner = ui.spinner(size="sm").props("color=primary")
             ingest_seasons_spinner.set_visibility(False)
             seasons_input = (
-                ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
+                ui.input(
+                    label="Years",
+                    validation=validate_years_input,
+                    placeholder="2020,2023 or 2020-2023",
+                )
                 .props("clearable")
                 .classes("grow")
             )
@@ -459,7 +534,11 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ingest_event_schedule_spinner = ui.spinner(size="sm").props("color=primary")
             ingest_event_schedule_spinner.set_visibility(False)
             event_schedule_years = (
-                ui.input(label="Years (e.g., 2020,2023)", validation=validate_years_input)
+                ui.input(
+                    label="Years",
+                    validation=validate_years_input,
+                    placeholder="2020,2023 or 2020-2023",
+                )
                 .props("clearable")
                 .classes("grow")
             )

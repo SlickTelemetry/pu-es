@@ -1,4 +1,5 @@
-from typing import Annotated
+import re
+from typing import Annotated, Optional
 
 import typer
 
@@ -14,7 +15,67 @@ from app.utils.constants import (
     MIN_YEAR,
 )
 from app.utils.ingest_helpers import insert_event_schedule
-from app.utils.utils import delete_directory, validate_unique_list_items
+from app.utils.utils import delete_directory
+
+
+def _parse_list_and_range_input(
+    list_str: Optional[str],
+    range_str: Optional[str],
+    name: str,
+    min_val: int,
+    max_val: int,
+) -> list[int]:
+    if list_str and range_str:
+        raise typer.BadParameter(f"Cannot provide both --{name.lower()} and --{name.lower()}-range.")
+    if not list_str and not range_str:
+        raise typer.BadParameter(f"Internal error: No {name.lower()} input provided to helper.")
+
+    numbers: list[int]
+    if range_str:
+        match = re.match(r"^(\d+)-(\d+)$", range_str)
+        if not match:
+            raise typer.BadParameter(f"{name} range must be in the format 'a-b' (e.g., '{min_val}-{max_val}').")
+        start, end = int(match.group(1)), int(match.group(2))
+        if not (min_val <= start <= max_val and min_val <= end <= max_val and start <= end):
+            raise typer.BadParameter(
+                f"{name} values must be between {min_val} and {max_val}, and start must be less than or equal to end."
+            )
+        numbers = list(range(start, end + 1))
+    elif list_str:  # Added elif to explicitly check list_str is not None
+        try:
+            numbers = [int(x) for x in list_str.split()]
+        except ValueError:
+            raise typer.BadParameter(f"{name} list must be space-separated integers (e.g., '{min_val} {min_val + 1}').")
+
+        for num in numbers:
+            if not (min_val <= num <= max_val):
+                raise typer.BadParameter(f"Individual {name} numbers must be between {min_val} and {max_val}.")
+        numbers = list(set(numbers))
+    else:
+        # This case should logically be unreachable due to the initial checks
+        raise typer.BadParameter(f"Internal error: Unhandled {name.lower()} input combination.")
+
+    return numbers
+
+
+def _validate_event_schedule_year_inputs(
+    years_list_str: Optional[str],
+    years_range: Optional[str],
+    all_years: bool = False,
+) -> list[int]:
+    if all_years and (years_list_str or years_range):
+        raise typer.BadParameter("Cannot provide --all with --years or --years-range.")
+    if not years_list_str and not years_range and not all_years:
+        raise typer.BadParameter("Either --years, --years-range, or --all must be provided.")
+
+    years_numbers: list[int]
+    if all_years:
+        years_numbers = list(range(MIN_YEAR, MAX_YEAR + 1))
+    else:
+        years_numbers = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
+
+    return years_numbers
+
 
 cli = typer.Typer(
     help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True, rich_markup_mode="rich"
@@ -28,15 +89,24 @@ def sessions(
         int,
         typer.Argument(min=MIN_GPS, max=MAX_GPS, help="Grand Prix number in the season"),
     ],
-    sessions: Annotated[
-        list[int],
-        typer.Argument(
-            min=MIN_SESSIONS,
-            max=MAX_SESSIONS,
-            help="List of session numbers in the weekend",
-            callback=validate_unique_list_items,
+    sessions_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--sessions",
+            "-i",
+            help="Space-separated list of session numbers in the weekend (e.g., '1 2 3')",
+            rich_help_panel="Input Options",
         ),
-    ],
+    ] = None,
+    sessions_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--sessions-range",
+            "-r",
+            help="Range of session numbers in the weekend (e.g., '1-5')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
     cache_only: Annotated[
         bool,
         typer.Option(
@@ -79,10 +149,14 @@ def sessions(
     Populate data for specific sessions in a weekend in a season.
     """
 
+    session_numbers = _parse_list_and_range_input(
+        sessions_list_str, sessions_range, "Session", MIN_SESSIONS, MAX_SESSIONS
+    )
+
     app_main(
         year,
         gp,
-        sessions,
+        session_numbers,
         cache_only=cache_only,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
@@ -93,15 +167,24 @@ def sessions(
 @cli.command(no_args_is_help=True)
 def weekends(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
-    gps: Annotated[
-        list[int],
-        typer.Argument(
-            min=MIN_GPS,
-            max=MAX_GPS,
-            help="List of Grand Prix numbers in the season",
-            callback=validate_unique_list_items,
+    gps_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--gps",
+            "-i",
+            help="Space-separated list of Grand Prix numbers in the season (e.g., '1 2 3')",
+            rich_help_panel="Input Options",
         ),
-    ],
+    ] = None,
+    gps_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--gps-range",
+            "-r",
+            help="Range of Grand Prix numbers in the season (e.g., '1-5')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
     cache_only: Annotated[
         bool,
         typer.Option(
@@ -144,9 +227,11 @@ def weekends(
     Populate data for specific weekends in a season.
     """
 
+    gps_numbers = _parse_list_and_range_input(gps_list_str, gps_range, "GPS", MIN_GPS, MAX_GPS)
+
     app_main(
         year,
-        gps,
+        gps_numbers,
         cache_only=cache_only,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
@@ -156,15 +241,24 @@ def weekends(
 
 @cli.command(no_args_is_help=True)
 def seasons(
-    years: Annotated[
-        list[int],
-        typer.Argument(
-            min=MIN_YEAR,
-            max=MAX_YEAR,
-            help="List of years of season",
-            callback=validate_unique_list_items,
+    years_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years",
+            "-i",
+            help="Space-separated list of years of season (e.g., '2020 2021')",
+            rich_help_panel="Input Options",
         ),
-    ],
+    ] = None,
+    years_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years-range",
+            "-r",
+            help="Range of years of season (e.g., '2020-2022')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
     cache_only: Annotated[
         bool,
         typer.Option(
@@ -207,8 +301,10 @@ def seasons(
     Populate data for specific seasons.
     """
 
+    years_to_ingest = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
+
     app_main(
-        years,
+        years_to_ingest,
         cache_only=cache_only,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
@@ -218,22 +314,33 @@ def seasons(
 
 @cli.command(no_args_is_help=True)
 def event_schedule(
-    years: Annotated[
-        list[int],
+    years_list_str: Annotated[
+        Optional[str],
         typer.Option(
-            min=MIN_YEAR,
-            max=MAX_YEAR,
-            help="List of years of season",
-            callback=validate_unique_list_items,
+            "--years",
+            "-i",
+            help="Space-separated list of years of season (e.g., '2020 2021')",
+            rich_help_panel="Input Options",
         ),
-    ] = [],
-    all: Annotated[bool, typer.Option("--all", "-a", help="Populate all years")] = False,
+    ] = None,
+    years_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years-range",
+            "-r",
+            help="Range of years of season (e.g., '2020-2022')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    all_years: Annotated[bool, typer.Option("--all", "-a", help="Populate all years")] = False,
 ):
     """
     Populate event schedule for the given years.
     """
 
-    insert_event_schedule(years=years, all=all)
+    years_to_insert = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
+
+    insert_event_schedule(years=years_to_insert, all=all_years)
 
 
 @cli.command(rich_help_panel="Utils and Configs")
