@@ -366,6 +366,17 @@ def db_prepare():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
+def db_size():
+    """
+    Show database size.
+    """
+
+    from app.utils.utils import db_size
+
+    db_size()
+
+
+@cli.command(rich_help_panel="Utils and Configs")
 def clear_fastf1_cache():
     """
     Clear FastF1 cache.
