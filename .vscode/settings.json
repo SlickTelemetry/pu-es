@@ -9,7 +9,6 @@
   "ruff.configuration": "/pyproject.toml",
   "notebook.lineNumbers": "on",
   "[python]": {
-    "files.trimTrailingWhitespace": false,
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
       "source.fixAll": "explicit",
