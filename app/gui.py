@@ -12,6 +12,8 @@ from app.utils.ingest_helpers import insert_event_schedule
 
 # Store logs in a list for download
 log_storage = []
+# Initial set to one to trigger fetch on load
+countdown_seconds = [1]
 
 
 class LoguruHandler(logging.Handler):
@@ -448,27 +450,32 @@ def validate_sessions_input(value: str | None) -> str | None:
 
 
 def ingest_db_size():
+    """
+    Ingests the database size and updates the UI label.
+    """
     from app.utils.utils import db_size
 
     success = db_size()
+    reset_countdown()
     if success:
         global db_size_label
         if db_size_label is not None:
-            reset_countdown()
             db_size_label.set_text(str(success)) if success else db_size_label.set_text("Error")
     else:
         ui.notify("Failed to get db size.", type="negative")
 
 
-# Initial set to one to trigger fetch on load
-countdown_seconds = [1]
-
-
 def reset_countdown():
+    """
+    Resets the countdown timer to 120 seconds.
+    """
     countdown_seconds[0] = 120
 
 
 def countdown_tick():
+    """
+    Decrements the countdown timer and triggers db size ingestion when it reaches zero.
+    """
     countdown_seconds[0] -= 1
     if countdown_seconds[0] == 0:
         ingest_db_size()
@@ -599,7 +606,6 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ).props("color=primary")
             ui.label("DB Size: ").classes("font-mono")
             db_size_label = ui.label("").classes("font-mono")
-            # timer = ui.label(f"Countdown: {countdown_seconds[0]}s")
             ui.timer(1.0, countdown_tick)
 
             ui.label("Logs").classes("ml-auto")
