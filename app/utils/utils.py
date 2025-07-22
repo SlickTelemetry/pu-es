@@ -216,7 +216,7 @@ def db_size() -> str | None:
     Return database size as a human-readable string.
 
     Returns:
-    - str: Size of db (e.g., '42 MB')
+    - str: Size of db (e.g., '42 MB') | None if an error occurs.
     """
 
     conn = DatabaseConnection.get_connection()

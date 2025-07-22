@@ -7,7 +7,15 @@ from nicegui import binding, ui
 
 from app import __version__
 from app.main import main as app_main
-from app.utils.constants import MAX_GPS, MAX_SESSIONS, MAX_YEAR, MIN_GPS, MIN_SESSIONS, MIN_YEAR
+from app.utils.constants import (
+    DB_SIZE_COUNT_DOWN_SECONDS,
+    MAX_GPS,
+    MAX_SESSIONS,
+    MAX_YEAR,
+    MIN_GPS,
+    MIN_SESSIONS,
+    MIN_YEAR,
+)
 from app.utils.ingest_helpers import insert_event_schedule
 
 # Store logs in a list for download
@@ -453,29 +461,32 @@ def ingest_db_size():
     """
     Ingests the database size and updates the UI label.
     """
+
     from app.utils.utils import db_size
 
     success = db_size()
     reset_countdown()
     if success:
-        global db_size_label
         if db_size_label is not None:
-            db_size_label.set_text(str(success)) if success else db_size_label.set_text("Error")
+            db_size_label.set_text(str(success))
     else:
+        db_size_label.set_text("")
         ui.notify("Failed to get db size.", type="negative")
 
 
 def reset_countdown():
     """
-    Resets the countdown timer to 120 seconds.
+    Resets the countdown timer.
     """
-    countdown_seconds[0] = 120
+
+    countdown_seconds[0] = DB_SIZE_COUNT_DOWN_SECONDS
 
 
 def countdown_tick():
     """
     Decrements the countdown timer and triggers db size ingestion when it reaches zero.
     """
+
     countdown_seconds[0] -= 1
     if countdown_seconds[0] == 0:
         ingest_db_size()
