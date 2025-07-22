@@ -37,8 +37,8 @@ ruff = "*"
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
 sanity-check = ["ruff", "typings"]
-ruff = "ruff check --fix app cli.py"
-typings = "mypy app cli.py"
+ruff = "ruff check --fix app"
+typings = "mypy app"
 
 [tool.commitizen]
 name = "cz_conventional_commits"

@@ -8,33 +8,37 @@
       "name": "debug sessions",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/cli.py",
+      "module": "app.cli",
       "console": "integratedTerminal",
-      "args": ["sessions", "2024", "1", "5"]
+      "cwd": "${workspaceFolder}",
+      "args": ["sessions", "2024", "1", "--sessions", "5"]
     },
     {
       "name": "debug weekends",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/cli.py",
+      "module": "app.cli",
       "console": "integratedTerminal",
-      "args": ["weekends", "2024", "5"]
+      "cwd": "${workspaceFolder}",
+      "args": ["weekends", "2024", "--gps", "5"]
     },
     {
       "name": "debug seasons",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/cli.py",
+      "module": "app.cli",
       "console": "integratedTerminal",
-      "args": ["seasons", "2024"]
+      "cwd": "${workspaceFolder}",
+      "args": ["seasons", "--years", "2024"]
     },
     {
-      "name": "debug schedule",
+      "name": "debug event schedule",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/cli.py",
+      "module": "app.cli",
       "console": "integratedTerminal",
-      "args": ["event-schedule", "2020"]
+      "cwd": "${workspaceFolder}",
+      "args": ["event-schedule", "--years", "2020"]
     }
   ]
 }

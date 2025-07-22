@@ -4,22 +4,22 @@ This is a Docker Compose setup for self-hosting Slick Telemetry's PU-ES infrastu
 
 Check the [compose.dev.yaml](/docker/compose.dev.yaml) for the configuration.
 
-# Services <!-- omit from toc -->
+## Services <!-- omit from toc -->
 
 bring up:
 ```sh
-docker compose --file docker/compose.dev.yaml --env-file .env.docker up --build --detach
+docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
 ```
 
-- [Frontend GUI](#frontend-gui)
+- [GUI](#gui)
 - [Database](#database)
   - [Dashboard](#dashboard)
   - [Analytics](#analytics)
 - [Graphql Engine](#graphql-engine)
-- [Proxy](#proxy)
+- [Reverse Proxy](#reverse-proxy)
 
 
-## Frontend GUI
+### GUI
 
 [NiceGUI](https://nicegui.io/)
 
@@ -28,14 +28,14 @@ docs: https://nicegui.io/documentation/section_configuration_deployment
 http://nicegui.localhost
 
 
-## Database
+### Database
 
 [Supabase](https://supabase.com/)
 
 docs: https://supabase.com/docs/guides/hosting/docker
 
 
-### Dashboard
+#### Dashboard
 
 http://supabase.localhost
 
@@ -43,14 +43,14 @@ http://supabase.localhost
 - Password: `this_password_is_insecure_and_should_be_updated`
 
 
-### Analytics
+#### Analytics
 
 http://logflare.localhost
 
 docs: https://supabase.com/docs/reference/self-hosting-analytics/introduction
 
 
-## Graphql Engine
+### Graphql Engine
 
 [Hasura](https://hasura.io/)
 
@@ -62,7 +62,7 @@ http://api.localhost
 - Add the supabase db from the data tab with this psql connection string - `postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
 
 
-## Proxy
+### Reverse Proxy
 
 [Traefik](https://traefik.io/traefik/)
 

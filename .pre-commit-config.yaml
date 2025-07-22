@@ -15,18 +15,18 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock|cli.py)
+        files: ^(app/|poetry.lock)
       - id: run-typings
         name: Run typings
         entry: poetry run poe typings
         language: system
         pass_filenames: false
         stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lockcli.py)
+        files: ^(app/|poetry.lock)
       # - id: run-tests
       #   name: Run tests
       #   entry: poetry run poe tests
       #   language: system
       #   pass_filenames: false
       #   stages: [pre-push]
-      #   files: ^(app/|poetry.lock|tests/|cli.py)
+      #   files: ^(app/|poetry.lock|tests/)

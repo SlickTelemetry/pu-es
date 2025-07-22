@@ -12,12 +12,12 @@ Table of Contents:
   - [Installing Poetry plugins](#installing-poetry-plugins)
   - [Exporting requirements.txt](#exporting-requirementstxt)
   - [Environment variables (for cli)](#environment-variables-for-cli)
-- [Docker](#docker)
-  - [Services](#services)
-- [Prep for data ingestion](#prep-for-data-ingestion)
 - [CLI](#cli)
 - [GUI](#gui)
-- [Supabase clean](#supabase-clean)
+- [Docker](#docker)
+- [Prep for data ingestion](#prep-for-data-ingestion)
+- [Supabase utils](#supabase-utils)
+- [GraphQL utils](#graphql-utils)
 - [Contribution Guidelines](#contribution-guidelines)
 
 
@@ -78,30 +78,11 @@ cp .env.example .env
 copy .env.example .env
 ```
 
-## Docker
-
-Bring up the services
-```sh
-docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
-```
-
-### Services
-
-[`docker/README.md`](docker/README.md)
-
-## Prep for data ingestion
-
-**Create db tables**
-
-```sh
-python cli.py db-prepare
-```
-
 ## CLI
 This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/typer).
 
 ```sh
-python cli.py # and away we go
+python -m app.cli # and away we go
 ```
 
 ## GUI
@@ -111,19 +92,46 @@ This app can serve a GUI for the data ingestion tool.
 python -m app.gui # http://localhost:54321/
 ```
 
-## Supabase clean
+## Docker
+
+**Bring up the services**
+
+```sh
+docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
+```
+
+see docs - [`docker/README.md`](docker/README.md)
+
+## Prep for data ingestion
+
+**Create db tables**
+
+```sh
+python -m app.cli db-prepare
+```
+
+## Supabase utils
 If you find yourself in need of starting from scratch or just need a clean base when working with Supabase, you can leverage any of the options below.
 
 1. Dropping tables (db-clean)
     ```sh
-    python cli.py db-clean
+    python -m app.cli db-clean
     ```
 2. Dropping tables and recreating them (db-prepare)
     ```sh
-    python cli.py db-prepare
+    python -m app.cli db-prepare
     ```
 
+## GraphQL utils
 
+1. Setting up Hasura
+    ```sh
+    python -m app.cli setup-hasura
+    ```
+2. Exporting Hasura metadata
+    ```sh
+    python -m app.cli export-hasura-metadata
+    ```
 ## Contribution Guidelines
 
 - Follow [conventional commit format](https://www.conventionalcommits.org/en/v1.0.0/) when authoring commit messages.
