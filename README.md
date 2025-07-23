@@ -85,6 +85,21 @@ This data ingestion tool is a cli built with [Typer](https://github.com/fastapi/
 python -m app.cli # and away we go
 ```
 
+**Argument examples:**
+- sessions 2023 3 --sessions "1 4 5"
+- sessions 2023 3 -i "1 4 5"
+- sessions 2023 3 --range "1-3"
+- sessions 2023 3 --r "1-3"
+- weekends 2023 --gps "6 11 13"
+- weekends 2023 -i "6 11 13"
+- weekends 2023 --range "6-13"
+- weekends 2023 --r "6-13"
+- seasons --years "2018 2020 2023"
+- seasons -i "2018 2020 2023"
+- seasons --range "2019-2022"
+- seasons --r "2019-2022"
+- event-schedule ___(same as seasons)___
+
 ## GUI
 This app can serve a GUI for the data ingestion tool.
 
