@@ -41,6 +41,8 @@ class LoguruHandler(logging.Handler):
         classes = self.level_styles.get(record.levelno, "")
         self.log_element.push(log_entry, classes=classes)
         log_storage.append(log_entry)
+        download_logs_button.set_enabled(True)
+        clear_logs_button.set_enabled(True)
 
 
 @binding.bindable_dataclass
@@ -620,8 +622,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.timer(1.0, countdown_tick)
 
             ui.label("Logs").classes("ml-auto")
-            clear_button = ui.button(icon="delete", color="red").classes("rounded")
-            download_button = ui.button(
+            clear_logs_button = ui.button(icon="delete", color="red").classes("rounded")
+            download_logs_button = ui.button(
                 icon="download_for_offline",
                 color="primary",
                 on_click=lambda: ui.download.content("\n".join(log_storage), "logs.txt"),
@@ -637,9 +639,11 @@ logger.add(loguru_handler, level="INFO", format="{time} | {message}")
 def clear_logs():
     log_element.clear()
     log_storage.clear()
+    download_logs_button.set_enabled(False)
+    clear_logs_button.set_enabled(False)
 
 
-clear_button.on_click(clear_logs)
+clear_logs_button.on_click(clear_logs)
 
 
 ui.run(port=54321, dark=True, title="Slickery & Chicanery!", favicon="assets/favicon.ico")
