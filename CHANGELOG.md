@@ -1,3 +1,16 @@
+## 0.16.0 (2025-07-23)
+
+### Feat
+
+- add db-size command to cli
+- log for database size PUES-89
+
+### Fix
+
+- remove db size on error
+- remove settings adjustments
+- reset countdown regardless of success or fail, added docs
+
 ## 0.15.0 (2025-07-16)
 
 ### Feat
