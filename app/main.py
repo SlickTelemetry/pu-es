@@ -60,9 +60,10 @@ def main(
     - cache_only: If True, only the Fast-F1 cache will be populated.
     - force_update: If True, existing (fastf1 cache and database) data will be deleted and re-populated.
     - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
+    - skip_telemetry_ingestion: If True, telemetry data will not be ingested into the database.
     
     Returns:
-    - True if the operation is successful, False otherwise.
+    - bool: True if the operation is successful, False otherwise.
     """
 
     def process_grand_prix_year(
