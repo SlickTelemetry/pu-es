@@ -491,14 +491,14 @@ files = [
 
 [[package]]
 name = "click"
-version = "8.2.1"
+version = "8.2.2"
 description = "Composable command line interface toolkit"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "click-8.2.1-py3-none-any.whl", hash = "sha256:61a3265b914e850b85317d0b3109c7f8cd35a670f963866005d6ef1d5175a12b"},
-    {file = "click-8.2.1.tar.gz", hash = "sha256:27c491cc05d968d271d5a1db13e3b5a184636d9d930f148c50b038f0d0646202"},
+    {file = "click-8.2.2-py3-none-any.whl", hash = "sha256:52e1e9f5d3db8c85aa76968c7c67ed41ddbacb167f43201511c8fd61eb5ba2ca"},
+    {file = "click-8.2.2.tar.gz", hash = "sha256:068616e6ef9705a07b6db727cb9c248f4eb9dae437a30239f56fa94b18b852ef"},
 ]
 
 [package.dependencies]
@@ -1970,14 +1970,14 @@ files = [
 
 [[package]]
 name = "nicegui"
-version = "2.22.0"
+version = "2.22.1"
 description = "Create web-based user interfaces with Python. The nice way."
 optional = false
 python-versions = "<4.0,>=3.8"
 groups = ["main"]
 files = [
-    {file = "nicegui-2.22.0-py3-none-any.whl", hash = "sha256:5ceb07bc5b086d1abedebe856d11323775001b19fc9332d55c5d5fab28eac154"},
-    {file = "nicegui-2.22.0.tar.gz", hash = "sha256:14f0046f347c292ffcb5f14b186ef50205dff5fc71d7e80558c1009fba49a2ae"},
+    {file = "nicegui-2.22.1-py3-none-any.whl", hash = "sha256:bdc461b80a30f44ea28d25f439a19dab44a3f574166318a2d6121b71c78261c4"},
+    {file = "nicegui-2.22.1.tar.gz", hash = "sha256:226c56299cb1e427c28aa1d042ec808ce83944e46583f396885e799331688caa"},
 ]
 
 [package.dependencies]
@@ -4472,4 +4472,4 @@ type = ["pytest-mypy"]
 [metadata]
 lock-version = "2.1"
 python-versions = "==3.13.5"
-content-hash = "4006a9d59cef9fcc43faa2aa790fab13825277237a268162ccce245cb614baff"
+content-hash = "0e6a4eb73159526f4ebf256fc95d402dfd2bb702c3fc8eeb1575e00852fdbdac"
