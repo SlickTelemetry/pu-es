@@ -3,7 +3,7 @@ import logging
 import re
 
 from loguru import logger
-from nicegui import binding, ui
+from nicegui import app, binding, ui
 
 from app import __version__
 from app.main import main as app_main
@@ -644,6 +644,11 @@ def clear_logs():
 
 
 clear_logs_button.on_click(clear_logs)
+
+
+@app.get("/health")
+def health_check_endpoint():
+    return {"status": "ok", "version": __version__}
 
 
 ui.run(port=54321, dark=True, title="Slickery & Chicanery!", favicon="assets/favicon.ico")

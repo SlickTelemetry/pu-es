@@ -10,12 +10,12 @@ services:
     restart: unless-stopped
     ports:
       - "54321:54321"
-    # healthcheck:
-    #   test: [ "CMD", "curl", "-f", "http://localhost:54321" ]
-    #   interval: 10s
-    #   timeout: 30s
-    #   retries: 3
-    #   start_period: 5s
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:54321/health" ]
+      interval: 10s
+      timeout: 30s
+      retries: 3
+      start_period: 5s
     depends_on:
       db:
         condition: service_healthy
