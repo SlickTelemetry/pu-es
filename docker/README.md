@@ -6,7 +6,7 @@ Check the [compose.dev.yaml](/docker/compose.dev.yaml) for the configuration.
 
 ## Services <!-- omit from toc -->
 
-bring up:
+bring up (from project root):
 ```sh
 docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
 ```
@@ -16,7 +16,6 @@ docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up -
   - [Dashboard](#dashboard)
   - [Analytics](#analytics)
 - [Graphql Engine](#graphql-engine)
-- [Reverse Proxy](#reverse-proxy)
 
 
 ### GUI
@@ -25,7 +24,7 @@ docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up -
 
 docs: https://nicegui.io/documentation/section_configuration_deployment
 
-http://nicegui.localhost
+http://localhost:54321/
 
 
 ### Database
@@ -37,7 +36,7 @@ docs: https://supabase.com/docs/guides/hosting/docker
 
 #### Dashboard
 
-http://supabase.localhost
+http://localhost:8000/
 
 - Username: `supabase`
 - Password: `this_password_is_insecure_and_should_be_updated`
@@ -45,7 +44,7 @@ http://supabase.localhost
 
 #### Analytics
 
-http://logflare.localhost
+http://localhost:4000
 
 docs: https://supabase.com/docs/reference/self-hosting-analytics/introduction
 
@@ -56,16 +55,7 @@ docs: https://supabase.com/docs/reference/self-hosting-analytics/introduction
 
 docs: https://hasura.io/docs/2.0/deployment/deployment-guides/docker/
 
-http://api.localhost
+http://localhost:54323
 
 - Admin secret: `myadminsecretkey`
 - Add the supabase db from the data tab with this psql connection string - `postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres`
-
-
-### Reverse Proxy
-
-[Traefik](https://traefik.io/traefik/)
-
-docs: https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/
-
-http://traefik.localhost

@@ -208,8 +208,8 @@ services:
 
   ## Secure Database routes
   - name: meta
-    _comment: 'pg-meta: /pg/* -> http://pg-meta:7654/*'
-    url: http://meta:7654/
+    _comment: 'pg-meta: /pg/* -> http://pg-meta:8080/*'
+    url: http://meta:8080/
     routes:
       - name: meta-all
         strip_path: true
