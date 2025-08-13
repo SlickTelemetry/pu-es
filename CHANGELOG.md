@@ -1,3 +1,9 @@
+## 0.17.0 (2025-08-13)
+
+### Feat
+
+- PUES-99 insert event schedule while ingesting seasons
+
 ## 0.16.1 (2025-07-23)
 
 ### Refactor
