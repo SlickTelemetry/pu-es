@@ -335,6 +335,8 @@ async def ingest_seasons():
             years = [int(num) for num in input_value.split(",") if num]
 
         unique_years = list(set(years))
+
+        insert_event_schedule(years=unique_years, all=False)
         success = await asyncio.to_thread(
             app_main,
             unique_years,

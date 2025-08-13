@@ -303,6 +303,7 @@ def seasons(
 
     years_to_ingest = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
 
+    insert_event_schedule(years=years_to_ingest, all=False)
     app_main(
         years_to_ingest,
         cache_only=cache_only,
