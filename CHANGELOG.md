@@ -1,3 +1,9 @@
+## 0.17.1 (2025-08-14)
+
+### Refactor
+
+- PUES-94 centralize logging
+
 ## 0.17.0 (2025-08-13)
 
 ### Feat
