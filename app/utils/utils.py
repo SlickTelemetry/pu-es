@@ -6,7 +6,6 @@ from typing import List, Union
 
 import fastf1
 import pandas as pd
-import typer
 from loguru import logger
 from psycopg import sql
 

@@ -9,14 +9,17 @@ from app import __version__
 from app.main import main as app_main
 from app.utils.constants import (
     DB_SIZE_COUNT_DOWN_SECONDS,
+    DEFAULT_LOG_LEVEL,
     MAX_GPS,
     MAX_SESSIONS,
     MAX_YEAR,
     MIN_GPS,
     MIN_SESSIONS,
     MIN_YEAR,
+    VALID_LOG_LEVELS,
 )
 from app.utils.ingest_helpers import insert_event_schedule
+from app.utils.logging_config import configure_logging
 
 # Store logs in a list for download
 log_storage = []
@@ -79,6 +82,20 @@ class Seasons:
 
 
 seasons_obj = Seasons()
+
+
+@binding.bindable_dataclass
+class LoggingConfig:
+    log_level: str = DEFAULT_LOG_LEVEL
+
+
+logging_config = LoggingConfig()
+
+
+def update_log_level(*_):
+    # Reconfigure global logging and then re-add the GUI sink at the new level
+    configure_logging(logging_config.log_level)
+    logger.add(loguru_handler, level=logging_config.log_level, format="{time} | {message}")
 
 
 def disable_buttons():
@@ -501,6 +518,12 @@ with ui.column().classes("items-center w-full"):
     ui.label("Slickery & Chicanery!").classes("text-4xl font-bold")
     ui.label(f"🏎️ SlickTelemetry data ingestion tool v{__version__} 🏎️")
 
+    # Add log level selector at the top
+    with ui.row().classes("items-center w-full justify-center"):
+        ui.label("Log Level:").classes("mr-2")
+        log_level_select = ui.select(VALID_LOG_LEVELS, value=DEFAULT_LOG_LEVEL).bind_value(logging_config, "log_level")
+        log_level_select.on_value_change(update_log_level)
+
 with ui.row().classes("w-full flex flex-nowrap"):
     with ui.column().classes("w-1/2 flex-shrink-0"):
         # Sessions
@@ -635,7 +658,9 @@ with ui.row().classes("w-full flex flex-nowrap"):
 
 loguru_handler = LoguruHandler(log_element)
 
-logger.add(loguru_handler, level="INFO", format="{time} | {message}")
+# Initialize global logging and attach the GUI sink at the default level
+configure_logging(DEFAULT_LOG_LEVEL)
+logger.add(loguru_handler, level=DEFAULT_LOG_LEVEL, format="{time} | {message}")
 
 
 def clear_logs():

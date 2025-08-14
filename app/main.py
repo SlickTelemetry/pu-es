@@ -1,6 +1,5 @@
 import logging
 import os
-import sys
 import time
 from typing import Optional, Union
 
@@ -34,9 +33,6 @@ from app.utils.utils import (
     find_in_table,
     sanitize_date,
 )
-
-logger.remove(0)
-logger.add(sys.stderr, level="INFO")
 
 
 def main(

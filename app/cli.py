@@ -6,6 +6,7 @@ import typer
 from app import __version__
 from app.main import main as app_main
 from app.utils.constants import (
+    DEFAULT_LOG_LEVEL,
     FASTF1_CACHE_DIR,
     MAX_GPS,
     MAX_SESSIONS,
@@ -13,8 +14,10 @@ from app.utils.constants import (
     MIN_GPS,
     MIN_SESSIONS,
     MIN_YEAR,
+    VALID_LOG_LEVELS,
 )
 from app.utils.ingest_helpers import insert_event_schedule
+from app.utils.logging_config import configure_logging
 from app.utils.utils import delete_directory
 
 
@@ -77,8 +80,17 @@ def _validate_event_schedule_year_inputs(
     return years_numbers
 
 
+def _apply_log_level(log_level: str) -> None:
+    level = log_level.upper()
+    if level not in VALID_LOG_LEVELS:
+        raise typer.BadParameter(f"Log level must be one of: {', '.join(VALID_LOG_LEVELS)}")
+    configure_logging(level)
+
+
 cli = typer.Typer(
-    help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️", no_args_is_help=True, rich_markup_mode="rich"
+    help=f"🏎️  Slick Telemetry data ingestion CLI v{__version__} 🏎️",
+    no_args_is_help=True,
+    rich_markup_mode="rich",
 )
 
 
@@ -144,10 +156,13 @@ def sessions(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
 ):
-    """
-    Populate data for specific sessions in a weekend in a season.
-    """
+    """Populate data for specific sessions in a weekend in a season."""
+
+    _apply_log_level(log_level)
 
     session_numbers = _parse_list_and_range_input(
         sessions_list_str, sessions_range, "Session", MIN_SESSIONS, MAX_SESSIONS
@@ -222,10 +237,13 @@ def weekends(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
 ):
-    """
-    Populate data for specific weekends in a season.
-    """
+    """Populate data for specific weekends in a season."""
+
+    _apply_log_level(log_level)
 
     gps_numbers = _parse_list_and_range_input(gps_list_str, gps_range, "GPS", MIN_GPS, MAX_GPS)
 
@@ -296,10 +314,13 @@ def seasons(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
 ):
-    """
-    Populate data for specific seasons.
-    """
+    """Populate data for specific seasons."""
+
+    _apply_log_level(log_level)
 
     years_to_ingest = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
 
@@ -334,10 +355,13 @@ def event_schedule(
         ),
     ] = None,
     all_years: Annotated[bool, typer.Option("--all", "-a", help="Populate all years")] = False,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
 ):
-    """
-    Populate event schedule for the given years.
-    """
+    """Populate event schedule for the given years."""
+
+    _apply_log_level(log_level)
 
     years_to_insert = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
 
@@ -345,10 +369,14 @@ def event_schedule(
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def db_clean():
-    """
-    Drop PUES tables.
-    """
+def db_clean(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Drop PUES tables."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import db_clean
 
@@ -356,10 +384,14 @@ def db_clean():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def db_prepare():
-    """
-    Drop PUES tables and then re-create them.
-    """
+def db_prepare(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Drop PUES tables and then re-create them."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import db_prepare
 
@@ -367,10 +399,14 @@ def db_prepare():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def db_size():
-    """
-    Show database size.
-    """
+def db_size(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Show database size."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import db_size
 
@@ -378,10 +414,14 @@ def db_size():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def clear_fastf1_cache():
-    """
-    Clear FastF1 cache.
-    """
+def clear_fastf1_cache(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Clear FastF1 cache."""
+
+    _apply_log_level(log_level)
 
     delete = typer.confirm("Are you sure you want to delete it?", abort=True)
     if delete:
@@ -389,10 +429,14 @@ def clear_fastf1_cache():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def drop_telemetry_indexes():
-    """
-    Drop telemetry, telemetry_sources and telemetry_car_status indexes.
-    """
+def drop_telemetry_indexes(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Drop telemetry, telemetry_sources and telemetry_car_status indexes."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import drop_telemetry_indexes as db_drop_telemetry_indexes
 
@@ -400,10 +444,14 @@ def drop_telemetry_indexes():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def create_telemetry_indexes():
-    """
-    Create telemetry, telemetry_sources and telemetry_car_status indexes.
-    """
+def create_telemetry_indexes(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Create telemetry, telemetry_sources and telemetry_car_status indexes."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import create_telemetry_indexes as db_create_telemetry_indexes
 
@@ -411,10 +459,14 @@ def create_telemetry_indexes():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def setup_hasura():
-    """
-    Setup Hasura.
-    """
+def setup_hasura(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Setup Hasura."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import setup_hasura as db_setup_hasura
 
@@ -422,10 +474,14 @@ def setup_hasura():
 
 
 @cli.command(rich_help_panel="Utils and Configs")
-def export_hasura_metadata():
-    """
-    Export Hasura metadata in docker/hasura_metadata.json.
-    """
+def export_hasura_metadata(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Export Hasura metadata in docker/hasura_metadata.json."""
+
+    _apply_log_level(log_level)
 
     from app.utils.utils import export_hasura_metadata as db_export_hasura_metadata
 
