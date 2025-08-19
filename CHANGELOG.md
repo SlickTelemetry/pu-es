@@ -1,3 +1,13 @@
+## 0.18.0 (2025-08-19)
+
+### Feat
+
+- add `no_cache` argument to skip FastF1 cache read+write
+
+### Fix
+
+- dont read telemetry from cache when skipping it
+
 ## 0.17.1 (2025-08-14)
 
 ### Refactor
