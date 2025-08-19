@@ -122,7 +122,19 @@ def sessions(
     cache_only: Annotated[
         bool,
         typer.Option(
-            "--cache-only", "-c", help="Populate FastF1 cache only.", rich_help_panel="Customization and Utils"
+            "--cache-only",
+            "-c",
+            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n)",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    no_cache: Annotated[
+        bool,
+        typer.Option(
+            "--no-cache",
+            "-n",
+            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c)",
+            rich_help_panel="Customization and Utils",
         ),
     ] = False,
     force_update: Annotated[
@@ -164,6 +176,9 @@ def sessions(
 
     _apply_log_level(log_level)
 
+    if no_cache and cache_only:
+        raise typer.BadParameter("Cannot use --no-cache (-n) and --cache-only (-c) together.")
+
     session_numbers = _parse_list_and_range_input(
         sessions_list_str, sessions_range, "Session", MIN_SESSIONS, MAX_SESSIONS
     )
@@ -173,6 +188,7 @@ def sessions(
         gp,
         session_numbers,
         cache_only=cache_only,
+        no_cache=no_cache,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
@@ -203,7 +219,19 @@ def weekends(
     cache_only: Annotated[
         bool,
         typer.Option(
-            "--cache-only", "-c", help="Populate FastF1 cache only.", rich_help_panel="Customization and Utils"
+            "--cache-only",
+            "-c",
+            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n)",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    no_cache: Annotated[
+        bool,
+        typer.Option(
+            "--no-cache",
+            "-n",
+            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c)",
+            rich_help_panel="Customization and Utils",
         ),
     ] = False,
     force_update: Annotated[
@@ -245,12 +273,16 @@ def weekends(
 
     _apply_log_level(log_level)
 
+    if no_cache and cache_only:
+        raise typer.BadParameter("Cannot use --no-cache (-n) and --cache-only (-c) together.")
+
     gps_numbers = _parse_list_and_range_input(gps_list_str, gps_range, "GPS", MIN_GPS, MAX_GPS)
 
     app_main(
         year,
         gps_numbers,
         cache_only=cache_only,
+        no_cache=no_cache,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
@@ -280,7 +312,19 @@ def seasons(
     cache_only: Annotated[
         bool,
         typer.Option(
-            "--cache-only", "-c", help="Populate FastF1 cache only", rich_help_panel="Customization and Utils"
+            "--cache-only",
+            "-c",
+            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n)",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    no_cache: Annotated[
+        bool,
+        typer.Option(
+            "--no-cache",
+            "-n",
+            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c)",
+            rich_help_panel="Customization and Utils",
         ),
     ] = False,
     force_update: Annotated[
@@ -322,12 +366,16 @@ def seasons(
 
     _apply_log_level(log_level)
 
+    if no_cache and cache_only:
+        raise typer.BadParameter("Cannot use --no-cache (-n) and --cache-only (-c) together.")
+
     years_to_ingest = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
 
     insert_event_schedule(years=years_to_ingest, all=False)
     app_main(
         years_to_ingest,
         cache_only=cache_only,
+        no_cache=no_cache,
         force_update=force_update,
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,

@@ -40,6 +40,7 @@ def main(
     grand_prix: Optional[Union[int, list[int]]] = None,
     session_number: Optional[Union[int, list[int]]] = None,
     cache_only: bool = False,
+    no_cache: bool = False,
     force_update: bool = False,
     drop_telemetry_indexes: bool = False,
     skip_telemetry_ingestion: bool = False,
@@ -53,7 +54,8 @@ def main(
         given year(s).
     - session_number: The number or list of session numbers. If not provided, data will be populated for all sessions \
         in the given Grand Prix.
-    - cache_only: If True, only the Fast-F1 cache will be populated.
+    - cache_only: If True, only the Fast-F1 cache will be populated. Cannot be used with no_cache.
+    - no_cache: If True, the Fast-F1 cache will not be populated. Cannot be used with cache_only.
     - force_update: If True, existing (fastf1 cache and database) data will be deleted and re-populated.
     - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
     - skip_telemetry_ingestion: If True, telemetry data will not be ingested into the database.
@@ -222,8 +224,8 @@ def main(
     # Log all arguments
     logger.info(
         f"Arguments received - year: {year}, grand_prix: {grand_prix}, session_number: {session_number}, "
-        f"cache_only: {cache_only}, force_update: {force_update}, drop_telemetry_indexes: {drop_telemetry_indexes}, "
-        f"skip_telemetry_ingestion: {skip_telemetry_ingestion}"
+        f"cache_only: {cache_only}, no_cache: {no_cache}, force_update: {force_update}, "
+        f"drop_telemetry_indexes: {drop_telemetry_indexes}, skip_telemetry_ingestion: {skip_telemetry_ingestion}"
     )
 
     total_time_start = time.time()
@@ -238,12 +240,15 @@ def main(
         logger.warning("Database access is not verified. Running db-prepare script.")
         db_prepare()
 
-    # Ensure the fastf1-cache directory exists
-    if not os.path.exists(FASTF1_CACHE_DIR):
-        os.makedirs(FASTF1_CACHE_DIR)
+    # If no_cache is True, do not populate Fast-F1 cache
+    if not no_cache:
+        # Ensure the fastf1-cache directory exists
+        if not os.path.exists(FASTF1_CACHE_DIR):
+            os.makedirs(FASTF1_CACHE_DIR)
 
-    # Enable Fast-F1 cache
-    fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=force_update)
+        # Enable Fast-F1 cache
+        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=force_update)
+
     fastf1.logger.set_log_level(logging.ERROR)
 
     # Drop telemetry indexes for performance
