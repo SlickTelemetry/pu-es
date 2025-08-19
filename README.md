@@ -57,8 +57,7 @@ poetry run poe git-hooks-setup
 ### Installing Poetry plugins
 
 ```sh
-poetry self add poetry-plugin-export
-poetry self add poetry-plugin-shell
+poetry self add poetry-plugin-export poetry-plugin-shell
 ```
 
 ### Exporting requirements.txt
