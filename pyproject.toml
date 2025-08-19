@@ -27,6 +27,7 @@ commitizen = "*"
 ipykernel = "*"
 poethepoet = "*"
 pre-commit = "*"
+pyinstaller = "^6.15.0"
 types-requests = "*"
 
 [tool.poetry.group.lint.dependencies]
@@ -34,6 +35,7 @@ mypy = "*"
 ruff = "*"
 
 [tool.poe.tasks]
+build = "pyinstaller cli.spec"
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
 sanity-check = ["ruff", "typings"]

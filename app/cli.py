@@ -124,7 +124,7 @@ def sessions(
         typer.Option(
             "--cache-only",
             "-c",
-            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n)",
+            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n).",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -133,7 +133,7 @@ def sessions(
         typer.Option(
             "--no-cache",
             "-n",
-            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c)",
+            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c).",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -221,7 +221,7 @@ def weekends(
         typer.Option(
             "--cache-only",
             "-c",
-            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n)",
+            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n).",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -230,7 +230,7 @@ def weekends(
         typer.Option(
             "--no-cache",
             "-n",
-            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c)",
+            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c).",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -314,7 +314,7 @@ def seasons(
         typer.Option(
             "--cache-only",
             "-c",
-            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n)",
+            help="Populate FastF1 cache only. Cannot be used with --no-cache (-n).",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -323,7 +323,7 @@ def seasons(
         typer.Option(
             "--no-cache",
             "-n",
-            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c)",
+            help="Do not populate FastF1 cache. Cannot be used with --cache-only (-c).",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,

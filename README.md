@@ -8,6 +8,7 @@ Table of Contents:
 - [Python virtual environment](#python-virtual-environment)
   - [Virtual environment sanity check](#virtual-environment-sanity-check)
   - [Installing dependencies](#installing-dependencies)
+- [Generating native build](#generating-native-build)
   - [Installing git hooks](#installing-git-hooks)
   - [Installing Poetry plugins](#installing-poetry-plugins)
   - [Exporting requirements.txt](#exporting-requirementstxt)
@@ -47,6 +48,15 @@ poetry sync --no-root --with dev,lint
 ```
 
 **Note**: Ensure that the python interpreter in your IDE is set to the newly created virtual environment by poetry. If you have not modified poetry configuration, you can find the virtual environment location as stated [here](https://python-poetry.org/docs/configuration/#cache-directory).
+
+## Generating native build
+
+```sh
+poetry run poe build
+
+# macos/linux
+./dist/cli/pues # first run after a build may take a few seconds
+```
 
 ### Installing git hooks
 
