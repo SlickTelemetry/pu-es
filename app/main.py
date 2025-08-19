@@ -113,7 +113,7 @@ def main(
                 logger.info(f"Processing sessions {session_number} for Grand Prix {grand_prix}...")
                 for session_num in session_number:
                     logger.info(f"Processing session {session_num}...")
-                    session = load_session_data(year, grand_prix, session_num)
+                    session = load_session_data(year, grand_prix, session_num, skip_telemetry_ingestion)
 
                     if cache_only:
                         time.sleep(CACHE_ONLY_SESSION_LOAD_DELAY)
@@ -126,7 +126,7 @@ def main(
             else:
                 # Process a single session
                 logger.info(f"Processing session {session_number}...")
-                session = load_session_data(year, grand_prix, session_number)
+                session = load_session_data(year, grand_prix, session_number, skip_telemetry_ingestion)
 
                 if session and not cache_only:
                     process_session(session, year, grand_prix)
@@ -136,7 +136,7 @@ def main(
             logger.info(f"Processing all sessions for Grand Prix {grand_prix}...")
             for session_num in range(5, 0, -1):
                 logger.info(f"Processing session {session_num}...")
-                session = load_session_data(year, grand_prix, session_num)
+                session = load_session_data(year, grand_prix, session_num, skip_telemetry_ingestion)
 
                 if cache_only:
                     time.sleep(CACHE_ONLY_SESSION_LOAD_DELAY)
