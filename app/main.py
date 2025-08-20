@@ -241,7 +241,9 @@ def main(
         db_prepare()
 
     # If no_cache is True, do not populate Fast-F1 cache
-    if not no_cache:
+    if no_cache:
+        fastf1.Cache.set_disabled()
+    else:
         # Ensure the fastf1-cache directory exists
         if not os.path.exists(FASTF1_CACHE_DIR):
             os.makedirs(FASTF1_CACHE_DIR)
