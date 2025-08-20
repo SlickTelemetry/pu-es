@@ -1,8 +1,9 @@
 import math
+import os
 import unicodedata
 from datetime import timezone
 from io import StringIO
-from typing import List, Union
+from typing import Union
 
 import fastf1
 import pandas as pd
@@ -10,7 +11,7 @@ from loguru import logger
 from psycopg import sql
 
 from app.models import Driver
-from app.utils.constants import TELEMETRY_TABLE
+from app.utils.constants import HASURA_GRAPHQL_ADMIN_SECRET, TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 
 # region general utilities
@@ -62,7 +63,6 @@ def delete_directory(directory_path: str) -> bool:
     - bool: True if the directory was successfully deleted, False otherwise.
     """
 
-    import os
     import shutil
 
     try:
@@ -667,14 +667,14 @@ def setup_hasura() -> bool:
 
     import requests
 
-    url = "http://localhost:54323/v1/metadata"
+    url = os.environ.get("HASURA_METADATA_URL", "http://localhost:54323/v1/metadata")
     headers = {
         "Content-Type": "application/json",
         "X-Hasura-Role": "admin",
-        "x-hasura-admin-secret": "myadminsecretkey",
+        "x-hasura-admin-secret": HASURA_GRAPHQL_ADMIN_SECRET,
     }
 
-    with open("docker/hasura_metadata.json", "r", encoding="utf-8") as f:
+    with open("app/assets/hasura_metadata.json", "r", encoding="utf-8") as f:
         data = json.load(f)
 
     metadata_object = data.get("metadata", {})
@@ -719,18 +719,18 @@ def export_hasura_metadata() -> bool:
 
     import requests
 
-    url = "http://localhost:54323/v1/metadata"
+    url = os.environ.get("HASURA_METADATA_URL", "http://localhost:54323/v1/metadata")
     headers = {
         "Content-Type": "application/json",
         "X-Hasura-Role": "admin",
-        "x-hasura-admin-secret": "myadminsecretkey",
+        "x-hasura-admin-secret": HASURA_GRAPHQL_ADMIN_SECRET,
     }
     payload = {"type": "export_metadata", "version": 2, "args": {}}
 
     try:
         response = requests.post(url, json=payload, headers=headers)
         if response.status_code == 200:
-            with open("docker/hasura_metadata.json", "w", encoding="utf-8") as f:
+            with open("app/assets/hasura_metadata.json", "w", encoding="utf-8") as f:
                 json.dump(response.json(), f, indent=2)
             logger.info("Hasura metadata exported successfully.")
             return True

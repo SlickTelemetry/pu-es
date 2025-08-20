@@ -111,7 +111,11 @@ python -m app.gui # http://localhost:54321/
 **Bring up the services**
 
 ```sh
+# local
 docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
+
+# prod; reach out for this .env file
+docker compose --file docker/compose.prod.yaml --env-file docker/.env.docker.prod up --build --detach
 ```
 
 see docs - [`docker/README.md`](docker/README.md)

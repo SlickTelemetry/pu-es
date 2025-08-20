@@ -20,13 +20,15 @@ services:
         condition: service_healthy
     environment:
       DOCKER_ENV: "true"
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
+      HASURA_METADATA_URL: http://graphql-engine:8080/v1/metadata
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:${POSTGRES_PORT}/${POSTGRES_DB}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.nicegui.rule=Host(`nicegui.slicktelemetry.com`)"
-      - "traefik.http.routers.nicegui.entrypoints=websecure"
+      - "traefik.http.routers.nicegui.entrypoints=web,websecure"
       - "traefik.http.routers.nicegui.tls.certresolver=myresolver"
       - "traefik.http.services.nicegui.loadbalancer.server.port=54321"
 
@@ -60,7 +62,7 @@ services:
       DEFAULT_PROJECT_NAME: ${STUDIO_DEFAULT_PROJECT}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
 
-      SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
+      SUPABASE_URL: ${API_EXTERNAL_URL}
       SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL}
       SUPABASE_ANON_KEY: ${ANON_KEY}
       SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
@@ -104,9 +106,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.supabase.rule=Host(`supabase.slicktelemetry.com`)"
-      - "traefik.http.routers.supabase.entrypoints=websecure"
+      - "traefik.http.routers.supabase.entrypoints=web,websecure"
       - "traefik.http.routers.supabase.tls.certresolver=myresolver"
       - "traefik.http.services.supabase.loadbalancer.server.port=8000"
+      # - "traefik.http.middlewares.supabase-redirect.redirectscheme.scheme=https"
+      # - "traefik.http.routers.supabase.middlewares=supabase-redirect@docker"
 
   auth:
     container_name: supabase-auth
@@ -398,7 +402,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.logflare.rule=Host(`logflare.slicktelemetry.com`)"
-      - "traefik.http.routers.logflare.entrypoints=websecure"
+      - "traefik.http.routers.logflare.entrypoints=web,websecure"
       - "traefik.http.routers.logflare.tls.certresolver=myresolver"
       - "traefik.http.services.logflare.loadbalancer.server.port=4000"
       - "traefik.http.services.logflare.loadbalancer.healthcheck.path=health"
@@ -571,10 +575,29 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.api.rule=Host(`api.slicktelemetry.com`)"
-      - "traefik.http.routers.api.entrypoints=websecure"
+      - "traefik.http.routers.api.entrypoints=web,websecure"
       - "traefik.http.routers.api.tls.certresolver=myresolver"
       - "traefik.http.services.api.loadbalancer.server.port=8080"
       - "traefik.http.services.api.loadbalancer.healthcheck.path=healthz"
+
+  # Portainer
+  # https://docs.portainer.io/start/install-ce/server/docker/linux
+
+  portainer:
+    container_name: portainer
+    image: portainer/portainer-ce:latest
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro,z
+      - portainer_data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.portainer.rule=Host(`portainer.slicktelemetry.com`)"
+      - "traefik.http.routers.portainer.entrypoints=web,websecure"
+      - "traefik.http.routers.portainer.tls.certresolver=myresolver"
+      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+      # - "traefik.http.middlewares.portainer-redirect.redirectscheme.scheme=https"
+      # - "traefik.http.routers.portainer.middlewares=portainer-redirect@docker"
 
   # Traefik
   # https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/
@@ -585,6 +608,7 @@ services:
     image: "traefik:v3.5"
     restart: unless-stopped
     ports:
+      - "80:80"
       - "443:443"
       - "8081:8080"
     volumes:
@@ -592,25 +616,38 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro,z"
     command:
       [
-        "--log.level=DEBUG",
+        # Uncomment for detailed logs during troubleshooting
+        # "--log.level=DEBUG", # Enable the API and dashboard on port 8080
         "--api.insecure=true",
+        # Enable the Docker provider
         "--providers.docker=true",
         "--providers.docker.exposedbydefault=false",
-        "--entrypoints.web.address=:443",
+        # Define the 'web' entrypoint for HTTP on port 80
+        "--entrypoints.web.address=:80",
+        # Set up a permanent redirect from HTTP to HTTPS
+        "--entrypoints.web.http.redirections.entrypoint.to=websecure",
+        "--entrypoints.web.http.redirections.entrypoint.scheme=https",
+        # Define the 'websecure' entrypoint for HTTPS on port 443
+        "--entrypoints.websecure.address=:443",
+        # Define a certificate resolver named 'myresolver' using Let's Encrypt
         "--certificatesresolvers.myresolver.acme.tlschallenge=true",
-        "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory",
+        # Use the Let's Encrypt staging server for testing to avoid rate limits. Comment this out for production.
+        # "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory",
         "--certificatesresolvers.myresolver.acme.email=contact@slicktelemetry.com",
         "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json",
       ]
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.traefik.rule=Host(`traefik.slicktelemetry.com`)"
-      - "traefik.http.routers.traefik.entrypoints=websecure"
+      - "traefik.http.routers.traefik.entrypoints=web,websecure"
       - "traefik.http.routers.traefik.tls.certresolver=myresolver"
       - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+      # - "traefik.http.middlewares.traefik-redirect.redirectscheme.scheme=https"
+      # - "traefik.http.routers.traefik.middlewares=traefik-redirect@docker"
 
 volumes:
   db-config:
+  portainer_data:
 
 networks:
   default:

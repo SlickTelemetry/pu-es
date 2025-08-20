@@ -22,6 +22,8 @@ services:
         condition: service_healthy
     environment:
       DOCKER_ENV: "true"
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
+      HASURA_METADATA_URL: http://graphql-engine:8080/v1/metadata
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:${POSTGRES_PORT}/${POSTGRES_DB}
