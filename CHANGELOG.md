@@ -1,3 +1,9 @@
+## 0.18.1 (2025-08-20)
+
+### Fix
+
+- disable FastF1 caching properly
+
 ## 0.18.0 (2025-08-19)
 
 ### Feat
