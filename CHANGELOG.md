@@ -1,3 +1,9 @@
+## 0.18.2 (2025-08-20)
+
+### Fix
+
+- **utils**: better handling of fastf1 cache deletion
+
 ## 0.18.1 (2025-08-20)
 
 ### Fix

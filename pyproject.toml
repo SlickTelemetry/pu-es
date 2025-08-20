@@ -1,6 +1,6 @@
 [project]
 name = "pu-es"
-version = "0.18.1"
+version = "0.18.2"
 description = "Slick Telemetry Database Ingestor"
 authors = [{ name = "Slick Telemetry", email = "contact@slicktelemetry.com" }]
 readme = "README.md"
@@ -42,7 +42,7 @@ typings = "mypy app"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "0.18.1"
+version = "0.18.2"
 version_files = [
     "app/__init__.py:__version__",
     "pyproject.toml:version",
