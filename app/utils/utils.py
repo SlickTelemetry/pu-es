@@ -11,7 +11,7 @@ from loguru import logger
 from psycopg import sql
 
 from app.models import Driver
-from app.utils.constants import HASURA_GRAPHQL_ADMIN_SECRET, TELEMETRY_TABLE
+from app.utils.constants import FASTF1_CACHE_DIR, HASURA_GRAPHQL_ADMIN_SECRET, TELEMETRY_TABLE
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 
 # region general utilities
@@ -52,15 +52,12 @@ def validate_float(text: dict, key: str):
     return value
 
 
-def delete_directory(directory_path: str) -> bool:
+def delete_directory(directory_path: str):
     """
     Deletes the specified directory and all its contents.
 
     Args:
     - directory_path: The path to the directory to be deleted.
-
-    Returns:
-    - bool: True if the directory was successfully deleted, False otherwise.
     """
 
     import shutil
@@ -69,13 +66,10 @@ def delete_directory(directory_path: str) -> bool:
         if os.path.exists(directory_path) and os.path.isdir(directory_path):
             shutil.rmtree(directory_path)
             logger.info(f"Deleted {directory_path}")
-            return True
         else:
             logger.warning(f"{directory_path} directory already deleted or does not exist.")
-            return False
     except Exception as e:
         logger.error(f"Failed to delete {directory_path} directory. Reason: {e}")
-        return False
 
 
 def sanitize_session_name(val):
@@ -598,7 +592,7 @@ def update_table(table_name: str, data: dict, **kwargs):
 # region fastf1
 
 
-def check_round_validity(year: int, round: int):
+def check_round_validity(year: int, round: int) -> bool:
     """
     Check the validity of a round for a given year.
 
@@ -614,7 +608,7 @@ def check_round_validity(year: int, round: int):
     return 1 <= round <= len(event_schedule)
 
 
-def check_round_exists(year: int, grand_prix: int):
+def check_round_exists(year: int, grand_prix: int) -> bool:
     """
     Check if a round exists for a given year and grand prix.
 
@@ -628,10 +622,28 @@ def check_round_exists(year: int, grand_prix: int):
 
     if check_round_validity(year, grand_prix):
         event = fastf1.get_event(year, grand_prix)
-        if event is not None:
-            return True
+        return True if event is not None else False
     else:
         logger.warning(f"Invalid round number: {grand_prix} in the year {year}.")
+        return False
+
+
+def delete_fastf1_cache() -> bool:
+    """
+    Deletes the Fast-F1 cache directory.
+
+    This function checks if the Fast-F1 cache directory exists and deletes it.
+
+    Returns:
+    - bool: True if the cache was successfully deleted, False otherwise.
+    """
+
+    if os.path.exists(FASTF1_CACHE_DIR):
+        # fastf1.Cache.clear_cache(FASTF1_CACHE_DIR, deep=True)
+        delete_directory(FASTF1_CACHE_DIR)
+        return True
+    else:
+        logger.warning("Fast-F1 cache directory does not exist.")
         return False
 
 

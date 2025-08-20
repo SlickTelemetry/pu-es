@@ -18,7 +18,7 @@ from app.utils.constants import (
 )
 from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.logging_config import configure_logging
-from app.utils.utils import delete_directory
+from app.utils.utils import delete_directory, delete_fastf1_cache
 
 
 def _parse_list_and_range_input(
@@ -473,7 +473,7 @@ def clear_fastf1_cache(
 
     delete = typer.confirm("Are you sure you want to delete it?", abort=True)
     if delete:
-        delete_directory(FASTF1_CACHE_DIR)
+        delete_fastf1_cache()
 
 
 @cli.command(rich_help_panel="Utils and Configs")

@@ -214,8 +214,7 @@ def create_telemetry_indexes():
 
 
 async def clear_fastf1_cache():
-    from app.utils.constants import FASTF1_CACHE_DIR
-    from app.utils.utils import delete_directory
+    from app.utils.utils import delete_fastf1_cache
 
     disable_buttons()
 
@@ -227,7 +226,7 @@ async def clear_fastf1_cache():
 
     result = await dialog
     if result == "Yes":
-        success = delete_directory(FASTF1_CACHE_DIR)
+        success = delete_fastf1_cache()
         if success:
             ui.notify("FastF1 cache clear successful.", type="positive")
         else:
