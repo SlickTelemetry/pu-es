@@ -1,3 +1,9 @@
+## 0.19.1 (2025-08-22)
+
+### Fix
+
+- **services**: add missing FASTF1_CACHE_DIR env var
+
 ## 0.19.0 (2025-08-22)
 
 ### Feat
