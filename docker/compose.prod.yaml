@@ -10,7 +10,7 @@ services:
     ports:
       - "54321:54321"
     volumes:
-      - /mnt/cache/fastf1-cache:/mnt/cache/fastf1-cache
+      - /root/cache/fastf1-cache:/root/cache/fastf1-cache
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:54321/health"]
       interval: 10s
@@ -568,7 +568,7 @@ services:
       ## enable the console served by server
       HASURA_GRAPHQL_ENABLE_CONSOLE: "true" # set to "false" to disable console
       ## enable debugging mode. It is recommended to disable this in production
-      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "false"
       HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
       ## uncomment next line to run console offline (i.e load console assets from server instead of CDN)
       # HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
