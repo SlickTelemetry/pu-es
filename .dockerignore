@@ -10,6 +10,8 @@ __pycache__/
 .venv
 .vscode/
 app/__pycache__/
+build/
+dist/
 docker/
 fastf1-cache/
 notebooks/

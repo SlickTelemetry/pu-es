@@ -1,6 +1,7 @@
 import os
 from datetime import datetime
 
+# Ensures that environment variables are loaded from a .env file if not in a Docker environment
 if not os.getenv("DOCKER_ENV"):
     from dotenv import load_dotenv
 
@@ -21,7 +22,7 @@ MIN_GPS = 1
 MAX_GPS = 24
 MIN_SESSIONS = 1
 MAX_SESSIONS = 5
-FASTF1_CACHE_DIR = "fastf1-cache"
+FASTF1_CACHE_DIR = os.getenv("FASTF1_CACHE_DIR") or "fastf1-cache"
 CACHE_ONLY_SESSION_LOAD_DELAY = 2  # seconds
 DB_SIZE_COUNT_DOWN_SECONDS = 120
 

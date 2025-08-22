@@ -20,6 +20,7 @@ services:
         condition: service_healthy
     environment:
       DOCKER_ENV: "true"
+      FASTF1_CACHE_DIR: ${FASTF1_CACHE_DIR}
       GUI_PASSWORD: ${GUI_PASSWORD}
       GUI_STORAGE_SECRET: ${GUI_STORAGE_SECRET}
       HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
