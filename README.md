@@ -103,7 +103,7 @@ python -m app.cli # and away we go
 This app can serve a GUI for the data ingestion tool.
 
 ```sh
-python -m app.gui # http://localhost:54321/
+python -m app.gui.main # http://localhost:54321/
 ```
 
 ## Docker
@@ -114,8 +114,8 @@ python -m app.gui # http://localhost:54321/
 # local
 docker compose --file docker/compose.dev.yaml --env-file docker/.env.docker up --build --detach
 
-# prod; reach out for this .env file
-docker compose --file docker/compose.prod.yaml --env-file docker/.env.docker.prod up --build --detach
+# prod; .env.docker.prod uploaded on bitwarden
+docker compose --file docker/compose.prod.yaml --env-file docker/.env.docker.prod up --detach
 ```
 
 see docs - [`docker/README.md`](docker/README.md)
