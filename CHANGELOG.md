@@ -1,3 +1,9 @@
+## 0.19.3 (2025-08-22)
+
+### Fix
+
+- **services**: add missing FASTF1_CACHE_DIR volume
+
 ## 0.19.2 (2025-08-22)
 
 ### Fix
