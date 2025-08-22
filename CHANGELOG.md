@@ -1,3 +1,9 @@
+## 0.19.2 (2025-08-22)
+
+### Fix
+
+- **revert**: dont read telemetry from cache when skipping it
+
 ## 0.19.1 (2025-08-22)
 
 ### Fix
