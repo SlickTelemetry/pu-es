@@ -20,6 +20,8 @@ services:
         condition: service_healthy
     environment:
       DOCKER_ENV: "true"
+      GUI_PASSWORD: ${GUI_PASSWORD}
+      GUI_STORAGE_SECRET: ${GUI_STORAGE_SECRET}
       HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET}
       HASURA_METADATA_URL: http://graphql-engine:8080/v1/metadata
       SUPABASE_URL: http://kong:${KONG_HTTP_PORT}
@@ -614,8 +616,7 @@ services:
     volumes:
       - "./letsencrypt:/letsencrypt"
       - "/var/run/docker.sock:/var/run/docker.sock:ro,z"
-    command:
-      [
+    command: [
         # Uncomment for detailed logs during troubleshooting
         # "--log.level=DEBUG", # Enable the API and dashboard on port 8080
         "--api.insecure=true",
