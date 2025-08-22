@@ -64,7 +64,7 @@ race_data_cache = {}
 _last_processed_event_key = None
 
 
-def load_session_data(year: int, grand_prix: int, session_number: int, skip_telemetry_ingestion: bool):
+def load_session_data(year: int, grand_prix: int, session_number: int):
     """
     Load session data for a given year, grand prix, and session number.
 
@@ -91,7 +91,7 @@ def load_session_data(year: int, grand_prix: int, session_number: int, skip_tele
     try:
         if check_round_exists(year, grand_prix):
             session = fastf1.get_session(year, grand_prix, session_number)
-            session.load(telemetry=not skip_telemetry_ingestion)
+            session.load()
 
             if session.session_start_time is None:
                 logger.warning(
