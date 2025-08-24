@@ -428,7 +428,9 @@ def db_clean(
 
     from app.utils.utils import db_clean
 
-    db_clean()
+    result = typer.confirm("Are you sure you want to clean the database?", abort=True)
+    if result:
+        db_clean()
 
 
 @cli.command(rich_help_panel="Utils and Configs")
@@ -443,7 +445,9 @@ def db_prepare(
 
     from app.utils.utils import db_prepare
 
-    db_prepare()
+    result = typer.confirm("Are you sure you want to prepare the database?", abort=True)
+    if result:
+        db_prepare()
 
 
 @cli.command(rich_help_panel="Utils and Configs")
@@ -471,8 +475,8 @@ def clear_fastf1_cache(
 
     _apply_log_level(log_level)
 
-    delete = typer.confirm("Are you sure you want to delete it?", abort=True)
-    if delete:
+    result = typer.confirm("Are you sure you want to clear the FastF1 cache?", abort=True)
+    if result:
         delete_fastf1_cache()
 
 
@@ -488,7 +492,9 @@ def drop_telemetry_indexes(
 
     from app.utils.utils import drop_telemetry_indexes as db_drop_telemetry_indexes
 
-    db_drop_telemetry_indexes()
+    result = typer.confirm("Are you sure you want to drop the telemetry indexes?", abort=True)
+    if result:
+        db_drop_telemetry_indexes()
 
 
 @cli.command(rich_help_panel="Utils and Configs")
@@ -503,7 +509,9 @@ def create_telemetry_indexes(
 
     from app.utils.utils import create_telemetry_indexes as db_create_telemetry_indexes
 
-    db_create_telemetry_indexes()
+    result = typer.confirm("Are you sure you want to create the telemetry indexes?", abort=True)
+    if result:
+        db_create_telemetry_indexes()
 
 
 @cli.command(rich_help_panel="Utils and Configs")
@@ -518,7 +526,9 @@ def setup_hasura(
 
     from app.utils.utils import setup_hasura as db_setup_hasura
 
-    db_setup_hasura()
+    result = typer.confirm("Are you sure you want to setup Hasura?", abort=True)
+    if result:
+        db_setup_hasura()
 
 
 @cli.command(rich_help_panel="Utils and Configs")
@@ -533,7 +543,9 @@ def export_hasura_metadata(
 
     from app.utils.utils import export_hasura_metadata as db_export_hasura_metadata
 
-    db_export_hasura_metadata()
+    result = typer.confirm("Are you sure you want to export the Hasura metadata?", abort=True)
+    if result:
+        db_export_hasura_metadata()
 
 
 if __name__ == "__main__":

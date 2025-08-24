@@ -27,6 +27,21 @@ log_storage = []
 countdown_seconds = [1]
 
 
+async def show_confirmation_dialog(
+    message: str = "Are you sure?", yes_text: str = "Yes", no_text: str = "No", yes_color: str = "red"
+) -> bool:
+    """Show a customizable confirmation dialog."""
+
+    with ui.dialog() as dialog, ui.card():
+        ui.label(message)
+        with ui.row():
+            ui.button(yes_text, on_click=lambda: dialog.submit(True)).props(f"color={yes_color}")
+            ui.button(no_text, on_click=lambda: dialog.submit(False))
+
+    result = await dialog
+    return bool(result)
+
+
 @ui.page("/")
 def home():
     class LoguruHandler(logging.Handler):
@@ -119,81 +134,123 @@ def home():
         setup_hasura_button.set_enabled(True)
         export_hasura_metadata_button.set_enabled(True)
 
-    def db_clean():
+    async def db_clean():
         from app.utils.utils import db_clean
 
         disable_buttons()
 
-        success = db_clean()
-        if success:
-            ui.notify("Database clean successful.", type="positive")
-        else:
-            ui.notify("Failed to clean the database.", type="negative")
+        result = await show_confirmation_dialog(
+            message="Clean the database?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            success = db_clean()
+            if success:
+                ui.notify("Database clean successful.", type="positive")
+            else:
+                ui.notify("Failed to clean the database.", type="negative")
 
         enable_buttons()
 
-    def db_prepare():
+    async def db_prepare():
         from app.utils.utils import db_prepare
 
         disable_buttons()
 
-        success = db_prepare()
-        if success:
-            ui.notify("Database prepare successful.", type="positive")
-        else:
-            ui.notify("Failed to prepare the database.", type="negative")
+        result = await show_confirmation_dialog(
+            message="Prepare the database?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            success = db_prepare()
+            if success:
+                ui.notify("Database prepare successful.", type="positive")
+            else:
+                ui.notify("Failed to prepare the database.", type="negative")
 
         enable_buttons()
 
-    def setup_hasura():
+    async def setup_hasura():
         from app.utils.utils import setup_hasura
 
         disable_buttons()
 
-        success = setup_hasura()
-        if success:
-            ui.notify("Hasura setup successful.", type="positive")
-        else:
-            ui.notify("Failed to set up Hasura.", type="negative")
+        result = await show_confirmation_dialog(
+            message="Setup Hasura?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            success = setup_hasura()
+            if success:
+                ui.notify("Hasura setup successful.", type="positive")
+            else:
+                ui.notify("Failed to set up Hasura.", type="negative")
 
         enable_buttons()
 
-    def export_hasura_metadata():
+    async def export_hasura_metadata():
         from app.utils.utils import export_hasura_metadata
 
         disable_buttons()
 
-        success = export_hasura_metadata()
-        if success:
-            ui.notify("Hasura metadata export successful.", type="positive")
-        else:
-            ui.notify("Failed to export Hasura metadata.", type="negative")
+        result = await show_confirmation_dialog(
+            message="Export Hasura metadata?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            success = export_hasura_metadata()
+            if success:
+                ui.notify("Hasura metadata export successful.", type="positive")
+            else:
+                ui.notify("Failed to export Hasura metadata.", type="negative")
 
         enable_buttons()
 
-    def drop_telemetry_indexes():
+    async def drop_telemetry_indexes():
         from app.utils.utils import drop_telemetry_indexes
 
         disable_buttons()
 
-        success = drop_telemetry_indexes()
-        if success:
-            ui.notify("Telemetry indexes drop successful.", type="positive")
-        else:
-            ui.notify("Failed to drop telemetry indexes.", type="negative")
+        result = await show_confirmation_dialog(
+            message="Drop telemetry indexes?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            success = drop_telemetry_indexes()
+            if success:
+                ui.notify("Telemetry indexes drop successful.", type="positive")
+            else:
+                ui.notify("Failed to drop telemetry indexes.", type="negative")
 
         enable_buttons()
 
-    def create_telemetry_indexes():
+    async def create_telemetry_indexes():
         from app.utils.utils import create_telemetry_indexes
 
         disable_buttons()
 
-        success = create_telemetry_indexes()
-        if success:
-            ui.notify("Telemetry indexes create successful.", type="positive")
-        else:
-            ui.notify("Failed to create telemetry indexes.", type="negative")
+        result = await show_confirmation_dialog(
+            message="Create telemetry indexes?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            success = create_telemetry_indexes()
+            if success:
+                ui.notify("Telemetry indexes create successful.", type="positive")
+            else:
+                ui.notify("Failed to create telemetry indexes.", type="negative")
 
         enable_buttons()
 
@@ -202,14 +259,13 @@ def home():
 
         disable_buttons()
 
-        with ui.dialog() as dialog, ui.card():
-            ui.label("Are you sure?")
-            with ui.row():
-                ui.button("Yes", on_click=lambda: dialog.submit("Yes")).props("color=red")
-                ui.button("No", on_click=lambda: dialog.submit("No"))
-
-        result = await dialog
-        if result == "Yes":
+        result = await show_confirmation_dialog(
+            message="Clear FastF1 cache?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
             success = delete_fastf1_cache()
             if success:
                 ui.notify("FastF1 cache clear successful.", type="positive")
@@ -504,9 +560,16 @@ def home():
         download_logs_button.set_enabled(False)
         clear_logs_button.set_enabled(False)
 
-    def logout() -> None:
-        app.storage.user.clear()
-        ui.navigate.to("/login")
+    async def logout() -> None:
+        result = await show_confirmation_dialog(
+            message="Logout?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+        if result:
+            app.storage.user.clear()
+            ui.navigate.to("/login")
 
     with ui.column().classes("items-center w-full"):
         ui.label("Slickery & Chicanery!").classes("text-4xl font-bold")
