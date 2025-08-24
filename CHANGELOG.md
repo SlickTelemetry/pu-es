@@ -1,3 +1,9 @@
+## 0.19.6 (2025-08-24)
+
+### Fix
+
+- use `lap_time` instead of `session_time` for indexing in laps table
+
 ## 0.19.5 (2025-08-24)
 
 ### Perf
