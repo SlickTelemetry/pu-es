@@ -1,3 +1,9 @@
+## 0.19.4 (2025-08-24)
+
+### Fix
+
+- add confirmation for all destructive operations
+
 ## 0.19.3 (2025-08-22)
 
 ### Fix
