@@ -416,7 +416,9 @@ CREATE INDEX idx_laps_driver_session_sector1 ON laps (driver_session_id, sector1
 CREATE INDEX idx_laps_driver_session_sector2 ON laps (driver_session_id, sector2);
 CREATE INDEX idx_laps_driver_session_sector3 ON laps (driver_session_id, sector3);
 CREATE INDEX idx_laps_driver_session_lap_number ON laps (driver_session_id, lap_number);
-CREATE INDEX idx_laps_session_time ON laps (session_time);
+
+-- Add this for overall fastest lap queries
+CREATE INDEX idx_laps_lap_time ON laps (lap_time);
 
 -- Results (for race results)
 CREATE INDEX idx_results_driver_session_id ON results (driver_session_id);
