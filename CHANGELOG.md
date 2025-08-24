@@ -1,3 +1,9 @@
+## 0.19.5 (2025-08-24)
+
+### Perf
+
+- PUES-103 add indexes based on query performance analysis
+
 ## 0.19.4 (2025-08-24)
 
 ### Fix
