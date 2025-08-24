@@ -398,3 +398,31 @@ ALTER TABLE "schedule" ADD FOREIGN KEY ("session5") REFERENCES "session_name_cho
 
 -- Disable the "pg_graphql" extension
 DROP extension IF EXISTS pg_graphql;
+
+-- 4. Create Essential Indexes (Based on Actual Query Patterns); excluding telemetry ingestion (TODO revisit)
+-- Driver sessions (heavily used in joins)
+CREATE INDEX idx_driver_sessions_constructor_id ON driver_sessions (constructor_id);
+CREATE INDEX idx_driver_sessions_driver_id ON driver_sessions (driver_id);
+CREATE INDEX idx_driver_sessions_session_id ON driver_sessions (session_id);
+
+-- Composite index for main GraphQL pattern
+CREATE INDEX idx_driver_sessions_session_driver_constructor 
+ON driver_sessions (session_id, driver_id, constructor_id);
+
+-- Laps (for fastest lap/sector queries)
+CREATE INDEX idx_laps_driver_session_id ON laps (driver_session_id);
+CREATE INDEX idx_laps_driver_session_lap_time ON laps (driver_session_id, lap_time);
+CREATE INDEX idx_laps_driver_session_sector1 ON laps (driver_session_id, sector1);
+CREATE INDEX idx_laps_driver_session_sector2 ON laps (driver_session_id, sector2);
+CREATE INDEX idx_laps_driver_session_sector3 ON laps (driver_session_id, sector3);
+CREATE INDEX idx_laps_driver_session_lap_number ON laps (driver_session_id, lap_number);
+CREATE INDEX idx_laps_session_time ON laps (session_time);
+
+-- Results (for race results)
+CREATE INDEX idx_results_driver_session_id ON results (driver_session_id);
+
+-- Sessions (for event lookups)
+CREATE INDEX idx_sessions_event_id ON sessions (event_id);
+
+-- Events (for year/location lookups)
+CREATE INDEX idx_events_year_location ON events (year, location);
