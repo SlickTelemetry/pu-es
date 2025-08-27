@@ -8,6 +8,7 @@ from typing import Union
 import fastf1
 import pandas as pd
 from loguru import logger
+from nicegui import ui
 from psycopg import sql
 
 from app.models import Driver
@@ -755,3 +756,24 @@ def export_hasura_metadata() -> bool:
 
 
 # endregion hasura
+
+
+# region nicegui
+
+
+async def show_confirmation_dialog(
+    message: str = "Are you sure?", yes_text: str = "Yes", no_text: str = "No", yes_color: str = "red"
+) -> bool:
+    """Show a customizable confirmation dialog."""
+
+    with ui.dialog() as dialog, ui.card():
+        ui.label(message)
+        with ui.row():
+            ui.button(yes_text, on_click=lambda: dialog.submit(True)).props(f"color={yes_color}")
+            ui.button(no_text, on_click=lambda: dialog.submit(False))
+
+    result = await dialog
+    return bool(result)
+
+
+# endregion nicegui

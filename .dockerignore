@@ -2,7 +2,6 @@ __pycache__/
 .git/
 .github/
 .mypy_cache/
-.nicegui/
 .pytest_cache/
 .python-version
 .tool-versions
