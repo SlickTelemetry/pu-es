@@ -616,11 +616,25 @@ services:
       # HASURA_GRAPHQL_METADATA_DEFAULTS: '{"backend_configs":{"dataconnector":{"athena":{"uri":"http://data-connector-agent:8081/api/v1/athena"},"mariadb":{"uri":"http://data-connector-agent:8081/api/v1/mariadb"},"mysql8":{"uri":"http://data-connector-agent:8081/api/v1/mysql"},"oracle":{"uri":"http://data-connector-agent:8081/api/v1/oracle"},"snowflake":{"uri":"http://data-connector-agent:8081/api/v1/snowflake"}}}}'
     labels:
       - "traefik.enable=true"
+      # Middleware: disable introspection on Hasura's GraphQL path
+      - "traefik.http.middlewares.disable-gql-introspection.plugin.traefik-plugin-disable-graphql-introspection.GraphQLPath=/v1/graphql"
+      # Default router: plugins ON (rate limits and blocks introspection)
       - "traefik.http.routers.api.rule=Host(`api.slicktelemetry.com`)"
       - "traefik.http.routers.api.entrypoints=web,websecure"
       - "traefik.http.routers.api.tls.certresolver=myresolver"
+      - "traefik.http.routers.api.middlewares=api-ratelimit,disable-gql-introspection"
       - "traefik.http.services.api.loadbalancer.server.port=8080"
       - "traefik.http.services.api.loadbalancer.healthcheck.path=healthz"
+      # Default router: Rate limit: ~50 req/s with burst 100 per client IP
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.average=50"
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.burst=100"
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.period=1s"
+      # Admin router: require BOTH role=admin AND presence of admin secret; plugins OFF
+      - "traefik.http.routers.api-admin.rule=Host(`api.slicktelemetry.com`) && Header(`x-hasura-role`,`admin`) && HeaderRegexp(`x-hasura-admin-secret`, `.+`)"
+      - "traefik.http.routers.api-admin.entrypoints=web,websecure"
+      - "traefik.http.routers.api-admin.tls.certresolver=myresolver"
+      - "traefik.http.routers.api-admin.service=api"
+      - "traefik.http.routers.api-admin.priority=100"
 
   # Traefik
   # https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/
@@ -657,6 +671,10 @@ services:
         # "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory",
         "--certificatesresolvers.myresolver.acme.email=services@slicktelemetry.com",
         "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json",
+        # Plugins
+        # https://github.com/Hongbo-Miao/traefik-plugin-disable-graphql-introspection
+        "--experimental.plugins.traefik-plugin-disable-graphql-introspection.modulename=github.com/hongbo-miao/traefik-plugin-disable-graphql-introspection",
+        "--experimental.plugins.traefik-plugin-disable-graphql-introspection.version=v0.3.0",
       ]
     labels:
       - "traefik.enable=true"
