@@ -584,23 +584,6 @@ services:
       - "traefik.http.services.api.loadbalancer.server.port=8080"
       - "traefik.http.services.api.loadbalancer.healthcheck.path=healthz"
 
-  # Portainer
-  # https://docs.portainer.io/start/install-ce/server/docker/linux
-
-  portainer:
-    container_name: portainer
-    image: portainer/portainer-ce:latest
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro,z
-      - portainer_data:/data
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.portainer.rule=Host(`portainer.slicktelemetry.com`)"
-      - "traefik.http.routers.portainer.entrypoints=web,websecure"
-      - "traefik.http.routers.portainer.tls.certresolver=myresolver"
-      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
-
   # Traefik
   # https://doc.traefik.io/traefik/user-guides/docker-compose/basic-example/
   # https://github.com/traefik/traefik/releases
