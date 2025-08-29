@@ -29,6 +29,7 @@ services:
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_CONNECTION_STRING: ${POSTGRES_DB}://${POSTGRES_DB}:${POSTGRES_PASSWORD}@supabase-db:${POSTGRES_PORT}/${POSTGRES_DB}
     labels:
+      # Main router with authentication
       - "traefik.enable=true"
       - "traefik.http.routers.nicegui.rule=Host(`nicegui.slicktelemetry.com`)"
       - "traefik.http.routers.nicegui.entrypoints=web,websecure"
@@ -36,6 +37,12 @@ services:
       - "traefik.http.services.nicegui.loadbalancer.server.port=54321"
       - "traefik.http.services.nicegui.loadbalancer.healthcheck.path=health"
       - "traefik.http.routers.nicegui.middlewares=auth"
+      # Health check router without authentication
+      - "traefik.http.routers.nicegui-health.rule=Host(`nicegui.slicktelemetry.com`) && PathPrefix(`/health`)"
+      - "traefik.http.routers.nicegui-health.entrypoints=web,websecure"
+      - "traefik.http.routers.nicegui-health.tls.certresolver=myresolver"
+      - "traefik.http.routers.nicegui-health.service=nicegui"
+      - "traefik.http.routers.nicegui-health.priority=100"
 
   # Supabase
   # https://supabase.com/docs/guides/self-hosting/docker
