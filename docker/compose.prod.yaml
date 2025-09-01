@@ -373,42 +373,30 @@ services:
     restart: unless-stopped
     ports:
       - 4000:4000
-    # Uncomment to use Big Query backend for analytics
-    # volumes:
-    #   - type: bind
-    #     source: ${PWD}/gcloud.json
-    #     target: /opt/app/rel/logflare/bin/gcloud.json
-    #     read_only: true
     healthcheck:
       test: ["CMD", "curl", "http://localhost:4000/health"]
       timeout: 5s
       interval: 5s
       retries: 10
     depends_on:
-      db:
-        # Disable this if you are using an external Postgres database
+      analytics-db:
         condition: service_healthy
     environment:
       LOGFLARE_NODE_HOST: 127.0.0.1
-      DB_USERNAME: supabase_admin
-      DB_DATABASE: _supabase
-      DB_HOSTNAME: ${POSTGRES_HOST}
-      DB_PORT: ${POSTGRES_PORT}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
-      DB_SCHEMA: _analytics
+      DB_USERNAME: logflare_admin
+      DB_DATABASE: logflare
+      DB_HOSTNAME: analytics-db
+      DB_PORT: 5433
+      DB_PASSWORD: ${ANALYTICS_DB_PASSWORD}
+      DB_SCHEMA: public
       LOGFLARE_PUBLIC_ACCESS_TOKEN: ${LOGFLARE_PUBLIC_ACCESS_TOKEN}
       LOGFLARE_PRIVATE_ACCESS_TOKEN: ${LOGFLARE_PRIVATE_ACCESS_TOKEN}
       LOGFLARE_SINGLE_TENANT: true
       LOGFLARE_SUPABASE_MODE: true
       LOGFLARE_MIN_CLUSTER_SIZE: 1
-
-      # Comment variables to use Big Query backend for analytics
-      POSTGRES_BACKEND_URL: postgresql://supabase_admin:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/_supabase
-      POSTGRES_BACKEND_SCHEMA: _analytics
+      POSTGRES_BACKEND_URL: postgresql://logflare_admin:${ANALYTICS_DB_PASSWORD}@analytics-db:5433/logflare
+      POSTGRES_BACKEND_SCHEMA: public
       LOGFLARE_FEATURE_FLAG_OVERRIDE: multibackend=true
-      # Uncomment to use Big Query backend for analytics
-      # GOOGLE_PROJECT_ID: ${GOOGLE_PROJECT_ID}
-      # GOOGLE_PROJECT_NUMBER: ${GOOGLE_PROJECT_NUMBER}
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.logflare.rule=Host(`logflare.slicktelemetry.com`)"
@@ -417,6 +405,49 @@ services:
       - "traefik.http.services.logflare.loadbalancer.server.port=4000"
       - "traefik.http.services.logflare.loadbalancer.healthcheck.path=health"
       - "traefik.http.routers.logflare.middlewares=auth"
+
+  # Separate Postgres database for Logflare
+  analytics-db:
+    container_name: supabase-analytics-db
+    image: postgres:15-alpine
+    restart: unless-stopped
+    volumes:
+      - ./volumes/analytics-db/data:/var/lib/postgresql/data:Z
+      - ./volumes/analytics-db/init:/docker-entrypoint-initdb.d:Z
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-U",
+          "logflare_admin",
+          "-d",
+          "logflare",
+          "-p",
+          "5433",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      POSTGRES_DB: logflare
+      POSTGRES_USER: logflare_admin
+      POSTGRES_PASSWORD: ${ANALYTICS_DB_PASSWORD}
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5433:5433"
+    command:
+      [
+        "postgres",
+        "-p",
+        "5433",
+        "-c",
+        "wal_level=logical",
+        "-c",
+        "max_wal_senders=10",
+        "-c",
+        "max_replication_slots=10",
+      ]
 
   db:
     container_name: supabase-db

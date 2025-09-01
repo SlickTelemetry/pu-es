@@ -163,6 +163,7 @@ cython_debug/
 # Supabase self-host
 docker/volumes/db/data
 docker/volumes/storage
+docker/volumes/analytics-db/data
 
 # New Relic
 newrelic.ini
