@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve paths relative to this script (works no matter where you run it from)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+VM="root@91.98.22.194"
+DEST="/root/pues"
+SSH_OPTS="-i ~/.ssh/hetzner -o StrictHostKeyChecking=accept-new"
+RSYNC_SSH="ssh $SSH_OPTS"
+
+# Sanity checks
+[[ -f "$SCRIPT_DIR/compose.prod.yaml" ]] || { echo "docker/compose.prod.yaml not found"; exit 1; }
+[[ -f "$SCRIPT_DIR/.env.docker.prod" ]] || { echo "docker/.env.docker.prod not found"; exit 1; }
+[[ -d "$SCRIPT_DIR/volumes" ]] || { echo "docker/volumes/ directory not found"; exit 1; }
+
+# Ensure remote dirs
+ssh $SSH_OPTS "$VM" "mkdir -p '$DEST/docker/volumes'"
+
+# Sync ONLY prod compose, prod env, and volumes/, excluding local data dirs
+rsync -az -e "$RSYNC_SSH" "$SCRIPT_DIR/compose.prod.yaml" "$VM:$DEST/docker/compose.prod.yaml"
+rsync -az --delete \
+  --exclude 'db/data/' \
+  --exclude 'analytics-db/data/' \
+  -e "$RSYNC_SSH" "$SCRIPT_DIR/volumes/" "$VM:$DEST/docker/volumes/"
+rsync -az -e "$RSYNC_SSH" "$SCRIPT_DIR/.env.docker.prod" "$VM:$DEST/docker/.env.docker.prod"
+
+# Pull and start stack
+ssh $SSH_OPTS "$VM" "
+  cd '$DEST' &&
+  docker compose -f docker/compose.prod.yaml --env-file docker/.env.docker.prod pull &&
+  docker compose -f docker/compose.prod.yaml --env-file docker/.env.docker.prod up --detach
+"
