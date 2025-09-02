@@ -1,3 +1,9 @@
+## 0.19.7 (2025-09-02)
+
+### Fix
+
+- **circuit**: remove forced negative rotation
+
 ## 0.19.6 (2025-08-24)
 
 ### Fix
