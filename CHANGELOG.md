@@ -1,3 +1,9 @@
+## 0.19.8 (2025-09-03)
+
+### Fix
+
+- **docker**: remove unused portainer volume
+
 ## 0.19.7 (2025-09-02)
 
 ### Fix
