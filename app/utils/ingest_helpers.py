@@ -195,7 +195,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
                 "corners": circuit_info.corners.to_dict(orient="records"),
                 "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
                 "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
-                "rotation": circuit_info.rotation,
+                "rotation": -circuit_info.rotation,
                 "xy_values": xy_values.to_dict(orient="records"),
             }
             circuit_details_json = circuit_details_dict
