@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import re
+from dataclasses import dataclass
 
 from loguru import logger
 from nicegui import app, binding, ui
@@ -24,8 +25,18 @@ from app.utils.utils import show_confirmation_dialog
 
 # Store logs in a list for download
 log_storage = []
-# Initial set to one to trigger fetch on load
-countdown_seconds = [1]
+
+
+@dataclass
+class Counter:
+    """
+    A counter class that can be used to store a value and increment it.
+    """
+
+    value: int = 0
+
+
+countdown = Counter()
 
 
 class LoguruHandler(logging.Handler):
@@ -547,7 +558,7 @@ def reset_countdown():
     Resets the countdown timer.
     """
 
-    countdown_seconds[0] = DB_SIZE_COUNT_DOWN_SECONDS
+    countdown.value = DB_SIZE_COUNT_DOWN_SECONDS
 
 
 def countdown_tick():
@@ -555,8 +566,9 @@ def countdown_tick():
     Decrements the countdown timer and triggers db size ingestion when it reaches zero.
     """
 
-    countdown_seconds[0] -= 1
-    if countdown_seconds[0] == 0:
+    if countdown.value > 0:
+        countdown.value -= 1
+    if countdown.value == 0:
         ingest_db_size()
         reset_countdown()
 
