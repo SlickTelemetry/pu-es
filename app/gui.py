@@ -40,7 +40,15 @@ countdown = Counter()
 
 
 class LoguruHandler(logging.Handler):
+    """
+    A class that can be used to store the loguru handler.
+    """
+
     def __init__(self, log_element):
+        """
+        Initializes the loguru handler.
+        """
+
         super().__init__()
         self.log_element = log_element
         self.level_styles = {
@@ -52,6 +60,10 @@ class LoguruHandler(logging.Handler):
         }
 
     def emit(self, record):
+        """
+        Emits the log entry.
+        """
+
         log_entry = self.format(record)
         classes = self.level_styles.get(record.levelno, "")
         self.log_element.push(log_entry, classes=classes)
@@ -62,6 +74,10 @@ class LoguruHandler(logging.Handler):
 
 @binding.bindable_dataclass
 class Sessions:
+    """
+    A class that can be used to store the sessions configuration.
+    """
+
     selected_year: int = MAX_YEAR
     selected_weekend: int = MAX_GPS
     cache_only: bool = False
@@ -76,6 +92,10 @@ sessions_obj = Sessions()
 
 @binding.bindable_dataclass
 class Weekends:
+    """
+    A class that can be used to store the weekends configuration.
+    """
+
     selected_year: int = MAX_YEAR
     cache_only: bool = False
     no_cache: bool = False
@@ -89,6 +109,10 @@ weekends_obj = Weekends()
 
 @binding.bindable_dataclass
 class Seasons:
+    """
+    A class that can be used to store the seasons configuration.
+    """
+
     cache_only: bool = False
     no_cache: bool = False
     force_update: bool = False
@@ -101,6 +125,10 @@ seasons_obj = Seasons()
 
 @binding.bindable_dataclass
 class LoggingConfig:
+    """
+    A class that can be used to store the logging configuration.
+    """
+
     log_level: str = DEFAULT_LOG_LEVEL
 
 
@@ -108,12 +136,20 @@ logging_config = LoggingConfig()
 
 
 def update_log_level(*_):
+    """
+    Updates the log level.
+    """
+
     # Reconfigure global logging and then re-add the GUI sink at the new level
     configure_logging(logging_config.log_level)
     logger.add(loguru_handler, level=logging_config.log_level, format="{time} | {message}")
 
 
 def disable_buttons():
+    """
+    Disables the buttons.
+    """
+
     ingest_sessions_button.set_enabled(False)
     ingest_weekends_button.set_enabled(False)
     ingest_seasons_button.set_enabled(False)
@@ -128,6 +164,10 @@ def disable_buttons():
 
 
 def enable_buttons():
+    """
+    Enables the buttons.
+    """
+
     ingest_sessions_button.set_enabled(True)
     ingest_weekends_button.set_enabled(True)
     ingest_seasons_button.set_enabled(True)
@@ -142,6 +182,10 @@ def enable_buttons():
 
 
 async def db_clean():
+    """
+    Cleans the database.
+    """
+
     from app.utils.utils import db_clean
 
     disable_buttons()
@@ -163,6 +207,10 @@ async def db_clean():
 
 
 async def db_prepare():
+    """
+    Prepares the database.
+    """
+
     from app.utils.utils import db_prepare
 
     disable_buttons()
@@ -184,6 +232,10 @@ async def db_prepare():
 
 
 async def setup_hasura():
+    """
+    Sets up Hasura.
+    """
+
     from app.utils.utils import setup_hasura
 
     disable_buttons()
@@ -205,6 +257,10 @@ async def setup_hasura():
 
 
 async def export_hasura_metadata():
+    """
+    Exports the Hasura metadata.
+    """
+
     from app.utils.utils import export_hasura_metadata
 
     disable_buttons()
@@ -226,6 +282,10 @@ async def export_hasura_metadata():
 
 
 async def drop_telemetry_indexes():
+    """
+    Drops the telemetry indexes.
+    """
+
     from app.utils.utils import drop_telemetry_indexes
 
     disable_buttons()
@@ -247,6 +307,10 @@ async def drop_telemetry_indexes():
 
 
 async def create_telemetry_indexes():
+    """
+    Creates the telemetry indexes.
+    """
+
     from app.utils.utils import create_telemetry_indexes
 
     disable_buttons()
@@ -268,6 +332,10 @@ async def create_telemetry_indexes():
 
 
 async def clear_fastf1_cache():
+    """
+    Clears the FastF1 cache.
+    """
+
     from app.utils.utils import delete_fastf1_cache
 
     disable_buttons()
@@ -289,6 +357,10 @@ async def clear_fastf1_cache():
 
 
 async def ingest_event_schedule():
+    """
+    Ingests the event schedule.
+    """
+
     all_years = all_years_checkbox.value
     if all_years:
         ingest_event_schedule_spinner.set_visibility(True)
@@ -574,6 +646,10 @@ def countdown_tick():
 
 
 def handle_cache_checkboxes(data_obj, changed_property):
+    """
+    Handles the cache checkboxes and updates the data object.
+    """
+
     if changed_property == "cache_only" and getattr(data_obj, "cache_only"):
         data_obj.no_cache = False
     elif changed_property == "no_cache" and getattr(data_obj, "no_cache"):
@@ -581,6 +657,10 @@ def handle_cache_checkboxes(data_obj, changed_property):
 
 
 def clear_logs():
+    """
+    Clears the logs and resets the download and clear buttons.
+    """
+
     log_element.clear()
     log_storage.clear()
     download_logs_button.set_enabled(False)
