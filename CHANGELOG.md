@@ -1,3 +1,9 @@
+## 0.19.9 (2025-09-11)
+
+### Refactor
+
+- **gui**: convert countdown to dataclass
+
 ## 0.19.8 (2025-09-03)
 
 ### Fix
