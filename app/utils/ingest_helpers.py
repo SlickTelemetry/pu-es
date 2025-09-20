@@ -1,5 +1,6 @@
 import time
 import uuid
+from typing import Optional
 
 import fastf1
 import fastf1.core
@@ -1023,6 +1024,28 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
     logger.info("Race control messages insert successful.")
 
 
+def find_circuit_by_location_and_year(location: str, year: int):
+    """
+    Find circuit ID by location and year.
+
+    Args:
+    - location: The circuit location name
+    - year: The year to search for
+
+    Returns:
+    - circuit_id: The ID of the circuit if found, None otherwise
+    """
+
+    try:
+        existing_circuit = find_in_table(CIRCUITS_TABLE, year=year, location=location)
+        if existing_circuit and len(existing_circuit) > 0:
+            return existing_circuit[0]["id"]
+        return None
+    except Exception as e:
+        logger.error(f"Error finding circuit by location and year. Error: {e}")
+        return None
+
+
 def insert_event_schedule(years: list[int], all: bool) -> bool:
     """
     Insert event schedule data for all years into the database.
@@ -1053,6 +1076,17 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
         event_schedule_list = []
         for _, event in event_schedule.iterrows():
             event_id = str(uuid.uuid4())
+
+            # Find the circuit for this event
+            location = remove_accents(str(event["Location"]))
+            circuit_id = find_circuit_by_location_and_year(location, year)
+
+            if circuit_id is None:
+                logger.warning(
+                    f"No circuit found for location {location} in year {year}.\
+                        Schedule entry will have null circuit_id."
+                )
+
             event_data = Schedule(
                 id=event_id,
                 round_number=int(event["RoundNumber"]),
@@ -1079,6 +1113,7 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
                 session5_date=sanitize_date(event["Session5Date"]),
                 session5_date_utc=sanitize_date(event["Session5DateUtc"]),
                 f1_api_support=event["F1ApiSupport"],
+                circuit_id=circuit_id,
             )
             event_schedule_list.append(event_data.model_dump())
 

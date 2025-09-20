@@ -386,7 +386,8 @@ CREATE TABLE "schedule" (
   "session5" TEXT,
   "session5_date" TEXT,
   "session5_date_utc" TEXT,
-  "f1_api_support" BOOLEAN
+  "f1_api_support" BOOLEAN,
+  "circuit_id" TEXT
 );
 ALTER TABLE "schedule" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "schedule" ADD FOREIGN KEY ("event_format") REFERENCES "event_format_choices" ("value");
@@ -395,6 +396,7 @@ ALTER TABLE "schedule" ADD FOREIGN KEY ("session2") REFERENCES "session_name_cho
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session3") REFERENCES "session_name_choices" ("value");
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session4") REFERENCES "session_name_choices" ("value");
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session5") REFERENCES "session_name_choices" ("value");
+ALTER TABLE "schedule" ADD FOREIGN KEY ("circuit_id") REFERENCES "circuits" ("id");
 
 -- Disable the "pg_graphql" extension
 DROP extension IF EXISTS pg_graphql;
@@ -406,8 +408,7 @@ CREATE INDEX idx_driver_sessions_driver_id ON driver_sessions (driver_id);
 CREATE INDEX idx_driver_sessions_session_id ON driver_sessions (session_id);
 
 -- Composite index for main GraphQL pattern
-CREATE INDEX idx_driver_sessions_session_driver_constructor 
-ON driver_sessions (session_id, driver_id, constructor_id);
+CREATE INDEX idx_driver_sessions_session_driver_constructor ON driver_sessions (session_id, driver_id, constructor_id);
 
 -- Laps (for fastest lap/sector queries)
 CREATE INDEX idx_laps_driver_session_id ON laps (driver_session_id);
@@ -416,8 +417,6 @@ CREATE INDEX idx_laps_driver_session_sector1 ON laps (driver_session_id, sector1
 CREATE INDEX idx_laps_driver_session_sector2 ON laps (driver_session_id, sector2);
 CREATE INDEX idx_laps_driver_session_sector3 ON laps (driver_session_id, sector3);
 CREATE INDEX idx_laps_driver_session_lap_number ON laps (driver_session_id, lap_number);
-
--- Add this for overall fastest lap queries
 CREATE INDEX idx_laps_lap_time ON laps (lap_time);
 
 -- Results (for race results)
@@ -428,3 +427,6 @@ CREATE INDEX idx_sessions_event_id ON sessions (event_id);
 
 -- Events (for year/location lookups)
 CREATE INDEX idx_events_year_location ON events (year, location);
+
+-- Schedule (for circuit lookups)
+CREATE INDEX idx_schedule_circuit_id ON schedule (circuit_id);

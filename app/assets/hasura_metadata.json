@@ -1,5 +1,5 @@
 {
-  "resource_version": 6,
+  "resource_version": 4,
   "metadata": {
     "version": 3,
     "sources": [
@@ -13,6 +13,18 @@
               "schema": "public"
             },
             "array_relationships": [
+              {
+                "name": "schedules",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "circuit_id",
+                    "table": {
+                      "name": "schedule",
+                      "schema": "public"
+                    }
+                  }
+                }
+              },
               {
                 "name": "sessions",
                 "using": {
@@ -687,6 +699,12 @@
             },
             "object_relationships": [
               {
+                "name": "circuit",
+                "using": {
+                  "foreign_key_constraint_on": "circuit_id"
+                }
+              },
+              {
                 "name": "event_format_choice",
                 "using": {
                   "foreign_key_constraint_on": "event_format"
@@ -728,15 +746,15 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "f1_api_support",
-                    "round_number",
-                    "year",
+                    "circuit_id",
                     "country",
                     "event_date",
                     "event_format",
                     "event_name",
+                    "f1_api_support",
                     "location",
                     "official_event_name",
+                    "round_number",
                     "session1",
                     "session1_date",
                     "session1_date_utc",
@@ -751,7 +769,8 @@
                     "session4_date_utc",
                     "session5",
                     "session5_date",
-                    "session5_date_utc"
+                    "session5_date_utc",
+                    "year"
                   ],
                   "filter": {},
                   "allow_aggregations": true

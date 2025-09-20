@@ -361,38 +361,46 @@ async def ingest_event_schedule():
     Ingests the event schedule.
     """
 
-    all_years = all_years_checkbox.value
-    if all_years:
-        ingest_event_schedule_spinner.set_visibility(True)
-        disable_buttons()
-
-        success = await asyncio.to_thread(insert_event_schedule, [], all=True)
-    else:
-        if event_schedule_years.validate() and event_schedule_years.value:
+    result = await show_confirmation_dialog(
+        message="If event schedule is ingested before season ingestion, you will NOT get circuits linked to the \
+schedule. Proceed with event schedule ingestion?",
+        yes_text="Yes",
+        no_text="No",
+        yes_color="red",
+    )
+    if result:
+        all_years = all_years_checkbox.value
+        if all_years:
             ingest_event_schedule_spinner.set_visibility(True)
             disable_buttons()
 
-            years = []
-            input_value = event_schedule_years.value
-
-            if "-" in input_value:
-                start_year, end_year = map(int, input_value.split("-"))
-                years = list(range(start_year, end_year + 1))
-            else:
-                years = [int(num) for num in input_value.split(",") if num]
-
-            unique_years = list(set(years))
-            success = await asyncio.to_thread(insert_event_schedule, unique_years, all=False)
+            success = await asyncio.to_thread(insert_event_schedule, [], all=True)
         else:
-            return
+            if event_schedule_years.validate() and event_schedule_years.value:
+                ingest_event_schedule_spinner.set_visibility(True)
+                disable_buttons()
 
-    if success:
-        ui.notify("Ingest event schedule successful.", type="positive")
-    else:
-        ui.notify("Failed to ingest event schedule.", type="negative")
+                years = []
+                input_value = event_schedule_years.value
 
-    enable_buttons()
-    ingest_event_schedule_spinner.set_visibility(False)
+                if "-" in input_value:
+                    start_year, end_year = map(int, input_value.split("-"))
+                    years = list(range(start_year, end_year + 1))
+                else:
+                    years = [int(num) for num in input_value.split(",") if num]
+
+                unique_years = list(set(years))
+                success = await asyncio.to_thread(insert_event_schedule, unique_years, all=False)
+            else:
+                return
+
+        if success:
+            ui.notify("Ingest event schedule successful.", type="positive")
+        else:
+            ui.notify("Failed to ingest event schedule.", type="negative")
+
+        enable_buttons()
+        ingest_event_schedule_spinner.set_visibility(False)
 
 
 async def ingest_sessions():
@@ -482,7 +490,6 @@ async def ingest_seasons():
 
         unique_years = list(set(years))
 
-        insert_event_schedule(years=unique_years, all=False)
         success = await asyncio.to_thread(
             app_main,
             unique_years,
@@ -492,6 +499,7 @@ async def ingest_seasons():
             drop_telemetry_indexes=seasons_obj.drop_telemetry_indexes,
             skip_telemetry_ingestion=seasons_obj.skip_telemetry_ingestion,
         )
+        insert_event_schedule(years=unique_years, all=False)
 
         if success:
             ui.notify("Ingest seasons successful.", type="positive")

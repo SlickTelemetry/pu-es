@@ -257,3 +257,4 @@ class Schedule(BaseModel):
     session5_date: Optional[str]
     session5_date_utc: Optional[str]
     f1_api_support: bool
+    circuit_id: Optional[str]

@@ -371,7 +371,6 @@ def seasons(
 
     years_to_ingest = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
 
-    insert_event_schedule(years=years_to_ingest, all=False)
     app_main(
         years_to_ingest,
         cache_only=cache_only,
@@ -380,6 +379,7 @@ def seasons(
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
+    insert_event_schedule(years=years_to_ingest, all=False)
 
 
 @cli.command(no_args_is_help=True)
@@ -411,9 +411,15 @@ def event_schedule(
 
     _apply_log_level(log_level)
 
-    years_to_insert = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
+    result = typer.confirm(
+        "If event schedule is ingested before season ingestion, you will NOT get circuits linked to the schedule. \
+Proceed with event schedule ingestion?",
+        abort=True,
+    )
+    if result:
+        years_to_insert = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
 
-    insert_event_schedule(years=years_to_insert, all=all_years)
+        insert_event_schedule(years=years_to_insert, all=all_years)
 
 
 @cli.command(rich_help_panel="Utils and Configs")
