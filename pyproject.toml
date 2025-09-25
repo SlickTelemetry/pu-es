@@ -17,6 +17,7 @@ requires-poetry = ">=2.0"
 fastf1 = "^3.6.1"
 loguru = "^0.7.3"
 nicegui = "^2.24.2"
+logtail-python = "^0.3.4"
 psycopg = { extras = ["binary"], version = "^3.2.10" }
 python-dotenv = "^1.0.1"
 supabase = "^2.20.0"
