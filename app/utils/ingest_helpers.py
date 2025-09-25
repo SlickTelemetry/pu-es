@@ -1040,6 +1040,17 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
         years = list(range(MIN_YEAR, MAX_YEAR + 1))
 
     for year in years:
+        # Check if schedule data already exists for this year
+        try:
+            existing_schedule = find_in_table(SCHEDULE_TABLE, year=year)
+            if existing_schedule and len(existing_schedule) > 0:
+                logger.warning(f"Event schedule data for year {year} already exists. Skipping ingestion.")
+                continue
+        except Exception as e:
+            logger.error(f"Error checking existing schedule data for year {year}. Error: {e}")
+            # Continue with ingestion if check fails
+            pass
+
         try:
             event_schedule = fastf1.get_event_schedule(year=year, include_testing=False)
             if event_schedule.empty:
