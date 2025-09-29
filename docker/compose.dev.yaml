@@ -8,6 +8,8 @@ services:
       context: ..
       dockerfile: ./docker/Dockerfile
     container_name: nicegui
+    volumes:
+      - ../fastf1-cache:/app/fastf1-cache
     ports:
       - "54321:54321"
     healthcheck:
@@ -369,7 +371,6 @@ services:
   analytics-db:
     container_name: supabase-analytics-db
     image: postgres:15-alpine
-    restart: unless-stopped
     volumes:
       - ./volumes/analytics-db/data:/var/lib/postgresql/data:Z
       - ./volumes/analytics-db/init:/docker-entrypoint-initdb.d:Z
