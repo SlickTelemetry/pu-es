@@ -4,7 +4,6 @@ import uuid
 import fastf1
 import fastf1.core
 import pandas as pd
-from fastf1.ergast import Ergast
 from loguru import logger
 
 from app.utils.constants import (
@@ -40,7 +39,6 @@ from ..models import (
     Result,
     Schedule,
     Session,
-    Telemetry,
     TrackStatus,
     Weather,
 )
@@ -49,6 +47,9 @@ from .utils import (
     check_round_exists,
     convert_to_milliseconds,
     find_in_table,
+    get_jolpica_circuit_data,
+    get_jolpica_constructor_standings,
+    get_jolpica_driver_standings,
     insert_into_table,
     remove_accents,
     sanitize_date,
@@ -219,13 +220,13 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         longitude = None
 
         try:
-            ergast = Ergast(result_type="raw")
-            ergast_circuit = ergast.get_circuits(season=year, round=grand_prix)
-            if ergast_circuit and len(ergast_circuit) > 0:
-                latitude = ergast_circuit[0].get("Location", {}).get("lat", None)
-                longitude = ergast_circuit[0].get("Location", {}).get("long", None)
+            # Get circuit data from Jolpica cache
+            jolpica_circuit_data = get_jolpica_circuit_data(year, grand_prix)
+            if jolpica_circuit_data and "location" in jolpica_circuit_data:
+                latitude = jolpica_circuit_data["location"].get("lat")
+                longitude = jolpica_circuit_data["location"].get("long")
         except Exception as e:
-            logger.error(f"Failed to fetch circuit lat/long data from Ergast: {e}")
+            logger.error(f"Failed to fetch circuit lat/long data from Jolpica cache: {e}")
 
         circuit_data = Circuit(
             id=circuit_id,
@@ -627,8 +628,6 @@ def insert_standings(year: int, grand_prix: int):
     Inserts the driver and constructors standings data.
     """
 
-    ergast = Ergast(result_type="raw", auto_cast=True)
-
     try:
         # Check if driver standings already exist
         existing_driver_standings = find_in_table(DRIVER_STANDINGS_TABLE, season=year, round=grand_prix)
@@ -637,27 +636,27 @@ def insert_standings(year: int, grand_prix: int):
         else:
             logger.info("Inserting driver standings data ...")
 
-            driver_standings_json = ergast.get_driver_standings(season=year, round=grand_prix)
-            driver_season_data = driver_standings_json[0]
-            for driver_standing in driver_season_data["DriverStandings"]:
-                driver = driver_standing["Driver"]
-                driver_id = driver["driverId"]
-                driver_full_name = driver["givenName"] + " " + driver["familyName"]
+            # Get driver standings from Jolpica cache
+            driver_standings_data = get_jolpica_driver_standings(year, grand_prix)
 
-                driver_standing = DriverStanding(
+            for driver_standing in driver_standings_data:
+                driver_id = driver_standing.get("driverId")
+                driver_full_name = driver_standing.get("givenName", "") + " " + driver_standing.get("familyName", "")
+
+                driver_standing_obj = DriverStanding(
                     id=str(uuid.uuid4()),
-                    position=int(driver_standing["position"]) if driver_standing.get("position") is not None else None,
-                    position_text=driver_standing["positionText"],
-                    points=float(driver_standing["points"]),
-                    wins=int(driver_standing["wins"]),
+                    position=driver_standing.get("position"),
+                    position_text=str(driver_standing.get("positionText", "")),
+                    points=float(driver_standing.get("points", 0)),
+                    wins=int(driver_standing.get("wins", 0)),
                     season=year,
                     round=grand_prix,
-                    driver_id=driver_id,
+                    driver_id=str(driver_id) if driver_id else "",
                     driver_full_name=remove_accents(str(driver_full_name)),
                 )
 
                 try:
-                    insert_into_table(DRIVER_STANDINGS_TABLE, driver_standing.model_dump())
+                    insert_into_table(DRIVER_STANDINGS_TABLE, driver_standing_obj.model_dump())
                 except Exception as e:
                     logger.error(f"Error inserting driver standings data for driver {driver_id}. Error: {e}")
 
@@ -673,27 +672,25 @@ def insert_standings(year: int, grand_prix: int):
         else:
             logger.info("Inserting constructor standings data ...")
 
-            constructor_standings_json = ergast.get_constructor_standings(season=year, round=grand_prix)
-            constructor_season_data = constructor_standings_json[0]
-            for constructor_standing in constructor_season_data["ConstructorStandings"]:
-                constructor = constructor_standing["Constructor"]
-                constructor_id = constructor["constructorId"]
+            # Get constructor standings from Jolpica cache
+            constructor_standings_data = get_jolpica_constructor_standings(year, grand_prix)
 
-                constructor_standing = ConstructorStanding(
+            for constructor_standing in constructor_standings_data:
+                constructor_id = constructor_standing.get("constructorId")
+
+                constructor_standing_obj = ConstructorStanding(
                     id=str(uuid.uuid4()),
-                    position=int(constructor_standing["position"])
-                    if constructor_standing.get("position") is not None
-                    else None,
-                    position_text=constructor_standing["positionText"],
-                    points=float(constructor_standing["points"]),
-                    wins=int(constructor_standing["wins"]),
+                    position=constructor_standing.get("position"),
+                    position_text=str(constructor_standing.get("positionText", "")),
+                    points=float(constructor_standing.get("points", 0)),
+                    wins=int(constructor_standing.get("wins", 0)),
                     season=year,
                     round=grand_prix,
-                    constructor_id=constructor_id,
+                    constructor_id=str(constructor_id) if constructor_id else "",
                 )
 
                 try:
-                    insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standing.model_dump())
+                    insert_into_table(CONSTRUCTOR_STANDINGS_TABLE, constructor_standing_obj.model_dump())
                 except Exception as e:
                     logger.error(
                         f"Error inserting constructor standings data for constructor {constructor_id}. Error: {e}"

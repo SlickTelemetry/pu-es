@@ -1,18 +1,27 @@
+import json
 import math
 import os
+import time
 import unicodedata
 from datetime import timezone
 from io import StringIO
-from typing import Union
+from pathlib import Path
+from typing import Any, Union, cast
 
 import fastf1
 import pandas as pd
+from fastf1.ergast import Ergast
 from loguru import logger
 from nicegui import ui
 from psycopg import sql
 
 from app.models import Driver
-from app.utils.constants import FASTF1_CACHE_DIR, HASURA_GRAPHQL_ADMIN_SECRET, TELEMETRY_TABLE
+from app.utils.constants import (
+    FASTF1_CACHE_DIR,
+    HASURA_GRAPHQL_ADMIN_SECRET,
+    JOLPICA_CUSTOM_CACHE_PATH,
+    TELEMETRY_TABLE,
+)
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
 
 # region general utilities
@@ -125,6 +134,72 @@ def remove_accents(input_str: str) -> str:
 
     nfkd_form = unicodedata.normalize("NFKD", input_str)
     return "".join([c for c in nfkd_form if not unicodedata.combining(c)])
+
+
+def throttle():
+    """
+    Sleep for a short period to throttle the rate of requests.
+
+    This function is used to limit the rate of requests to approximately 3 requests per second,
+    which helps to respect a 4 requests per second burst limit for external APIs.
+    """
+
+    time.sleep(0.35)  # ~3 rps to respect 4 rps burst
+
+
+def fetch_with_retries(func, *args, max_retries=5):
+    """
+    Call a function with retries and exponential backoff.
+
+    This utility attempts to call the provided function with the given arguments.
+    If an exception is raised, it will retry up to `max_retries` times, with an
+    exponentially increasing delay between attempts (capped at 8 seconds).
+    After each attempt (success or failure), a throttle is applied to limit request rate.
+
+    Args:
+    - func: The function to call.
+    - *args: Arguments to pass to the function.
+    - max_retries (int, optional): Maximum number of attempts. Defaults to 5.
+
+    Returns:
+    - The result of `func(*args)` if successful, or None if all retries fail.
+    """
+
+    delay = 0.5
+    for attempt in range(max_retries):
+        try:
+            return func(*args)
+        except Exception:
+            if attempt == max_retries - 1:
+                return None
+            time.sleep(delay)
+            delay = min(delay * 2, 8)
+        finally:
+            throttle()
+
+
+def safe_int(value):
+    """Convert to int, return None if NaN"""
+
+    if pd.isna(value):
+        return None
+    return int(value)
+
+
+def safe_float(value):
+    """Convert to float, return None if NaN"""
+
+    if pd.isna(value):
+        return None
+    return float(value)
+
+
+def safe_str(value):
+    """Convert to string, return None if NaN"""
+
+    if pd.isna(value):
+        return None
+    return str(value)
 
 
 # endregion general utilities
@@ -646,6 +721,235 @@ def delete_fastf1_cache() -> bool:
     else:
         logger.warning("Fast-F1 cache directory does not exist.")
         return False
+
+
+def custom_jolpica_cache(years: list[int] = []):
+    # FastF1 options
+    fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
+    ergast = Ergast(result_type="raw", auto_cast=True)
+
+    # years = range(2018, 2018 + 1)
+    base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
+    file_name_prefix = "data"
+
+    for year in years:
+        logger.info(f"Processing year {year}...")
+
+        # Year-specific file path
+        year_out_path = base_path / f"{file_name_prefix}_{year}.json"
+
+        # Load only this year's existing data
+        if year_out_path.exists():
+            try:
+                with year_out_path.open("r", encoding="utf-8") as f:
+                    year_data = json.load(f)
+            except Exception:
+                year_data = {}
+        else:
+            year_data = {}
+
+        # Ensure year_data is a dict
+        if not isinstance(year_data, dict):
+            year_data = {}
+
+        # Get schedule for this year
+        schedule = fastf1.get_event_schedule(year=year, include_testing=False)
+
+        for _, row in schedule.iterrows():
+            round = int(row["RoundNumber"])
+            round_key = str(round)
+
+            # Fetch circuit, constructor standings and driver standings for this round
+            circuit_data = fetch_with_retries(ergast.get_circuits, year, round)
+            constructor_data = fetch_with_retries(ergast.get_constructor_standings, year, round)
+            driver_data = fetch_with_retries(ergast.get_driver_standings, year, round)
+
+            round_data = {}
+
+            # Add circuit data (raw JSON format)
+            if circuit_data and len(circuit_data) > 0:
+                circuit = circuit_data[0]
+                round_data["circuit"] = {
+                    "circuitId": circuit["circuitId"],
+                    "url": circuit["url"],
+                    "circuitName": circuit["circuitName"],
+                    "location": {
+                        "lat": safe_float(circuit["Location"]["lat"]),
+                        "long": safe_float(circuit["Location"]["long"]),
+                        "locality": circuit["Location"]["locality"],
+                        "country": circuit["Location"]["country"],
+                    },
+                }
+
+            # Add constructor standings (raw JSON format)
+            if constructor_data and len(constructor_data) > 0:
+                try:
+                    constructor_standings_data = constructor_data[0]["ConstructorStandings"]
+                    constructor_standings = []
+                    for cs in constructor_standings_data:
+                        constructor_standings.append(
+                            {
+                                "position": safe_int(cs.get("position")),
+                                "positionText": cs.get("positionText"),
+                                "points": safe_float(cs.get("points")),
+                                "wins": safe_int(cs.get("wins")),
+                                "constructorId": cs.get("Constructor", {}).get("constructorId"),
+                                "constructorUrl": cs.get("Constructor", {}).get("url"),
+                                "constructorName": cs.get("Constructor", {}).get("name"),
+                                "constructorNationality": cs.get("Constructor", {}).get("nationality"),
+                            }
+                        )
+                    round_data["constructorStandings"] = constructor_standings  # type: ignore[assignment]
+                except Exception as e:
+                    logger.error(f"Error processing constructor standings for {year} round {round}: {e}")
+                    logger.error("Constructor data:", constructor_data)
+
+            # Add driver standings (raw JSON format)
+            if driver_data and len(driver_data) > 0:
+                try:
+                    driver_standings_data = driver_data[0]["DriverStandings"]
+                    driver_standings = []
+                    for ds in driver_standings_data:
+                        driver = ds.get("Driver", {})
+                        constructors = ds.get("Constructors", [])
+
+                        constructor_list = []
+                        for c in constructors:
+                            constructor_list.append(
+                                {
+                                    "constructorId": c.get("constructorId"),
+                                    "url": c.get("url"),
+                                    "name": c.get("name"),
+                                    "nationality": c.get("nationality"),
+                                }
+                            )
+
+                        driver_standings.append(
+                            {
+                                "position": safe_int(ds.get("position")),
+                                "positionText": ds.get("positionText"),
+                                "points": safe_float(ds.get("points")),
+                                "wins": safe_int(ds.get("wins")),
+                                "driverId": driver.get("driverId"),
+                                "driverNumber": safe_int(driver.get("permanentNumber")),
+                                "driverCode": driver.get("code"),
+                                "driverUrl": driver.get("url"),
+                                "givenName": driver.get("givenName"),
+                                "familyName": driver.get("familyName"),
+                                "dateOfBirth": safe_str(driver.get("dateOfBirth")),
+                                "driverNationality": driver.get("nationality"),
+                                "constructors": constructor_list,
+                            }
+                        )
+                    round_data["driverStandings"] = driver_standings  # type: ignore[assignment]
+                except Exception as e:
+                    logger.error(f"Error processing driver standings for {year} round {round}: {e}")
+                    logger.error("Driver data:", driver_data)
+
+            # Merge with existing data or create new round
+            if round_key in year_data:
+                year_data[round_key].update(round_data)
+            else:
+                year_data[round_key] = round_data
+
+        # Write year-specific file
+        with year_out_path.open("w", encoding="utf-8") as f:
+            json.dump(year_data, f, ensure_ascii=False, indent=2)
+
+        logger.info(f"Completed year {year} - saved to {year_out_path}")
+
+    logger.info("All years processed!")
+
+
+def read_jolpica_cache(year: int, round_number: int | None = None) -> dict[str, Any]:
+    """
+    Read data from Jolpica cache JSON files.
+
+    Args:
+    - year: The year to read data for
+    - round_number: Optional round number to read specific round data.
+                    If None, returns all rounds for the year.
+
+    Returns:
+    -  dict: The cached data for the specified year/round, or empty dict if not found.
+    """
+
+    base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
+    file_name_prefix = "data"
+    year_file_path = base_path / f"{file_name_prefix}_{year}.json"
+
+    if not year_file_path.exists():
+        logger.warning(f"No Jolpica cache file found for year {year}")
+        return {}
+
+    try:
+        with year_file_path.open("r", encoding="utf-8") as f:
+            year_data = json.load(f)
+
+        if round_number is not None:
+            round_key = str(round_number)
+            if round_key in year_data:
+                return cast(dict[str, Any], year_data[round_key])
+            else:
+                logger.warning(f"No data found for year {year}, round {round_number}")
+                return {}
+
+        return cast(dict[str, Any], year_data)
+
+    except Exception as e:
+        logger.error(f"Error reading Jolpica cache for year {year}: {e}")
+        return {}
+
+
+def get_jolpica_circuit_data(year: int, round_number: int) -> dict[str, Any]:
+    """
+    Get circuit data from Jolpica cache for a specific year and round.
+
+    Args:
+    - year: The year to get circuit data for
+    - round_number: The round number to get circuit data for
+
+    Returns:
+    - dict: Circuit data or empty dict if not found
+    """
+
+    round_data = read_jolpica_cache(year, round_number)
+    circuit = round_data.get("circuit", {})
+    return cast(dict[str, Any], circuit)
+
+
+def get_jolpica_driver_standings(year: int, round_number: int) -> list[dict[str, Any]]:
+    """
+    Get driver standings from Jolpica cache for a specific year and round.
+
+    Args:
+    - year: The year to get driver standings for
+    - round_number: The round number to get driver standings for
+
+    Returns:
+    - list: List of driver standings or empty list if not found
+    """
+
+    round_data = read_jolpica_cache(year, round_number)
+    standings = round_data.get("driverStandings", [])
+    return cast(list[dict[str, Any]], standings)
+
+
+def get_jolpica_constructor_standings(year: int, round_number: int) -> list[dict[str, Any]]:
+    """
+    Get constructor standings from Jolpica cache for a specific year and round.
+
+    Args:
+    - year: The year to get constructor standings for
+    - round_number: The round number to get constructor standings for
+
+    Returns:
+    - list: List of constructor standings or empty list if not found
+    """
+
+    round_data = read_jolpica_cache(year, round_number)
+    standings = round_data.get("constructorStandings", [])
+    return cast(list[dict[str, Any]], standings)
 
 
 # endregion fastf1

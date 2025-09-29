@@ -154,6 +154,7 @@ def disable_buttons():
     ingest_weekends_button.set_enabled(False)
     ingest_seasons_button.set_enabled(False)
     ingest_event_schedule_button.set_enabled(False)
+    custom_jolpica_cache_button.set_enabled(False)
     db_clear_button.set_enabled(False)
     db_prepare_button.set_enabled(False)
     drop_telemetry_indexes_button.set_enabled(False)
@@ -172,6 +173,7 @@ def enable_buttons():
     ingest_weekends_button.set_enabled(True)
     ingest_seasons_button.set_enabled(True)
     ingest_event_schedule_button.set_enabled(True)
+    custom_jolpica_cache_button.set_enabled(True)
     db_clear_button.set_enabled(True)
     db_prepare_button.set_enabled(True)
     drop_telemetry_indexes_button.set_enabled(True)
@@ -279,6 +281,51 @@ async def export_hasura_metadata():
             ui.notify("Failed to export Hasura metadata.", type="negative")
 
     enable_buttons()
+
+
+async def custom_jolpica_cache():
+    """
+    Generates custom Jolpica cache.
+    """
+
+    from app.utils.utils import custom_jolpica_cache
+
+    all_years = custom_jolpica_all_years_checkbox.value
+    if all_years:
+        custom_jolpica_spinner.set_visibility(True)
+        disable_buttons()
+
+        years = list(range(MIN_YEAR, MAX_YEAR + 1))
+        try:
+            await asyncio.to_thread(custom_jolpica_cache, years)
+            ui.notify("Custom Jolpica cache generation successful.", type="positive")
+        except Exception as e:
+            ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
+    else:
+        if custom_jolpica_years.validate() and custom_jolpica_years.value:
+            custom_jolpica_spinner.set_visibility(True)
+            disable_buttons()
+
+            years = []
+            input_value = custom_jolpica_years.value
+
+            if "-" in input_value:
+                start_year, end_year = map(int, input_value.split("-"))
+                years = list(range(start_year, end_year + 1))
+            else:
+                years = [int(num) for num in input_value.split(",") if num]
+
+            unique_years = list(set(years))
+            try:
+                await asyncio.to_thread(custom_jolpica_cache, unique_years)
+                ui.notify("Custom Jolpica cache generation successful.", type="positive")
+            except Exception as e:
+                ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
+        else:
+            return
+
+    enable_buttons()
+    custom_jolpica_spinner.set_visibility(False)
 
 
 async def drop_telemetry_indexes():
@@ -775,6 +822,24 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ingest_event_schedule_spinner = ui.spinner(size="sm").props("color=primary")
             ingest_event_schedule_spinner.set_visibility(False)
             event_schedule_years = (
+                ui.input(
+                    label="Years",
+                    validation=validate_years_input,
+                    placeholder="2020,2023 or 2020-2023",
+                )
+                .props("clearable")
+                .classes("grow")
+            )
+        ui.separator()
+        # Custom Jolpica Cache
+        ui.label("Custom Jolpica Cache").classes("text-lg font-semibold")
+        with ui.row().classes("justify-left w-full"):
+            custom_jolpica_all_years_checkbox = ui.checkbox("all years (-a)")
+        with ui.row().classes("items-center w-full"):
+            custom_jolpica_cache_button = ui.button("generate-custom-jolpica-cache", on_click=custom_jolpica_cache)
+            custom_jolpica_spinner = ui.spinner(size="sm").props("color=primary")
+            custom_jolpica_spinner.set_visibility(False)
+            custom_jolpica_years = (
                 ui.input(
                     label="Years",
                     validation=validate_years_input,

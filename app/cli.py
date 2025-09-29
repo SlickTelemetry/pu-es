@@ -7,7 +7,6 @@ from app import __version__
 from app.main import main as app_main
 from app.utils.constants import (
     DEFAULT_LOG_LEVEL,
-    FASTF1_CACHE_DIR,
     MAX_GPS,
     MAX_SESSIONS,
     MAX_YEAR,
@@ -18,7 +17,7 @@ from app.utils.constants import (
 )
 from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.logging_config import configure_logging
-from app.utils.utils import delete_directory, delete_fastf1_cache
+from app.utils.utils import delete_fastf1_cache
 
 
 def _parse_list_and_range_input(
@@ -546,6 +545,44 @@ def export_hasura_metadata(
     result = typer.confirm("Are you sure you want to export the Hasura metadata?", abort=True)
     if result:
         db_export_hasura_metadata()
+
+
+@cli.command(rich_help_panel="Utils and Configs", no_args_is_help=True)
+def custom_jolpica_cache(
+    years_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years",
+            "-i",
+            help="Space-separated list of years of season (e.g., '2020 2021')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    years_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years-range",
+            "-r",
+            help="Range of years of season (e.g., '2020-2022')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    all_years: Annotated[bool, typer.Option("--all", "-a", help="Populate all years")] = False,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Generate custom Jolpica cache for the given years."""
+
+    _apply_log_level(log_level)
+
+    years_to_process = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
+
+    from app.utils.utils import custom_jolpica_cache
+
+    result = typer.confirm("Are you sure you want to generate the custom Jolpica cache?", abort=True)
+    if result:
+        custom_jolpica_cache(years_to_process)
 
 
 if __name__ == "__main__":
