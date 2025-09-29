@@ -1,3 +1,9 @@
+## 0.19.10 (2025-09-29)
+
+### Fix
+
+- **docker**: mount missing fastf1 cache volume
+
 ## 0.19.9 (2025-09-11)
 
 ### Refactor
