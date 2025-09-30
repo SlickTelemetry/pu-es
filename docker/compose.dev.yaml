@@ -367,10 +367,12 @@ services:
       POSTGRES_BACKEND_SCHEMA: public
       LOGFLARE_FEATURE_FLAG_OVERRIDE: multibackend=true
 
-  # Separate Postgres database for Logflare
+  # Separate Postgres database for Logflare with pg_cron extension
   analytics-db:
     container_name: supabase-analytics-db
-    image: postgres:15-alpine
+    build:
+      context: .
+      dockerfile: analytics-db.Dockerfile
     volumes:
       - ./volumes/analytics-db/data:/var/lib/postgresql/data:Z
       - ./volumes/analytics-db/init:/docker-entrypoint-initdb.d:Z
@@ -407,6 +409,10 @@ services:
         "max_wal_senders=10",
         "-c",
         "max_replication_slots=10",
+        "-c",
+        "shared_preload_libraries=pg_cron",
+        "-c",
+        "cron.database_name=logflare"
       ]
 
   db:
