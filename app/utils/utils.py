@@ -723,14 +723,30 @@ def delete_fastf1_cache() -> bool:
         return False
 
 
-def custom_jolpica_cache(years: list[int] = []):
+def custom_jolpica_cache(years: list[int] = [], rounds: list[int] | None = None):
+    """
+    Generate custom Jolpica cache for the given years and optionally specific rounds.
+
+    Args:
+        years: List of years to process
+        rounds: Optional list of rounds to process. Only used when exactly one year is provided.
+                If 2+ years are provided, rounds are ignored.
+    """
     # FastF1 options
     fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
     ergast = Ergast(result_type="raw", auto_cast=True)
 
-    # years = range(2018, 2018 + 1)
     base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
     file_name_prefix = "data"
+
+    # Validate input parameters
+    if len(years) == 0:
+        logger.error("No years provided")
+        return
+
+    if len(years) > 1 and rounds is not None:
+        logger.warning("Multiple years provided, ignoring rounds parameter")
+        rounds = None
 
     for year in years:
         logger.info(f"Processing year {year}...")
@@ -755,8 +771,28 @@ def custom_jolpica_cache(years: list[int] = []):
         # Get schedule for this year
         schedule = fastf1.get_event_schedule(year=year, include_testing=False)
 
+        # Filter rounds if specific rounds are requested
+        rounds_to_process = []
+        if rounds is not None and len(years) == 1:
+            # Validate rounds for the specific year
+            valid_rounds = []
+            for round_num in rounds:
+                if check_round_validity(year, round_num):
+                    valid_rounds.append(round_num)
+                else:
+                    logger.warning(f"Invalid round {round_num} for year {year}, skipping")
+            rounds_to_process = valid_rounds
+        else:
+            # Process all rounds for the year
+            rounds_to_process = [int(row["RoundNumber"]) for _, row in schedule.iterrows()]
+
         for _, row in schedule.iterrows():
             round = int(row["RoundNumber"])
+
+            # Skip this round if we're filtering by specific rounds
+            if rounds is not None and len(years) == 1 and round not in rounds_to_process:
+                continue
+
             round_key = str(round)
 
             # Fetch circuit, constructor standings and driver standings for this round

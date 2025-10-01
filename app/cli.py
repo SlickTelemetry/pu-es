@@ -568,21 +568,56 @@ def custom_jolpica_cache(
         ),
     ] = None,
     all_years: Annotated[bool, typer.Option("--all", "-a", help="Populate all years")] = False,
+    rounds_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--rounds",
+            "-ii",
+            help="Space-separated list of rounds (e.g., '1 2 3'). Only valid when exactly one year is provided.",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    rounds_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--rounds-range",
+            "-rr",
+            help="Range of rounds (e.g., '1-5'). Only valid when exactly one year is provided.",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
     log_level: Annotated[
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
 ):
-    """Generate custom Jolpica cache for the given years."""
+    """Generate custom Jolpica cache for the given years and optionally specific rounds."""
 
     _apply_log_level(log_level)
 
     years_to_process = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
 
+    # Validate rounds input
+    rounds_to_process = None
+    if rounds_list_str or rounds_range:
+        if len(years_to_process) > 1:
+            raise typer.BadParameter("Cannot specify rounds when multiple years are provided.")
+        if rounds_list_str and rounds_range:
+            raise typer.BadParameter("Cannot provide both --rounds and --rounds-range.")
+        if not rounds_list_str and not rounds_range:
+            raise typer.BadParameter("Internal error: No rounds input provided to helper.")
+
+        if rounds_range:
+            rounds_to_process = _parse_list_and_range_input(None, rounds_range, "Round", MIN_GPS, MAX_GPS)
+        elif rounds_list_str:
+            # Handle both comma and space separation for rounds
+            rounds_list_str = rounds_list_str.replace(",", " ")
+            rounds_to_process = _parse_list_and_range_input(rounds_list_str, None, "Round", MIN_GPS, MAX_GPS)
+
     from app.utils.utils import custom_jolpica_cache
 
     result = typer.confirm("Are you sure you want to generate the custom Jolpica cache?", abort=True)
     if result:
-        custom_jolpica_cache(years_to_process)
+        custom_jolpica_cache(years_to_process, rounds_to_process)
 
 
 if __name__ == "__main__":

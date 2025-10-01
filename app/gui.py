@@ -297,7 +297,7 @@ async def custom_jolpica_cache():
 
         years = list(range(MIN_YEAR, MAX_YEAR + 1))
         try:
-            await asyncio.to_thread(custom_jolpica_cache, years)
+            await asyncio.to_thread(custom_jolpica_cache, years, None)
             ui.notify("Custom Jolpica cache generation successful.", type="positive")
         except Exception as e:
             ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
@@ -316,8 +316,26 @@ async def custom_jolpica_cache():
                 years = [int(num) for num in input_value.split(",") if num]
 
             unique_years = list(set(years))
+
+            # Process rounds if provided and only one year
+            rounds = None
+            if len(unique_years) == 1 and custom_jolpica_rounds.value:
+                if custom_jolpica_rounds.validate():
+                    rounds_input = custom_jolpica_rounds.value
+                    if "-" in rounds_input:
+                        start_round, end_round = map(int, rounds_input.split("-"))
+                        rounds = list(range(start_round, end_round + 1))
+                    else:
+                        rounds = [int(num) for num in rounds_input.split(",") if num]
+                    rounds = list(set(rounds))
+                else:
+                    ui.notify("Invalid rounds format.", type="negative")
+                    enable_buttons()
+                    custom_jolpica_spinner.set_visibility(False)
+                    return
+
             try:
-                await asyncio.to_thread(custom_jolpica_cache, unique_years)
+                await asyncio.to_thread(custom_jolpica_cache, unique_years, rounds)
                 ui.notify("Custom Jolpica cache generation successful.", type="positive")
             except Exception as e:
                 ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
@@ -655,6 +673,41 @@ def validate_sessions_input(value: str | None) -> str | None:
     return None
 
 
+def validate_rounds_input(value: str | None) -> str | None:
+    """
+    Validates a comma-separated string of integer rounds.
+
+    Args:
+    - value: The input string to validate.
+
+    Returns:
+    - An error message string if validation fails, otherwise None.
+    """
+
+    if value is None or value == "":
+        return None
+
+    if not re.fullmatch(r"^((?:\d+)(?:,\d+)*|(?:\d+)-(?:\d+))?$", value):
+        return "Invalid format: only comma-separated integers or an integer range (e.g., 1,3,4 or 1-5) allowed."
+
+    rounds = []
+    if "-" in value:
+        start_round, end_round = map(int, value.split("-"))
+        if not (MIN_GPS <= start_round <= MAX_GPS) or not (MIN_GPS <= end_round <= MAX_GPS):
+            return f"Rounds in range must be between {MIN_GPS} and {MAX_GPS} inclusive."
+        if start_round > end_round:
+            return "Start round cannot be greater than end round."
+        rounds = list(range(start_round, end_round + 1))
+    else:
+        rounds = [int(round_num) for round_num in value.split(",") if round_num]
+
+    for round_num in rounds:
+        if not (MIN_GPS <= round_num <= MAX_GPS):
+            return f"Rounds must be between {MIN_GPS} and {MAX_GPS} inclusive."
+
+    return None
+
+
 def ingest_db_size():
     """
     Ingests the database size and updates the UI label.
@@ -844,6 +897,16 @@ with ui.row().classes("w-full flex flex-nowrap"):
                     label="Years",
                     validation=validate_years_input,
                     placeholder="2020,2023 or 2020-2023",
+                )
+                .props("clearable")
+                .classes("grow")
+            )
+        with ui.row().classes("items-center w-full"):
+            custom_jolpica_rounds = (
+                ui.input(
+                    label="Rounds (only when single year)",
+                    validation=validate_rounds_input,
+                    placeholder="1,3,4 or 1-5",
                 )
                 .props("clearable")
                 .classes("grow")
