@@ -1,3 +1,9 @@
+## 0.20.0 (2025-10-01)
+
+### Feat
+
+- populate and use custom jolpica cache
+
 ## 0.19.10 (2025-09-29)
 
 ### Fix
