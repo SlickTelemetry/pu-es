@@ -386,7 +386,9 @@ CREATE TABLE "schedule" (
   "session5" TEXT,
   "session5_date" TEXT,
   "session5_date_utc" TEXT,
-  "f1_api_support" BOOLEAN
+  "f1_api_support" BOOLEAN,
+  "latitude" NUMERIC,
+  "longitude" NUMERIC
 );
 ALTER TABLE "schedule" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "schedule" ADD FOREIGN KEY ("event_format") REFERENCES "event_format_choices" ("value");

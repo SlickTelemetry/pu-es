@@ -6,7 +6,7 @@ import unicodedata
 from datetime import timezone
 from io import StringIO
 from pathlib import Path
-from typing import Any, Union, cast
+from typing import Any, Optional, Union, cast
 
 import fastf1
 import pandas as pd
@@ -280,12 +280,12 @@ def db_prepare() -> bool:
         return False
 
 
-def db_size() -> str | None:
+def db_size() -> Optional[str]:
     """
     Return database size as a human-readable string.
 
     Returns:
-    - str: Size of db (e.g., '42 MB') | None if an error occurs.
+    - Optional[str]: Size of db (e.g., '42 MB') or None if an error occurs.
     """
 
     conn = DatabaseConnection.get_connection()
@@ -723,7 +723,7 @@ def delete_fastf1_cache() -> bool:
         return False
 
 
-def custom_jolpica_cache(years: list[int] = [], rounds: list[int] | None = None):
+def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = None):
     """
     Generate custom Jolpica cache for the given years and optionally specific rounds.
 
@@ -897,7 +897,7 @@ def custom_jolpica_cache(years: list[int] = [], rounds: list[int] | None = None)
     logger.info("All years processed!")
 
 
-def read_jolpica_cache(year: int, round_number: int | None = None) -> dict[str, Any]:
+def read_jolpica_cache(year: int, round_number: Optional[int] = None) -> dict[str, Any]:
     """
     Read data from Jolpica cache JSON files.
 
