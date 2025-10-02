@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from typing import List
 
 # Ensures that environment variables are loaded from a .env file if not in a Docker environment
 if not os.getenv("DOCKER_ENV"):
@@ -48,3 +49,48 @@ TRACK_STATUS_TABLE = "track_status"
 DRIVER_STANDINGS_TABLE = "driver_standings"
 CONSTRUCTOR_STANDINGS_TABLE = "constructor_standings"
 SCHEDULE_TABLE = "schedule"
+FIA_DOCUMENTS_TABLE = "fia_documents"
+
+# FIA Documents
+FIA_DOCS_USER_AGENTS: List[str] = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",  # noqa: E501
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:123.0) Gecko/20100101 Firefox/123.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",  # noqa: E501
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
+]
+
+FIA_DOCS_URLS = [
+    {
+        "year": 2025,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2025-2071",
+    },
+    {
+        "year": 2024,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2024-2043",
+    },
+    {
+        "year": 2023,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2023-2042",
+    },
+    {
+        "year": 2022,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2022-2005",
+    },
+    {
+        "year": 2021,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2021-1108",
+    },
+    {
+        "year": 2020,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2020-1059",
+    },
+    {
+        "year": 2019,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2019-971",
+    },
+]
+
+FIA_DOCS_POLL_INTERVAL = 300  # seconds
+FIA_DOCS_JSON_OUTPUT_DIR = "app/assets/fia_docs_json"
+FIA_DOCS_OUTPUT_DIR = "fia_docs"

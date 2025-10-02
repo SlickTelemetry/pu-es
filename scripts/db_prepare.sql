@@ -398,6 +398,21 @@ ALTER TABLE "schedule" ADD FOREIGN KEY ("session3") REFERENCES "session_name_cho
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session4") REFERENCES "session_name_choices" ("value");
 ALTER TABLE "schedule" ADD FOREIGN KEY ("session5") REFERENCES "session_name_choices" ("value");
 
+-- FIA Documents Table
+CREATE TABLE "fia_documents" (
+  "id" TEXT PRIMARY KEY,
+  "title" TEXT NOT NULL,
+  "url" TEXT,
+  "publish_time" TIMESTAMP WITH TIME ZONE,
+  "event_name" TEXT,
+  "year" INTEGER NOT NULL,
+  "file_path" TEXT,
+  "downloaded" BOOLEAN DEFAULT FALSE,
+  "created_at" TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+ALTER TABLE "fia_documents" ENABLE ROW LEVEL SECURITY;
+
 -- Disable the "pg_graphql" extension
 DROP extension IF EXISTS pg_graphql;
 
@@ -430,3 +445,9 @@ CREATE INDEX idx_sessions_event_id ON sessions (event_id);
 
 -- Events (for year/location lookups)
 CREATE INDEX idx_events_year_location ON events (year, location);
+
+-- FIA Documents (for document lookups)
+CREATE INDEX idx_fia_documents_year ON fia_documents (year);
+CREATE INDEX idx_fia_documents_event_name ON fia_documents (event_name);
+CREATE INDEX idx_fia_documents_publish_time ON fia_documents (publish_time);
+CREATE INDEX idx_fia_documents_year_event ON fia_documents (year, event_name);

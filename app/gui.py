@@ -11,6 +11,7 @@ from app.main import main as app_main
 from app.utils.constants import (
     DB_SIZE_COUNT_DOWN_SECONDS,
     DEFAULT_LOG_LEVEL,
+    FIA_DOCS_POLL_INTERVAL,
     MAX_GPS,
     MAX_SESSIONS,
     MAX_YEAR,
@@ -19,12 +20,22 @@ from app.utils.constants import (
     MIN_YEAR,
     VALID_LOG_LEVELS,
 )
+from app.utils.fia_docs.main import (
+    download_fia_documents,
+    ingest_fia_documents_to_db,
+    poll_latest_fia_documents,
+    scrape_fia_documents,
+)
 from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.logging_config import configure_logging
 from app.utils.utils import show_confirmation_dialog
 
 # Store logs in a list for download
 log_storage = []
+
+# Store the polling task for cancellation
+fia_polling_task = None
+fia_polling_active = False
 
 
 @dataclass
@@ -135,6 +146,18 @@ class LoggingConfig:
 logging_config = LoggingConfig()
 
 
+@binding.bindable_dataclass
+class FiaDocs:
+    """
+    A class that can be used to store the FIA docs configuration.
+    """
+
+    selected_year: int = MAX_YEAR
+
+
+fia_docs_obj = FiaDocs()
+
+
 def update_log_level(*_):
     """
     Updates the log level.
@@ -162,6 +185,11 @@ def disable_buttons():
     clear_fastf1_cache_button.set_enabled(False)
     setup_hasura_button.set_enabled(False)
     export_hasura_metadata_button.set_enabled(False)
+    fia_scrape_button.set_enabled(False)
+    fia_download_button.set_enabled(False)
+    fia_ingest_button.set_enabled(False)
+    fia_poll_button.set_enabled(False)
+    fia_stop_poll_button.set_enabled(False)
 
 
 def enable_buttons():
@@ -181,6 +209,11 @@ def enable_buttons():
     clear_fastf1_cache_button.set_enabled(True)
     setup_hasura_button.set_enabled(True)
     export_hasura_metadata_button.set_enabled(True)
+    fia_scrape_button.set_enabled(True)
+    fia_download_button.set_enabled(True)
+    fia_ingest_button.set_enabled(True)
+    fia_poll_button.set_enabled(True)
+    fia_stop_poll_button.set_enabled(False)  # Only enable when polling is active
 
 
 async def db_clean():
@@ -563,8 +596,194 @@ async def ingest_seasons():
         else:
             ui.notify("Failed to ingest seasons.", type="negative")
 
+    enable_buttons()
+    ingest_seasons_spinner.set_visibility(False)
+
+
+async def fia_scrape():
+    """
+    Scrapes FIA documents for the specified years.
+    """
+
+    if fia_scrape_years.validate() and fia_scrape_years.value:
+        fia_scrape_spinner.set_visibility(True)
+        disable_buttons()
+
+        years = []
+        input_value = fia_scrape_years.value
+
+        if "-" in input_value:
+            start_year, end_year = map(int, input_value.split("-"))
+            years = list(range(start_year, end_year + 1))
+        else:
+            years = [int(num) for num in input_value.split(",") if num]
+
+        unique_years = list(set(years))
+
+        try:
+            await asyncio.to_thread(scrape_fia_documents, unique_years)
+            ui.notify("FIA documents scraping successful.", type="positive")
+        except Exception as e:
+            ui.notify(f"Failed to scrape FIA documents: {str(e)}", type="negative")
+
         enable_buttons()
-        ingest_seasons_spinner.set_visibility(False)
+        fia_scrape_spinner.set_visibility(False)
+
+
+async def fia_download():
+    """
+    Downloads FIA documents from JSON cache for the specified years.
+    """
+
+    if fia_download_years.validate() and fia_download_years.value:
+        fia_download_spinner.set_visibility(True)
+        disable_buttons()
+
+        years = []
+        input_value = fia_download_years.value
+
+        if "-" in input_value:
+            start_year, end_year = map(int, input_value.split("-"))
+            years = list(range(start_year, end_year + 1))
+        else:
+            years = [int(num) for num in input_value.split(",") if num]
+
+        unique_years = list(set(years))
+
+        try:
+            await asyncio.to_thread(download_fia_documents, unique_years)
+            ui.notify("FIA documents download successful.", type="positive")
+        except Exception as e:
+            ui.notify(f"Failed to download FIA documents: {str(e)}", type="negative")
+
+        enable_buttons()
+        fia_download_spinner.set_visibility(False)
+
+
+async def fia_ingest():
+    """
+    Ingests FIA documents from JSON cache into the database.
+    """
+
+    if fia_ingest_years.validate() and fia_ingest_years.value:
+        fia_ingest_spinner.set_visibility(True)
+        disable_buttons()
+
+        years = []
+        input_value = fia_ingest_years.value
+
+        if "-" in input_value:
+            start_year, end_year = map(int, input_value.split("-"))
+            years = list(range(start_year, end_year + 1))
+        else:
+            years = [int(num) for num in input_value.split(",") if num]
+
+        unique_years = list(set(years))
+
+        try:
+            await asyncio.to_thread(ingest_fia_documents_to_db, unique_years)
+            ui.notify("FIA documents ingestion successful.", type="positive")
+        except Exception as e:
+            ui.notify(f"Failed to ingest FIA documents: {str(e)}", type="negative")
+
+        enable_buttons()
+        fia_ingest_spinner.set_visibility(False)
+
+
+async def fia_poll():
+    """
+    Starts polling for the latest FIA documents for the current year.
+    """
+
+    global fia_polling_task, fia_polling_active
+
+    if fia_polling_active:
+        ui.notify("FIA polling is already running.", type="warning")
+        return
+
+    ui.notify("Starting FIA polling...", type="info")
+
+    disable_buttons()
+
+    result = await show_confirmation_dialog(
+        message="Start polling for FIA documents? This will run continuously.",
+        yes_text="Yes",
+        no_text="No",
+        yes_color="primary",
+    )
+    if result:
+        try:
+            # Start the polling task
+            fia_polling_task = asyncio.create_task(fia_poll_gui_compatible())
+            fia_polling_active = True
+            # Update UI state directly from main thread
+            fia_poll_button.set_enabled(False)
+            fia_stop_poll_button.set_enabled(True)
+            ui.notify("FIA polling started successfully.", type="positive")
+        except Exception as e:
+            ui.notify(f"Failed to start FIA documents polling: {str(e)}", type="negative")
+            fia_polling_active = False
+
+    # Re-enable buttons but preserve polling button states
+    enable_buttons()
+    if fia_polling_active:
+        fia_poll_button.set_enabled(False)
+        fia_stop_poll_button.set_enabled(True)
+
+
+async def fia_stop_poll():
+    """
+    Stops the FIA documents polling.
+    """
+
+    global fia_polling_task, fia_polling_active
+
+    if fia_polling_active and fia_polling_task is not None:
+        fia_polling_task.cancel()
+        try:
+            await fia_polling_task
+        except asyncio.CancelledError:
+            pass
+        fia_polling_task = None
+        fia_polling_active = False
+        # Update UI directly from main thread
+        fia_poll_button.set_enabled(True)
+        fia_stop_poll_button.set_enabled(False)
+        ui.notify("FIA polling stopped.", type="info")
+    else:
+        ui.notify("No active FIA polling to stop.", type="warning")
+
+
+async def fia_poll_gui_compatible():
+    """
+    GUI-compatible version of FIA polling that doesn't use signal handlers.
+    """
+
+    global fia_polling_active
+
+    try:
+        # First poll immediately
+        await asyncio.to_thread(poll_latest_fia_documents)
+
+        # Then continue with regular polling
+        while fia_polling_active:
+            logger.info(f"FIA polling: Waiting {FIA_DOCS_POLL_INTERVAL} seconds...")
+            await asyncio.sleep(FIA_DOCS_POLL_INTERVAL)
+
+            if fia_polling_active:  # Check again after sleep
+                logger.debug("FIA polling: Starting next poll...")
+                await asyncio.to_thread(poll_latest_fia_documents)
+                logger.debug("FIA polling: Poll completed")
+
+    except asyncio.CancelledError:
+        logger.info("FIA polling: Polling interrupted.")
+        pass  # Expected when stopping
+    except Exception as e:
+        # Log error but don't use ui.notify from background task
+        logger.error(f"FIA polling error: {e}")
+    finally:
+        fia_polling_active = False
+        # Don't try to update UI from background task - let the stop function handle it
 
 
 def validate_years_input(value: str | None) -> str | None:
@@ -883,6 +1102,26 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 .props("clearable")
                 .classes("grow")
             )
+    ui.separator().props("vertical")
+    with ui.column().classes("flex-1 min-w-0 max-w-1/2"):
+        # Destructive Operations
+        with ui.row().classes("justify-center w-full"):
+            ui.label("Destructive Operations!").classes("text-lg font-semibold text-red-500")
+        with ui.row().classes("justify-center w-full"):
+            db_clear_button = ui.button("db clean", color="red", on_click=db_clean)
+            db_prepare_button = ui.button("db prepare", color="red", on_click=db_prepare)
+            drop_telemetry_indexes_button = ui.button(
+                "drop telemetry indexes", color="red", on_click=drop_telemetry_indexes
+            )
+            create_telemetry_indexes_button = ui.button(
+                "create telemetry indexes", color="red", on_click=create_telemetry_indexes
+            )
+        with ui.row().classes("justify-center w-full"):
+            clear_fastf1_cache_button = ui.button("clear fastf1 cache", color="red", on_click=clear_fastf1_cache)
+            setup_hasura_button = ui.button("setup hasura", color="red", on_click=setup_hasura)
+            export_hasura_metadata_button = ui.button(
+                "export hasura metadata", color="red", on_click=export_hasura_metadata
+            )
         ui.separator()
         # Custom Jolpica Cache
         ui.label("Custom Jolpica Cache").classes("text-lg font-semibold")
@@ -912,45 +1151,70 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 .classes("grow")
             )
         ui.separator()
-    ui.separator().props("vertical")
-    with ui.column().classes("flex-1 min-w-0 max-w-1/2"):
-        # Destructive Operations
-        with ui.row().classes("justify-center w-full"):
-            ui.label("Destructive Operations!").classes("text-lg font-semibold text-red-500")
-        with ui.row().classes("justify-center w-full"):
-            db_clear_button = ui.button("db clean", color="red", on_click=db_clean)
-            db_prepare_button = ui.button("db prepare", color="red", on_click=db_prepare)
-            drop_telemetry_indexes_button = ui.button(
-                "drop telemetry indexes", color="red", on_click=drop_telemetry_indexes
-            )
-            create_telemetry_indexes_button = ui.button(
-                "create telemetry indexes", color="red", on_click=create_telemetry_indexes
-            )
-        with ui.row().classes("justify-center w-full"):
-            clear_fastf1_cache_button = ui.button("clear fastf1 cache", color="red", on_click=clear_fastf1_cache)
-            setup_hasura_button = ui.button("setup hasura", color="red", on_click=setup_hasura)
-            export_hasura_metadata_button = ui.button(
-                "export hasura metadata", color="red", on_click=export_hasura_metadata
-            )
-        ui.separator()
-        # Logs
+        # FIA Documents
+        ui.label("FIA Documents").classes("text-lg font-semibold")
         with ui.row().classes("items-center w-full"):
-            ui.button("Ingest DB Size", on_click=lambda: [ingest_db_size(), reset_countdown()]).classes(
-                "rounded"
-            ).props("color=primary")
-            ui.label("DB Size: ").classes("font-mono")
-            db_size_label = ui.label("").classes("font-mono")
-            ui.timer(1.0, countdown_tick)
+            fia_scrape_button = ui.button("Scrape FIA Documents", on_click=fia_scrape)
+            fia_scrape_spinner = ui.spinner(size="sm").props("color=primary")
+            fia_scrape_spinner.set_visibility(False)
+            fia_scrape_years = (
+                ui.input(
+                    label="Years",
+                    validation=validate_years_input,
+                    placeholder="2020,2023 or 2020-2023",
+                )
+                .props("clearable")
+                .classes("grow")
+            )
+        with ui.row().classes("items-center w-full"):
+            fia_download_button = ui.button("Download FIA Documents", on_click=fia_download)
+            fia_download_spinner = ui.spinner(size="sm").props("color=primary")
+            fia_download_spinner.set_visibility(False)
+            fia_download_years = (
+                ui.input(
+                    label="Years",
+                    validation=validate_years_input,
+                    placeholder="2020,2023 or 2020-2023",
+                )
+                .props("clearable")
+                .classes("grow")
+            )
+        with ui.row().classes("items-center w-full"):
+            fia_ingest_button = ui.button("Ingest FIA Documents", on_click=fia_ingest)
+            fia_ingest_spinner = ui.spinner(size="sm").props("color=primary")
+            fia_ingest_spinner.set_visibility(False)
+            fia_ingest_years = (
+                ui.input(
+                    label="Years",
+                    validation=validate_years_input,
+                    placeholder="2020,2023 or 2020-2023",
+                )
+                .props("clearable")
+                .classes("grow")
+            )
+        with ui.row().classes("items-center w-full"):
+            fia_poll_button = ui.button("Start FIA Polling", on_click=fia_poll)
+            fia_stop_poll_button = ui.button("Stop FIA Polling", on_click=fia_stop_poll, color="red")
+            fia_stop_poll_button.set_enabled(False)  # Initially disabled
+ui.separator()
+# Logs
+with ui.row().classes("items-center w-full"):
+    ui.button("Ingest DB Size", on_click=lambda: [ingest_db_size(), reset_countdown()]).classes("rounded").props(
+        "color=primary"
+    )
+    ui.label("DB Size: ").classes("font-mono")
+    db_size_label = ui.label("").classes("font-mono")
+    ui.timer(1.0, countdown_tick)
 
-            ui.label("Logs").classes("ml-auto")
-            clear_logs_button = ui.button(icon="delete", color="red").classes("rounded")
-            download_logs_button = ui.button(
-                icon="download_for_offline",
-                color="primary",
-                on_click=lambda: ui.download.content("\n".join(log_storage), "logs.txt"),
-            ).classes("rounded")
-        with ui.column().classes("w-full"):
-            log_element = ui.log().classes("w-full h-96 border overflow-auto")
+    ui.label("Logs").classes("ml-auto")
+    clear_logs_button = ui.button(icon="delete", color="red").classes("rounded")
+    download_logs_button = ui.button(
+        icon="download_for_offline",
+        color="primary",
+        on_click=lambda: ui.download.content("\n".join(log_storage), "logs.txt"),
+    ).classes("rounded")
+with ui.column().classes("w-full"):
+    log_element = ui.log().classes("w-full h-96 border overflow-auto")
 
 loguru_handler = LoguruHandler(log_element)
 

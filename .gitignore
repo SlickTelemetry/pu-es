@@ -173,3 +173,5 @@ fastf1-cache/
 
 .DS_Store
 letsencrypt/
+fia_docs/
+!app/utils/fia_docs/

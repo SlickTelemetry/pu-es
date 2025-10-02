@@ -15,6 +15,12 @@ from app.utils.constants import (
     MIN_YEAR,
     VALID_LOG_LEVELS,
 )
+from app.utils.fia_docs.main import (
+    download_fia_documents,
+    ingest_fia_documents_to_db,
+    scrape_fia_documents,
+    start_polling,
+)
 from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.logging_config import configure_logging
 from app.utils.utils import delete_fastf1_cache
@@ -92,8 +98,10 @@ cli = typer.Typer(
     rich_markup_mode="rich",
 )
 
+# region Data Ingestion
 
-@cli.command(no_args_is_help=True)
+
+@cli.command(rich_help_panel="Data Ingestion", no_args_is_help=True)
 def sessions(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gp: Annotated[
@@ -194,7 +202,7 @@ def sessions(
     )
 
 
-@cli.command(no_args_is_help=True)
+@cli.command(rich_help_panel="Data Ingestion", no_args_is_help=True)
 def weekends(
     year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
     gps_list_str: Annotated[
@@ -288,7 +296,7 @@ def weekends(
     )
 
 
-@cli.command(no_args_is_help=True)
+@cli.command(rich_help_panel="Data Ingestion", no_args_is_help=True)
 def seasons(
     years_list_str: Annotated[
         Optional[str],
@@ -381,7 +389,7 @@ def seasons(
     )
 
 
-@cli.command(no_args_is_help=True)
+@cli.command(rich_help_panel="Data Ingestion", no_args_is_help=True)
 def event_schedule(
     years_list_str: Annotated[
         Optional[str],
@@ -413,6 +421,11 @@ def event_schedule(
     years_to_insert = _validate_event_schedule_year_inputs(years_list_str, years_range, all_years)
 
     insert_event_schedule(years=years_to_insert, all=all_years)
+
+
+# endregion Data Ingestion
+
+# region Utils and Configs
 
 
 @cli.command(rich_help_panel="Utils and Configs")
@@ -519,7 +532,7 @@ def setup_hasura(
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
 ):
-    """Setup Hasura."""
+    """Setup Hasura from JSON file."""
 
     _apply_log_level(log_level)
 
@@ -536,7 +549,7 @@ def export_hasura_metadata(
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
 ):
-    """Export Hasura metadata in docker/hasura_metadata.json."""
+    """Export Hasura metadata to JSON file."""
 
     _apply_log_level(log_level)
 
@@ -618,6 +631,122 @@ def custom_jolpica_cache(
     result = typer.confirm("Are you sure you want to generate the custom Jolpica cache?", abort=True)
     if result:
         custom_jolpica_cache(years_to_process, rounds_to_process)
+
+
+# endregion Utils and Configs
+
+# region FIA Documents
+
+
+@cli.command(rich_help_panel="FIA Documents", no_args_is_help=True)
+def fia_scrape(
+    years_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years",
+            "-i",
+            help="Space-separated list of years to scrape (e.g., '2020 2021')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    years_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years-range",
+            "-r",
+            help="Range of years to scrape (e.g., '2020-2022')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Scrape FIA documents for the specified years and save to JSON cache."""
+
+    _apply_log_level(log_level)
+
+    years_to_scrape = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
+    scrape_fia_documents(years_to_scrape)
+
+
+@cli.command(rich_help_panel="FIA Documents", no_args_is_help=True)
+def fia_download(
+    years_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years",
+            "-i",
+            help="Space-separated list of years to download (e.g., '2020 2021')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    years_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years-range",
+            "-r",
+            help="Range of years to download (e.g., '2020-2022')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Download FIA documents from JSON cache for the specified years."""
+
+    _apply_log_level(log_level)
+
+    years_to_download = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
+    download_fia_documents(years_to_download)
+
+
+@cli.command(rich_help_panel="FIA Documents", no_args_is_help=True)
+def fia_ingest(
+    years_list_str: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years",
+            "-i",
+            help="Space-separated list of years to ingest (e.g., '2020 2021')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    years_range: Annotated[
+        Optional[str],
+        typer.Option(
+            "--years-range",
+            "-r",
+            help="Range of years to ingest (e.g., '2020-2022')",
+            rich_help_panel="Input Options",
+        ),
+    ] = None,
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Ingest FIA documents from JSON cache into the database."""
+
+    _apply_log_level(log_level)
+
+    years_to_ingest = _parse_list_and_range_input(years_list_str, years_range, "Year", MIN_YEAR, MAX_YEAR)
+    ingest_fia_documents_to_db(years_to_ingest)
+
+
+@cli.command(rich_help_panel="FIA Documents")
+def fia_poll(
+    log_level: Annotated[
+        str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Start polling for the latest FIA documents for the current year."""
+
+    _apply_log_level(log_level)
+    start_polling()
+
+
+# endregion FIA Documents
 
 
 if __name__ == "__main__":

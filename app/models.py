@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional, Tuple
 
 from pydantic import BaseModel, Field, Json
@@ -259,3 +260,19 @@ class Schedule(BaseModel):
     f1_api_support: bool
     latitude: Optional[float]
     longitude: Optional[float]
+
+
+# FIA Documents Models
+
+
+class FiaDocument(BaseModel):
+    id: str
+    title: str
+    url: Optional[str]
+    publish_time: Optional[datetime]
+    event_name: Optional[str]
+    year: int
+    file_path: Optional[str] = None
+    downloaded: bool = False
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None

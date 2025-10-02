@@ -1,5 +1,5 @@
 {
-  "resource_version": 3,
+  "resource_version": 6,
   "metadata": {
     "version": 3,
     "sources": [
@@ -416,6 +416,33 @@
                     "name",
                     "official_name",
                     "round_number"
+                  ],
+                  "filter": {},
+                  "allow_aggregations": true
+                },
+                "comment": ""
+              }
+            ]
+          },
+          {
+            "table": {
+              "name": "fia_documents",
+              "schema": "public"
+            },
+            "select_permissions": [
+              {
+                "role": "public",
+                "permission": {
+                  "columns": [
+                    "created_at",
+                    "downloaded",
+                    "event_name",
+                    "file_path",
+                    "publish_time",
+                    "title",
+                    "updated_at",
+                    "url",
+                    "year"
                   ],
                   "filter": {},
                   "allow_aggregations": true
