@@ -188,8 +188,7 @@ def disable_buttons():
     fia_scrape_button.set_enabled(False)
     fia_download_button.set_enabled(False)
     fia_ingest_button.set_enabled(False)
-    fia_poll_button.set_enabled(False)
-    fia_stop_poll_button.set_enabled(False)
+    # Keep polling buttons completely independent - don't disable them
 
 
 def enable_buttons():
@@ -212,8 +211,8 @@ def enable_buttons():
     fia_scrape_button.set_enabled(True)
     fia_download_button.set_enabled(True)
     fia_ingest_button.set_enabled(True)
-    fia_poll_button.set_enabled(True)
-    fia_stop_poll_button.set_enabled(False)  # Only enable when polling is active
+
+    # Keep polling buttons completely independent - don't touch them
 
 
 async def db_clean():
@@ -701,8 +700,6 @@ async def fia_poll():
         ui.notify("FIA polling is already running.", type="warning")
         return
 
-    ui.notify("Starting FIA polling...", type="info")
-
     disable_buttons()
 
     result = await show_confirmation_dialog(
@@ -719,16 +716,14 @@ async def fia_poll():
             # Update UI state directly from main thread
             fia_poll_button.set_enabled(False)
             fia_stop_poll_button.set_enabled(True)
+            fia_polling_spinner.set_visibility(True)
             ui.notify("FIA polling started successfully.", type="positive")
         except Exception as e:
             ui.notify(f"Failed to start FIA documents polling: {str(e)}", type="negative")
             fia_polling_active = False
 
-    # Re-enable buttons but preserve polling button states
+    # Re-enable other buttons (polling buttons maintain their own state)
     enable_buttons()
-    if fia_polling_active:
-        fia_poll_button.set_enabled(False)
-        fia_stop_poll_button.set_enabled(True)
 
 
 async def fia_stop_poll():
@@ -749,6 +744,7 @@ async def fia_stop_poll():
         # Update UI directly from main thread
         fia_poll_button.set_enabled(True)
         fia_stop_poll_button.set_enabled(False)
+        fia_polling_spinner.set_visibility(False)
         ui.notify("FIA polling stopped.", type="info")
     else:
         ui.notify("No active FIA polling to stop.", type="warning")
@@ -1102,7 +1098,7 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 .props("clearable")
                 .classes("grow")
             )
-    ui.separator().props("vertical")
+    ui.separator().props("vertical size=1px")
     with ui.column().classes("flex-1 min-w-0 max-w-1/2"):
         # Destructive Operations
         with ui.row().classes("justify-center w-full"):
@@ -1196,6 +1192,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
             fia_poll_button = ui.button("Start FIA Polling", on_click=fia_poll)
             fia_stop_poll_button = ui.button("Stop FIA Polling", on_click=fia_stop_poll, color="red")
             fia_stop_poll_button.set_enabled(False)  # Initially disabled
+            fia_polling_spinner = ui.spinner(size="sm").props("color=primary")
+            fia_polling_spinner.set_visibility(False)  # Initially hidden
 ui.separator()
 # Logs
 with ui.row().classes("items-center w-full"):

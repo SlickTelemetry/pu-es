@@ -139,7 +139,7 @@ def poll_latest_fia_documents() -> None:
     Poll for the latest FIA documents for the current year.
     """
 
-    log.debug("FIA polling: Starting document poller...")
+    log.info("FIA polling: Starting document poller...")
 
     # Ensure the output directory exists
     os.makedirs(get_json_output_dir(), exist_ok=True)
