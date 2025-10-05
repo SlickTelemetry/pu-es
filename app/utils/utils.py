@@ -1245,7 +1245,7 @@ def download_file(url, file_path, max_retries=3, backoff=5):
                 for chunk in resp.iter_content(chunk_size=8192):
                     if chunk:
                         out_file.write(chunk)
-            log.info(f"Download successful: {file_path}")
+            log.debug(f"Download successful: {file_path}")
             return
         except requests.exceptions.RequestException as e:
             log.error(f"Failed to download {url} on attempt {attempt}: {e}")
@@ -1303,6 +1303,12 @@ def download_files_from_json(years):
 
                 download_tasks.append((url, file_path))
 
+    if not download_tasks:
+        log.info("No files to download")
+        return
+
+    log.info(f"Found {len(download_tasks)} files to download")
+
     batch_size = 5
     with concurrent.futures.ThreadPoolExecutor(max_workers=batch_size) as executor:
         futures = []
@@ -1315,6 +1321,8 @@ def download_files_from_json(years):
 
         # Wait for any remaining downloads to finish
         concurrent.futures.wait(futures)
+
+    log.info("Download complete")
 
 
 def generate_and_save_json(documents: List[FiaDocument], output_dir: str, year: int) -> int:

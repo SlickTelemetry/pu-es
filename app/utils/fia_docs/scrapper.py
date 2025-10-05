@@ -67,7 +67,7 @@ class Scraper:
         except Exception as e:
             log.error(f"Error fetching event links: {e}")
 
-        log.info(f"Found {len(event_links)} event links: {event_links}")
+        log.debug(f"Found {len(event_links)} event links: {event_links}")
         return event_links
 
     def fetch_documents_for_event(self, event_url: str) -> List[FiaDocument]:
