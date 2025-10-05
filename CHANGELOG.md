@@ -1,3 +1,9 @@
+## 0.21.3 (2025-10-05)
+
+### Fix
+
+- **fia-docs**: UI success/failure state for ingestion
+
 ## 0.21.2 (2025-10-05)
 
 ### Fix
