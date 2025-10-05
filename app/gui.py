@@ -692,8 +692,11 @@ async def fia_ingest():
         unique_years = list(set(years))
 
         try:
-            await asyncio.to_thread(ingest_fia_documents_to_db, unique_years)
-            ui.notify("FIA documents ingestion successful.", type="positive")
+            success = await asyncio.to_thread(ingest_fia_documents_to_db, unique_years)
+            if success:
+                ui.notify("FIA documents ingestion successful.", type="positive")
+            else:
+                ui.notify("FIA documents ingestion failed.", type="negative")
         except Exception as e:
             ui.notify(f"Failed to ingest FIA documents: {str(e)}", type="negative")
 
@@ -701,7 +704,22 @@ async def fia_ingest():
         fia_ingest_spinner.set_visibility(False)
 
 
-async def fia_poll():
+async def fia_poll_toggle():
+    """
+    Toggles FIA polling on/off with a single button.
+    """
+
+    global fia_polling_task, fia_polling_active
+
+    if fia_polling_active:
+        # Stop polling
+        await fia_stop_poll()
+    else:
+        # Start polling
+        await fia_start_poll()
+
+
+async def fia_start_poll():
     """
     Starts polling for the latest FIA documents for the current year.
     """
@@ -725,10 +743,12 @@ async def fia_poll():
             # Start the polling task
             fia_polling_task = asyncio.create_task(fia_poll_gui_compatible())
             fia_polling_active = True
+
             # Update UI state directly from main thread
-            fia_poll_button.set_enabled(False)
-            fia_stop_poll_button.set_enabled(True)
+            fia_poll_toggle_button.set_text("Stop FIA Polling")
+            fia_poll_toggle_button.props("color=red")
             fia_polling_spinner.set_visibility(True)
+            fia_ingest_to_db_checkbox.set_enabled(False)
             ui.notify("FIA polling started successfully.", type="positive")
         except Exception as e:
             ui.notify(f"Failed to start FIA documents polling: {str(e)}", type="negative")
@@ -753,10 +773,12 @@ async def fia_stop_poll():
             pass
         fia_polling_task = None
         fia_polling_active = False
+
         # Update UI directly from main thread
-        fia_poll_button.set_enabled(True)
-        fia_stop_poll_button.set_enabled(False)
+        fia_poll_toggle_button.set_text("Start FIA Polling")
+        fia_poll_toggle_button.props("color=primary")
         fia_polling_spinner.set_visibility(False)
+        fia_ingest_to_db_checkbox.set_enabled(True)
         ui.notify("FIA polling stopped.", type="info")
     else:
         ui.notify("No active FIA polling to stop.", type="warning")
@@ -791,7 +813,12 @@ async def fia_poll_gui_compatible():
         logger.error(f"FIA polling error: {e}")
     finally:
         fia_polling_active = False
-        # Don't try to update UI from background task - let the stop function handle it
+
+        # Update button state when polling stops due to error
+        fia_poll_toggle_button.set_text("Start FIA Polling")
+        fia_poll_toggle_button.props("color=primary")
+        fia_polling_spinner.set_visibility(False)
+        fia_ingest_to_db_checkbox.set_enabled(True)
 
 
 def validate_years_input(value: str | None) -> str | None:
@@ -1201,11 +1228,9 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 .classes("grow")
             )
         with ui.row().classes("justify-left w-full"):
-            ui.checkbox("Ingest to database").bind_value(fia_polling_obj, "ingest_to_db")
+            fia_ingest_to_db_checkbox = ui.checkbox("Ingest to database").bind_value(fia_polling_obj, "ingest_to_db")
         with ui.row().classes("items-center w-full"):
-            fia_poll_button = ui.button("Start FIA Polling", on_click=fia_poll)
-            fia_stop_poll_button = ui.button("Stop FIA Polling", on_click=fia_stop_poll, color="red")
-            fia_stop_poll_button.set_enabled(False)  # Initially disabled
+            fia_poll_toggle_button = ui.button("Start FIA Polling", on_click=fia_poll_toggle, color="primary")
             fia_polling_spinner = ui.spinner(size="sm").props("color=primary")
             fia_polling_spinner.set_visibility(False)  # Initially hidden
 ui.separator()

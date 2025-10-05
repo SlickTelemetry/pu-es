@@ -1,3 +1,4 @@
+import json
 import os
 import signal
 import sys
@@ -69,21 +70,24 @@ def download_fia_documents(years: List[int]) -> None:
     download_files_from_json(years)
 
 
-def ingest_fia_documents_to_db(years: List[int]) -> None:
+def ingest_fia_documents_to_db(years: List[int]) -> bool:
     """
     Ingest FIA documents from JSON cache into the database.
 
     Args:
     - years: List of years to ingest documents for
+
+    Returns:
+    - bool: True if all years were successfully ingested, False if any failed.
     """
 
+    success = False
     for year in years:
         json_path = os.path.join(get_json_output_dir(), f"fia_documents_{year}.json")
         if not os.path.exists(json_path):
             log.warning(f"JSON file for year {year} not found: {json_path}")
+            success = False
             continue
-
-        import json
 
         with open(json_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -132,6 +136,9 @@ def ingest_fia_documents_to_db(years: List[int]) -> None:
                 log.info(f"Successfully ingested {len(documents_to_insert)} documents for year {year}")
             except Exception as e:
                 log.error(f"Error ingesting documents for year {year}: {e}")
+                success = False
+
+    return success
 
 
 def poll_latest_fia_documents(ingest_to_db: bool = True) -> None:
@@ -170,8 +177,10 @@ def poll_latest_fia_documents(ingest_to_db: bool = True) -> None:
             log.info(f"FIA polling: Added {new_docs_count} new documents to JSON cache.")
             # Ingest to database only if requested
             if ingest_to_db:
-                ingest_fia_documents_to_db([current_year])
-                log.info("FIA polling: Documents ingested to database.")
+                if ingest_fia_documents_to_db([current_year]):
+                    log.info("FIA polling: Documents ingested to database.")
+                else:
+                    log.error("FIA polling: Failed to ingest documents to database.")
             else:
                 log.info("FIA polling: Skipping database ingestion as requested.")
         else:
