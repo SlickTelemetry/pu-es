@@ -158,6 +158,18 @@ class FiaDocs:
 fia_docs_obj = FiaDocs()
 
 
+@binding.bindable_dataclass
+class FiaPolling:
+    """
+    A class that can be used to store the FIA polling configuration.
+    """
+
+    ingest_to_db: bool = True
+
+
+fia_polling_obj = FiaPolling()
+
+
 def update_log_level(*_):
     """
     Updates the log level.
@@ -759,7 +771,7 @@ async def fia_poll_gui_compatible():
 
     try:
         # First poll immediately
-        await asyncio.to_thread(poll_latest_fia_documents)
+        await asyncio.to_thread(poll_latest_fia_documents, ingest_to_db=fia_polling_obj.ingest_to_db)
 
         # Then continue with regular polling
         while fia_polling_active:
@@ -768,7 +780,7 @@ async def fia_poll_gui_compatible():
 
             if fia_polling_active:  # Check again after sleep
                 logger.debug("FIA polling: Starting next poll...")
-                await asyncio.to_thread(poll_latest_fia_documents)
+                await asyncio.to_thread(poll_latest_fia_documents, ingest_to_db=fia_polling_obj.ingest_to_db)
                 logger.debug("FIA polling: Poll completed")
 
     except asyncio.CancelledError:
@@ -1188,6 +1200,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 .props("clearable")
                 .classes("grow")
             )
+        with ui.row().classes("justify-left w-full"):
+            ui.checkbox("Ingest to database").bind_value(fia_polling_obj, "ingest_to_db")
         with ui.row().classes("items-center w-full"):
             fia_poll_button = ui.button("Start FIA Polling", on_click=fia_poll)
             fia_stop_poll_button = ui.button("Stop FIA Polling", on_click=fia_stop_poll, color="red")

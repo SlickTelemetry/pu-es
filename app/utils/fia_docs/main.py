@@ -134,9 +134,12 @@ def ingest_fia_documents_to_db(years: List[int]) -> None:
                 log.error(f"Error ingesting documents for year {year}: {e}")
 
 
-def poll_latest_fia_documents() -> None:
+def poll_latest_fia_documents(ingest_to_db: bool = True) -> None:
     """
     Poll for the latest FIA documents for the current year.
+
+    Args:
+    - ingest_to_db: If True, ingest documents to database when found. If False, only save to JSON cache.
     """
 
     log.info("FIA polling: Starting document poller...")
@@ -165,9 +168,12 @@ def poll_latest_fia_documents() -> None:
 
         if new_docs_count > 0:
             log.info(f"FIA polling: Added {new_docs_count} new documents to JSON cache.")
-            # Also ingest to database
-            # TODO! Add a flag to the CLI command to ingest to database or not
-            ingest_fia_documents_to_db([current_year])
+            # Ingest to database only if requested
+            if ingest_to_db:
+                ingest_fia_documents_to_db([current_year])
+                log.info("FIA polling: Documents ingested to database.")
+            else:
+                log.info("FIA polling: Skipping database ingestion as requested.")
         else:
             log.info("FIA polling: No new documents found.")
     else:
@@ -186,9 +192,12 @@ def handle_signal(_signal_received, _frame):
     sys.exit(0)
 
 
-def start_polling() -> None:
+def start_polling(ingest_to_db: bool = True) -> None:
     """
     Start continuous polling for FIA documents.
+
+    Args:
+    - ingest_to_db: If True, ingest documents to database when found. If False, only save to JSON cache.
     """
 
     signal.signal(signal.SIGINT, handle_signal)
@@ -196,7 +205,7 @@ def start_polling() -> None:
 
     try:
         while True:
-            poll_latest_fia_documents()
+            poll_latest_fia_documents(ingest_to_db=ingest_to_db)
             log.info(f"FIA polling: Waiting {FIA_DOCS_POLL_INTERVAL} seconds before next poll...")
             import time
 

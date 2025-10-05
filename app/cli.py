@@ -736,6 +736,15 @@ def fia_ingest(
 
 @cli.command(rich_help_panel="FIA Documents")
 def fia_poll(
+    no_ingest: Annotated[
+        bool,
+        typer.Option(
+            "--no-ingest",
+            "-n",
+            help="Do not ingest FIA documents to database when polling",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     log_level: Annotated[
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
@@ -743,7 +752,7 @@ def fia_poll(
     """Start polling for the latest FIA documents for the current year."""
 
     _apply_log_level(log_level)
-    start_polling()
+    start_polling(ingest_to_db=not no_ingest)
 
 
 # endregion FIA Documents
