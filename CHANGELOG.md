@@ -1,3 +1,9 @@
+## 0.21.1 (2025-10-05)
+
+### Fix
+
+- **fia-docs**: ingest to db via a flag
+
 ## 0.21.0 (2025-10-05)
 
 ### Feat
