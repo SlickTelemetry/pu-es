@@ -81,7 +81,7 @@ def ingest_fia_documents_to_db(years: List[int]) -> bool:
     - bool: True if all years were successfully ingested, False if any failed.
     """
 
-    success = False
+    success = True  # Start with True, set to False if any year fails
     for year in years:
         json_path = os.path.join(get_json_output_dir(), f"fia_documents_{year}.json")
         if not os.path.exists(json_path):
