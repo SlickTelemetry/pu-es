@@ -1,3 +1,9 @@
+## 0.21.2 (2025-10-05)
+
+### Fix
+
+- **fia-docs**: better logging, error handling and a single poll button
+
 ## 0.21.1 (2025-10-05)
 
 ### Fix
