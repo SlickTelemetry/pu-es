@@ -1,3 +1,13 @@
+## 0.21.0 (2025-10-05)
+
+### Feat
+
+- PUES-80 integrate fia docs scrape/poll/download
+
+### Fix
+
+- **gui**: decoupled fia docs button state from ingestion
+
 ## 0.20.0 (2025-10-01)
 
 ### Feat
