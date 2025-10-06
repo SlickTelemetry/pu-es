@@ -1,4 +1,372 @@
 {
+  "Singapore Grand Prix": [
+    {
+      "document_name": "Doc 63 - Championship Points",
+      "publish_time": "2025-10-05T18:45:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_championship_points.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 62 - Final Race Classification",
+      "publish_time": "2025-10-05T18:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_final_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 61 - Race Scrutineering",
+      "publish_time": "2025-10-05T18:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_race_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 60 - Infringement - Car 44 - Leaving the track without a justifiable reason multiple times",
+      "publish_time": "2025-10-05T17:08:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_44_-_leaving_the_track_without_a_justifiable_reason_multiple_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 59 - Infringement - Race Deleted Lap Times",
+      "publish_time": "2025-10-05T17:01:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_race_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 58 - Summons - Car 44 - Track Limits",
+      "publish_time": "2025-10-05T16:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_44_-_track_limits.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 57 - Provisional Race Classification",
+      "publish_time": "2025-10-05T16:05:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_provisional_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 56 - Infringement - Car 23 - Use of pit exit lane during reconnaissance lap",
+      "publish_time": "2025-10-05T15:53:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_23_-_use_of_pit_exit_lane_during_reconnaissance_lap.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 55 - Final Starting Grid",
+      "publish_time": "2025-10-05T13:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_final_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 53 - New PU elements for this Competition",
+      "publish_time": "2025-10-05T12:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_new_pu_elements_for_this_competition_0.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 54 - Parts and parameters been replaced and or changed during Parc Fermé",
+      "publish_time": "2025-10-05T12:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 52 - Infringement - Car 23 - Changes made during Parc Ferme",
+      "publish_time": "2025-10-05T12:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_23_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 51 - Infringement - Car 10 - Changes made during Parc Ferme",
+      "publish_time": "2025-10-05T12:13:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_10_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 50 - Post-Race Procedure",
+      "publish_time": "2025-10-05T11:29:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_post-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 49 - Pre-Race Procedure",
+      "publish_time": "2025-10-05T11:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_pre-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 48 - Parc Fermé Issues",
+      "publish_time": "2025-10-05T11:07:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_parc_ferme_issues.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 47 - Provisional Starting Grid",
+      "publish_time": "2025-10-04T19:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_provisional_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 46 - Final Qualifying Classification",
+      "publish_time": "2025-10-04T19:13:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_final_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 43 - Infringement - Car 55 - Technical Regulations (DRS)",
+      "publish_time": "2025-10-04T18:43:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_55_-_technical_regulations_drs.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 44 - Decision - Car 23 - Failing to set a lap time within 107%",
+      "publish_time": "2025-10-04T18:43:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_23_-_failing_to_set_a_lap_time_within_107.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 45 - Decision - Car 55 - Failing to set a lap time within 107%",
+      "publish_time": "2025-10-04T18:43:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_55_-_failing_to_set_a_lap_time_within_107.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 42 - Infringement - Car 23 - Technical Regulations (DRS)",
+      "publish_time": "2025-10-04T18:42:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_23_-_technical_regulations_drs.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 41 - P3 and Qualifying Scrutineering",
+      "publish_time": "2025-10-04T18:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_p3_and_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 39 - Decision - Car 27 - Alleged yellow flag infringement",
+      "publish_time": "2025-10-04T18:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_27_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 40 - Decision - Car 22 - Alleged yellow flag infringement",
+      "publish_time": "2025-10-04T18:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_22_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 38 - Decision - Car 5 - Alleged yellow flag infringement",
+      "publish_time": "2025-10-04T18:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_5_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 37 - Decision - Car 63 - Allegedly failing to slow under yellow flags",
+      "publish_time": "2025-10-04T18:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_63_-_allegedly_failing_to_slow_under_yellow_flags.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 36 - Decision - Qualifying SC2 - SC1 Times",
+      "publish_time": "2025-10-04T17:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_qualifying_sc2_-_sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 35 - Summons - Car 55 - Technical Regulations (DRS)",
+      "publish_time": "2025-10-04T17:09:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_55_-_technical_regulations_drs.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 33 - Infringement - Qualifying Deleted Lap Times - Double Yellow",
+      "publish_time": "2025-10-04T17:08:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_qualifying_deleted_lap_times_-_double_yellow.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 34 - Summons - Car 23 - Technical Regulations (DRS)",
+      "publish_time": "2025-10-04T17:08:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_23_-_technical_regulations_drs.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 32 - Infringement - Qualifying Deleted Lap Times",
+      "publish_time": "2025-10-04T17:07:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_qualifying_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 31 - DRS Infringement",
+      "publish_time": "2025-10-04T16:43:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_drs_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 30 - Provisional Qualifying Classification",
+      "publish_time": "2025-10-04T16:27:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_provisional_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 27 - Summons - Car 5 - Alleged yellow flag infringement",
+      "publish_time": "2025-10-04T16:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_5_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 28 - Summons - Car 27 - Alleged yellow flag infringement",
+      "publish_time": "2025-10-04T16:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_27_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 29 - Summons - Car 22 - Alleged yellow flag infringement",
+      "publish_time": "2025-10-04T16:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_22_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 26 - Decision - Car 44 - Allegedly failing to comply with a red flag",
+      "publish_time": "2025-10-04T14:31:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_decision_-_car_44_-_allegedly_failing_to_comply_with_a_red_flag.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 25 - P3 Classification",
+      "publish_time": "2025-10-04T12:58:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_p3_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 24 - Summons - Car 44 - Failing to comply with a red flag",
+      "publish_time": "2025-10-04T12:47:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_44_-_failing_to_comply_with_a_red_flag.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 23 - New PU elements for this Competition",
+      "publish_time": "2025-10-04T12:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_new_pu_elements_for_this_competition.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 22 - Post-Qualifying Procedure",
+      "publish_time": "2025-10-04T09:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_post-qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 21 - Infringement - Car 16 - Unsafe release",
+      "publish_time": "2025-10-03T18:27:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_infringement_-_car_16_-_unsafe_release.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 20 - P1 and P2 Scrutineering",
+      "publish_time": "2025-10-03T17:53:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_p1_and_p2_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 19 - Race Director Notes - SC2 - SC1 Times",
+      "publish_time": "2025-10-03T16:34:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_race_director_notes_-_sc2_-_sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 18 - Summons - Car 4 - Alleged unsafe release",
+      "publish_time": "2025-10-03T16:33:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_4_-_alleged_unsafe_release.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 17 - P2 Classification",
+      "publish_time": "2025-10-03T16:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_p2_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 15 - Summons - Car 16 - Alleged unsafe release",
+      "publish_time": "2025-10-03T16:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_summons_-_car_16_-_alleged_unsafe_release.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 14 - P1 Classification",
+      "publish_time": "2025-10-03T12:54:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_p1_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 13 - Race Director's Event Notes V2",
+      "publish_time": "2025-10-03T10:05:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_race_directors_event_notes_v2.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 12 - Entry List",
+      "publish_time": "2025-10-03T09:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_entry_list.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 10 - Car Presentation Submissions",
+      "publish_time": "2025-10-03T09:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_car_presentation_submissions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 9 - Self Scrutineering",
+      "publish_time": "2025-10-03T07:52:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_self_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 8 - PU elements used per driver up to now",
+      "publish_time": "2025-10-03T07:50:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_pu_elements_used_per_driver_up_to_now.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 7 - Event Notes - Circuit Map, Pit Lane, Emergency Exits Map and Quarantine Zone",
+      "publish_time": "2025-10-02T16:11:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exits_map_and_quarantine_zone.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 6 - Race Director's Event Notes",
+      "publish_time": "2025-10-02T15:52:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_race_directors_event_notes_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 5 - Car Display Procedure",
+      "publish_time": "2025-10-02T14:42:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_car_display_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 4 - Garage Doors",
+      "publish_time": "2025-10-02T09:26:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_garage_doors.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 3 - Heat Hazard Declaration",
+      "publish_time": "2025-10-02T06:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_heat_hazard_declaration_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 2 - Post-Race Checks on Car 55, 2025 Azerbaijan GP",
+      "publish_time": "2025-10-01T10:49:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_post-race_checks_on_car_55_2025_azerbaijan_gp.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 1 - Event Notes - Pirelli Preview",
+      "publish_time": "2025-10-01T10:22:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_event_notes_-_pirelli_preview.pdf",
+      "year": 2025
+    }
+  ],
   "Azerbaijan Grand Prix": [
     {
       "document_name": "Doc 49 - Championship Points",
