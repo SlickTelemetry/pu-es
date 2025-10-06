@@ -1,3 +1,9 @@
+## 0.21.4 (2025-10-06)
+
+### Refactor
+
+- **logging**: guard against betterstack logging failure
+
 ## 0.21.3 (2025-10-05)
 
 ### Fix
