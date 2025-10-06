@@ -1,3 +1,9 @@
+## 0.21.5 (2025-10-06)
+
+### Fix
+
+- **fia-docs**: add missing dockerignore rules
+
 ## 0.21.4 (2025-10-06)
 
 ### Refactor
