@@ -1,3 +1,9 @@
+## 0.21.6 (2025-10-08)
+
+### Fix
+
+- **fia-docs**: handle duplicate docs
+
 ## 0.21.5 (2025-10-06)
 
 ### Fix
