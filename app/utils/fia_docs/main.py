@@ -93,6 +93,8 @@ def ingest_fia_documents_to_db(years: List[int]) -> bool:
             data = json.load(f)
 
         documents_to_insert = []
+        seen_ids = set()  # Track IDs to prevent duplicates
+
         for event_name, docs in data.items():
             for doc_data in docs:
                 # Parse publish_time from string to datetime if needed
@@ -105,11 +107,21 @@ def ingest_fia_documents_to_db(years: List[int]) -> bool:
                     except ValueError:
                         publish_time = None
 
+                doc_id = f"{event_name}_{doc_data['document_name']}_{doc_data.get('publish_time', '')}".replace(
+                    " ", "_"
+                ).replace(":", "_")
+
+                # Skip if we've already seen this ID (duplicate)
+                # 2021 Italia Grand Prix - Race Directors Note - Post Sprint Qualifying Procedure is a duplicate
+                if doc_id in seen_ids:
+                    log.warning(f"Skipping duplicate document ID: {doc_id}")
+                    continue
+
+                seen_ids.add(doc_id)
+
                 # Convert JSON data to FiaDocument model
                 doc = FiaDocument(
-                    id=f"{event_name}_{doc_data['document_name']}_{doc_data.get('publish_time', '')}".replace(
-                        " ", "_"
-                    ).replace(":", "_"),
+                    id=doc_id,
                     title=doc_data["document_name"],
                     url=doc_data.get("link"),
                     publish_time=publish_time,
