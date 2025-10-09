@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "WARNING: This will remove all supabase and analytics-db data. This action cannot be undone!"
 read -p "Are you sure you want to proceed? (y/N) " -n 1 -r
 echo    # Move to a new line
@@ -11,8 +14,8 @@ fi
 
 echo "Cleaning up data directories..."
 BIND_MOUNTS=(
-  "./volumes/db/data"
-  "./volumes/analytics-db/data"
+  "$SCRIPT_DIR/volumes/db/data"
+  "$SCRIPT_DIR/volumes/analytics-db/data"
 )
 
 for DIR in "${BIND_MOUNTS[@]}"; do
