@@ -1,3 +1,9 @@
+## 0.21.7 (2025-10-09)
+
+### Fix
+
+- **docker**: correct pathing for reset.sh
+
 ## 0.21.6 (2025-10-08)
 
 ### Fix
