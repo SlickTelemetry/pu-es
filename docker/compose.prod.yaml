@@ -374,7 +374,7 @@ services:
 
   analytics:
     container_name: supabase-analytics
-    image: supabase/logflare:1.14.2
+    image: supabase/logflare:1.22.6
     restart: unless-stopped
     ports:
       - 4000:4000
@@ -592,7 +592,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.48.5
+    image: hasura/graphql-engine:v2.48.6
     restart: unless-stopped
     ports:
       - "54323:8080"
