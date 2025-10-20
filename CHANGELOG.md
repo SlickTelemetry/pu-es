@@ -1,3 +1,9 @@
+## 0.21.8 (2025-10-20)
+
+### Fix
+
+- **jolpica**: PUES-124 guard against missing cache before ingestion
+
 ## 0.21.7 (2025-10-09)
 
 ### Fix
