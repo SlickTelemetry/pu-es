@@ -32,6 +32,7 @@ from app.utils.utils import (
     drop_telemetry_indexes as utils_drop_telemetry_indexes,
     find_in_table,
     sanitize_date,
+    validate_jolpica_cache_for_weekend,
 )
 
 
@@ -108,6 +109,15 @@ def main(
         - grand_prix: The number of the Grand Prix.
         - session_number: Session number or list of session numbers.
         """
+
+        # Validate jolpica cache for this weekend
+        is_valid, error_message = validate_jolpica_cache_for_weekend(year, grand_prix)
+        if not is_valid:
+            logger.error(f"Jolpica cache validation failed: {error_message}")
+            logger.error(
+                "Please update the jolpica cache first using the jolpica-cache command, then retry the ingestion."
+            )
+            return
 
         if session_number:
             # Process specific session(s)

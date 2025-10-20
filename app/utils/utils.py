@@ -1089,6 +1089,42 @@ def get_jolpica_constructor_standings(year: int, round_number: int) -> list[dict
     return cast(list[dict[str, Any]], standings)
 
 
+def validate_jolpica_cache_for_weekend(year: int, round_number: int) -> tuple[bool, str]:
+    """
+    Validate that jolpica cache contains required data for a specific weekend (round).
+
+    Args:
+    - year: The year to validate
+    - round_number: The round number to validate
+
+    Returns:
+    - tuple: (is_valid, error_message) where is_valid is True if cache is valid,
+             False otherwise with error_message explaining what's missing
+    """
+
+    round_data = read_jolpica_cache(year, round_number)
+
+    if not round_data:
+        return False, f"No jolpica cache data found for year {year}, round {round_number}"
+
+    # Check for circuit data
+    circuit = round_data.get("circuit")
+    if not circuit:
+        return False, f"Circuit data missing in jolpica cache for year {year}, round {round_number}"
+
+    # Check for driver standings
+    driver_standings = round_data.get("driverStandings", [])
+    if not driver_standings:
+        return False, f"Driver standings missing in jolpica cache for year {year}, round {round_number}"
+
+    # Check for constructor standings
+    constructor_standings = round_data.get("constructorStandings", [])
+    if not constructor_standings:
+        return False, f"Constructor standings missing in jolpica cache for year {year}, round {round_number}"
+
+    return True, ""
+
+
 # endregion fastf1
 
 
