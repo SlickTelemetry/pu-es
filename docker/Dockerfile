@@ -3,7 +3,8 @@ FROM python:3.14.0-slim
 WORKDIR /app
 COPY . .
 
-RUN pip install -r requirements.txt
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+RUN uv sync --frozen --no-dev
 RUN apt-get update && apt-get install -y curl
 
-CMD ["python", "-m", "app.gui"]
+CMD ["uv", "run", "python", "-m", "app.gui"]

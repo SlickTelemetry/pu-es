@@ -11,22 +11,22 @@ repos:
     hooks:
       - id: run-ruff
         name: Run ruff
-        entry: poetry run poe ruff
+        entry: uv run poe ruff
         language: system
         pass_filenames: false
         stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock)
+        files: ^(app/|uv.lock)
       - id: run-typings
         name: Run typings
-        entry: poetry run poe typings
+        entry: uv run poe typings
         language: system
         pass_filenames: false
         stages: [pre-commit, pre-push]
-        files: ^(app/|poetry.lock)
+        files: ^(app/|uv.lock)
       # - id: run-tests
       #   name: Run tests
-      #   entry: poetry run poe tests
+      #   entry: uv run poe tests
       #   language: system
       #   pass_filenames: false
       #   stages: [pre-push]
-      #   files: ^(app/|poetry.lock|tests/)
+      #   files: ^(app/|uv.lock|tests/)

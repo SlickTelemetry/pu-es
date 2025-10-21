@@ -7,10 +7,8 @@ Table of Contents:
 - [What you'll need](#what-youll-need)
 - [Python virtual environment](#python-virtual-environment)
   - [Virtual environment sanity check](#virtual-environment-sanity-check)
-  - [Installing dependencies](#installing-dependencies)
+  - [Dependencies](#dependencies)
   - [Installing git hooks](#installing-git-hooks)
-  - [Installing Poetry plugins](#installing-poetry-plugins)
-  - [Exporting requirements.txt](#exporting-requirementstxt)
   - [Environment variables (for cli)](#environment-variables-for-cli)
 - [CLI](#cli)
 - [GUI](#gui)
@@ -25,7 +23,7 @@ Table of Contents:
 
 - [VSCode](https://code.visualstudio.com/) / [Pycharm](https://www.jetbrains.com/pycharm/)
 - [Python 3](https://www.python.org/) (Please check [`.tool-versions`](./.tool-versions) OR [`.python-version`](./.python-version) for the latest supported python version)
-- [Poetry](https://python-poetry.org/docs/#installing-with-the-official-installer) for dependency management
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) for dependency management
 - [Docker](https://www.docker.com/)
 
 ## Python virtual environment
@@ -34,36 +32,28 @@ Table of Contents:
 
 - Your IDE should activate the virtual environment for you automatically.
 - If it doesn't, you can follow either of these steps:
-  - Check the path of poetry env - `poetry env info`.
-  -  Set poetry [python interpreter path in VS Code](https://code.visualstudio.com/docs/python/environments#_working-with-python-interpreters) <u> ***OR*** </u>
-  -  Run `poetry shell` (see *Installing Poetry plugins* section below ) <u> ***OR*** </u>
-  -  Execute the `/Scripts/Activate` script from the virtual environment located [here](https://python-poetry.org/docs/configuration/#cache-directory).
+  - Configure your IDE to use the Python interpreter at `.venv/bin/python` (Linux/macOS) or `.venv\Scripts\python.exe` (Windows)
+  -  Set [python interpreter path in VS Code](https://code.visualstudio.com/docs/python/environments#_working-with-python-interpreters) to `.venv/bin/python` <u> ***OR*** </u>
+  -  Manually activate the virtual environment:
+    - Linux/macOS: `source .venv/bin/activate`
+    - Windows: `.venv\Scripts\activate`
 
-### Installing dependencies
+### Dependencies
 
 ```sh
-# poetry sync --no-root --with dev,lint,test # no test dependencies yet
-poetry sync --no-root --with dev,lint
+# Install all dependencies
+uv sync --all-groups
+
+# List outdated dependencies
+uv pip list --outdated
 ```
 
-**Note**: Ensure that the python interpreter in your IDE is set to the newly created virtual environment by poetry. If you have not modified poetry configuration, you can find the virtual environment location as stated [here](https://python-poetry.org/docs/configuration/#cache-directory).
+**Note**: Ensure that the python interpreter in your IDE is set to `.venv/bin/python` (Linux/macOS) or `.venv\Scripts\python.exe` (Windows).
 
 ### Installing git hooks
 
 ```sh
-poetry run poe git-hooks-setup
-```
-
-### Installing Poetry plugins
-
-```sh
-poetry self add poetry-plugin-export poetry-plugin-shell
-```
-
-### Exporting requirements.txt
-
-```sh
-poetry export -f requirements.txt --without-hashes -o requirements.txt
+uv run poe git-hooks-setup
 ```
 
 ### Environment variables (for cli)
@@ -100,7 +90,7 @@ python -m app.cli # and away we go
 - event-schedule ___(same as seasons)___
 
 ## GUI
-This app can serve a GUI for the data ingestion tool.
+This app can serve a GUI for the data ingestion tool built with [NiceGUI](https://github.com/zauberzeug/nicegui/).
 
 ```sh
 python -m app.gui.main # http://localhost:54321/
