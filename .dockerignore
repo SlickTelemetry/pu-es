@@ -24,6 +24,4 @@ tests/
 .pre-commit-config.yaml
 .prettierignore
 CHANGELOG.md
-poetry.lock
-poetry.toml
 qodana.yaml

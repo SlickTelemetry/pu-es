@@ -5,35 +5,28 @@ description = "Slick Telemetry Database Ingestor"
 authors = [{ name = "Slick Telemetry", email = "contact@slicktelemetry.com" }]
 readme = "README.md"
 requires-python = "==3.14.0"
+dependencies = [
+    "beautifulsoup4>=4.14.2",
+    "fastf1>=3.6.1",
+    "loguru>=0.7.3",
+    "nicegui>=3.0.4",
+    "psycopg[binary]>=3.2.11",
+    "python-dotenv>=1.0.1",
+    "requests>=2.32.5",
+    "supabase>=2.22.0",
+    "typer>=0.19.2",
+]
+
+[dependency-groups]
+dev = ["commitizen", "ipykernel", "poethepoet", "pre-commit", "types-requests"]
+lint = ["ruff", "mypy"]
 
 [build-system]
-requires = ["poetry-core>=2.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.poetry]
-requires-poetry = ">=2.0"
-
-[tool.poetry.dependencies]
-beautifulsoup4 = "^4.14.2"
-fastf1 = "^3.6.1"
-loguru = "^0.7.3"
-nicegui = "^3.0.4"
-psycopg = { extras = ["binary"], version = "^3.2.11" }
-python-dotenv = "^1.0.1"
-requests = "^2.32.5"
-supabase = "^2.22.0"
-typer = "^0.19.2"
-
-[tool.poetry.group.dev.dependencies]
-commitizen = "*"
-ipykernel = "*"
-poethepoet = "*"
-pre-commit = "*"
-types-requests = "*"
-
-[tool.poetry.group.lint.dependencies]
-mypy = "*"
-ruff = "*"
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
 
 [tool.poe.tasks]
 git-hooks-setup = "pre-commit install --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"

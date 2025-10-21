@@ -4,4 +4,14 @@ profile:
   name: qodana.recommended
 include:
   - name: CheckDependencyLicenses
-bootstrap: pip install -r requirements.txt
+bootstrap: |
+  set -eu
+
+  # Set UV_CACHE_DIR to a writable location
+  export UV_CACHE_DIR=/tmp/uv-cache
+
+  # Install uv
+  pip install uv
+
+  # Install dependencies
+  uv sync --all-groups
