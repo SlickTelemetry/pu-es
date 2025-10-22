@@ -1,3 +1,9 @@
+## 0.21.9 (2025-10-22)
+
+### Fix
+
+- **fia-docs**: PUES-126 remap deviating event names with fastf1
+
 ## 0.21.8 (2025-10-20)
 
 ### Fix
