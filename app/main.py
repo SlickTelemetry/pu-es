@@ -136,7 +136,6 @@ def main(
                         logger.info(f"Session {session_num} processing complete.")
                 logger.info(f"Sessions {session_number} for Grand Prix {grand_prix} processed.")
             else:
-                # Process a single session
                 logger.info(f"Processing session {session_number}...")
                 session = load_session_data(year, grand_prix, session_number)
 
@@ -144,9 +143,9 @@ def main(
                     process_session(session, year, grand_prix)
                     logger.info(f"Session {session_number} processing complete.")
         else:
-            # Process all sessions (5 to 1), ie a weekend, for the grand prix
+            # Process all sessions (1 to 5) for the grand prix
             logger.info(f"Processing all sessions for Grand Prix {grand_prix}...")
-            for session_num in range(5, 0, -1):
+            for session_num in range(1, 6):
                 logger.info(f"Processing session {session_num}...")
                 session = load_session_data(year, grand_prix, session_num)
 
@@ -157,7 +156,6 @@ def main(
                 if session:
                     process_session(session, year, grand_prix)
                     logger.info(f"Session {session_num} processing complete.")
-
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
 
     def process_session(session: fastf1.core.Session, year: int, grand_prix: int):
