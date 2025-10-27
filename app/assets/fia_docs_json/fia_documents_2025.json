@@ -1,4 +1,240 @@
 {
+  "Mexico City Grand Prix": [
+    {
+      "document_name": "Doc 42 - Championship Points",
+      "publish_time": "2025-10-27T00:51:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_championship_points.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 41 - Final Race Classification",
+      "publish_time": "2025-10-27T00:38:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_final_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 40 - Race Scrutineering",
+      "publish_time": "2025-10-27T00:32:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_race_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 39 - Infringement - Race Deleted Lap Times",
+      "publish_time": "2025-10-26T23:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_infringement_-_race_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 38 - Decision - Car 44 - Alleged causing a collision",
+      "publish_time": "2025-10-26T23:26:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_decision_-_car_44_-_alleged_causing_a_collision.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 37 - Decision - Car 44 - Alleged failing to follow Race Directors instructions",
+      "publish_time": "2025-10-26T23:24:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_decision_-_car_44_-_alleged_failing_to_follow_race_directors_instructions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 36 - Infringement - Car 44 - Leaving the track and gaining an advantage",
+      "publish_time": "2025-10-26T23:23:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_infringement_-_car_44_-_leaving_the_track_and_gaining_an_advantage.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 35 - Provisional Race Classification",
+      "publish_time": "2025-10-26T23:04:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_provisional_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 34 - Infringement - Car 55 - Pit Lane Speeding (2nd)",
+      "publish_time": "2025-10-26T22:50:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_infringement_-_car_55_-_pit_lane_speeding_2nd.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 33 - Infringement - Car 55 - Pit Lane Speeding",
+      "publish_time": "2025-10-26T22:49:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_infringement_-_car_55_-_pit_lane_speeding.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 32 - Final Starting Grid",
+      "publish_time": "2025-10-26T20:01:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_final_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 31 - Parts and parameters been replaced and or changed during Parc Fermé",
+      "publish_time": "2025-10-26T19:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 30 - Post-Race Procedure",
+      "publish_time": "2025-10-26T15:59:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_post-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 29 - Pre-Race Procedure",
+      "publish_time": "2025-10-26T15:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_pre-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 28 - Provisional Starting Grid",
+      "publish_time": "2025-10-26T02:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_provisional_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 27 - Final Qualifying Classification",
+      "publish_time": "2025-10-26T02:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_final_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 26 - P3 and Qualifying Scrutineering",
+      "publish_time": "2025-10-26T02:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_p3_and_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 24 - Qualifying Deleted Lap Times",
+      "publish_time": "2025-10-26T00:40:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_qualifying_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 25 - Qualifying SC2-SC1 Times",
+      "publish_time": "2025-10-26T00:40:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_qualifying_sc2-sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 22 - Provisional Qualifying Classification",
+      "publish_time": "2025-10-26T00:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_provisional_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 21 - P3 Classification",
+      "publish_time": "2025-10-25T20:45:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_p3_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 20 - Race Director's Event Notes V3",
+      "publish_time": "2025-10-25T17:37:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_race_directors_event_notes_v3.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 19 - Post-Qualifying Procedure",
+      "publish_time": "2025-10-25T17:25:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_post-qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 17 - P1 and P2 Scrutineering",
+      "publish_time": "2025-10-25T02:26:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_p1_and_p2_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 16 - Race Director Notes - SC2 - SC1 Times",
+      "publish_time": "2025-10-25T01:28:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_race_director_notes_-_sc2_-_sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 15 - P2 Classification",
+      "publish_time": "2025-10-25T01:18:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_p2_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 14 - Infringement - Car 36 - Impeding car 89 in Turn 9",
+      "publish_time": "2025-10-24T23:27:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_infringement_-_car_36_-_impeding_car_89_in_turn_9.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 13 - P1 Classification",
+      "publish_time": "2025-10-24T22:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_p1_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 11 - Summons - Car 89 - Alleged impeded by Car 36 at Turn 11",
+      "publish_time": "2025-10-24T21:42:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_summons_-_car_89_-_alleged_impeded_by_car_36_at_turn_11.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 12 - Summons - Car 36 - Alleged impeding of Car 89 at Turn 11",
+      "publish_time": "2025-10-24T21:40:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_summons_-_car_36_-_alleged_impeding_of_car_89_at_turn_11.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 10 - Race Director's Event Notes V2",
+      "publish_time": "2025-10-24T19:23:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_race_directors_event_notes_v2.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 9 - Entry List",
+      "publish_time": "2025-10-24T18:31:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_entry_list.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 8 - Self Scrutineering",
+      "publish_time": "2025-10-24T18:28:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_self_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 7 - Car Presentation Submissions",
+      "publish_time": "2025-10-24T18:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_car_presentation_submissions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 5 - PU elements used per driver up to now",
+      "publish_time": "2025-10-24T16:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_pu_elements_used_per_driver_up_to_now.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 4 - Race Director's Event Notes",
+      "publish_time": "2025-10-24T01:51:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_race_directors_event_notes_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 3 - Event Notes - Circuit Map, Pit Lane Drawing, Emergency Exits Map and Quarantine Zone Area",
+      "publish_time": "2025-10-24T01:21:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_event_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_quarantine_zone_area.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 2 - Car Display Procedure",
+      "publish_time": "2025-10-24T00:38:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_car_display_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 1 - Event Notes - Pirelli Preview",
+      "publish_time": "2025-10-22T23:09:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_mexico_city_grand_prix_-_event_notes_-_pirelli_preview.pdf",
+      "year": 2025
+    }
+  ],
   "Singapore Grand Prix": [
     {
       "document_name": "Doc 63 - Championship Points",
