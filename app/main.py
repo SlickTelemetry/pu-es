@@ -4,6 +4,7 @@ import time
 from typing import Optional, Union
 
 import fastf1
+import fastf1.core
 import fastf1.logger
 from loguru import logger
 
@@ -110,14 +111,25 @@ def main(
         - session_number: Session number or list of session numbers.
         """
 
-        # Validate jolpica cache for this weekend
-        is_valid, error_message = validate_jolpica_cache_for_weekend(year, grand_prix)
-        if not is_valid:
-            logger.error(f"Jolpica cache validation failed: {error_message}")
-            logger.error(
-                "Please update the jolpica cache first using the jolpica-cache command, then retry the ingestion."
-            )
-            return
+        # Validate jolpica cache for this weekend if:
+        # - Processing whole weekend (session_number is None)
+        # - OR processing specific session(s) that includes session 5
+        should_validate = False
+        if session_number is None:
+            should_validate = True
+        elif isinstance(session_number, int):
+            should_validate = session_number == 5
+        elif isinstance(session_number, list):
+            should_validate = 5 in session_number
+
+        if should_validate:
+            is_valid, error_message = validate_jolpica_cache_for_weekend(year, grand_prix)
+            if not is_valid:
+                logger.error(f"Jolpica cache validation failed: {error_message}")
+                logger.error(
+                    "Please update the jolpica cache first using the jolpica-cache command, then retry the ingestion."
+                )
+                return
 
         if session_number:
             # Process specific session(s)
@@ -136,6 +148,7 @@ def main(
                         logger.info(f"Session {session_num} processing complete.")
                 logger.info(f"Sessions {session_number} for Grand Prix {grand_prix} processed.")
             else:
+                # Process a single session
                 logger.info(f"Processing session {session_number}...")
                 session = load_session_data(year, grand_prix, session_number)
 
@@ -156,6 +169,7 @@ def main(
                 if session:
                     process_session(session, year, grand_prix)
                     logger.info(f"Session {session_num} processing complete.")
+
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
 
     def process_session(session: fastf1.core.Session, year: int, grand_prix: int):
