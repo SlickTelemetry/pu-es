@@ -437,15 +437,21 @@ def insert_constructors(session: fastf1.core.Session):
 
 
 def update_driver_sessions_with_constructor(
-    session: fastf1.core.Session, session_id: str, driver_map: dict, constructor_map: dict
+    session: fastf1.core.Session,
+    session_id: str,
+    driver_map: dict,
+    constructor_map: dict,
+    event_id: str,
 ):
     """
     Updates the 'driver_sessions' table with the corresponding constructor_id for each driver in the session.
 
     Args:
     - session: The session object containing the drivers.
+    - session_id: The ID of the session.
     - driver_map: A dictionary mapping driver names to driver IDs.
     - constructor_map: A dictionary mapping constructor names to constructor IDs.
+    - event_id: The ID of the event associated with the session.
 
     Raises:
     - Exception: If an error occurs while updating the 'driver_sessions' table.
@@ -453,55 +459,145 @@ def update_driver_sessions_with_constructor(
 
     if not constructor_map:
         logger.warning("No constructors found.")
-    else:
-        supabase = SupabaseClient.get_client()
-        if supabase is not None:
-            if len(session.drivers) > 20:
-                logger.warning("More than 20 drivers found.")
+        return
 
-            # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-            # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-            filtered_results = session.results.copy()
-            if (
-                session.event.EventDate.year == 2023
-                and session.event.RoundNumber == 11
-                and session.name == "Practice 1"
-            ):
-                filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+    supabase = SupabaseClient.get_client()
+    if supabase is None:
+        logger.error("Supabase client not found.")
+        return
 
-            # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-            # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
-            if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
-                filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+    if len(session.drivers) > 20:
+        logger.warning("More than 20 drivers found.")
 
-            for drv in filtered_results["DriverNumber"].tolist():
-                # Check if DriverNumber is between 1 and 99
-                if not (1 <= int(drv) <= 99):
-                    logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
-                    continue
+    # Build driver_id -> constructor_id mapping
+    driver_constructor_map = {}
 
-                driver_info = session.get_driver(drv)
-                driver_id = driver_map[drv]
-                constructor_ergast_id = driver_info["TeamId"]
-                if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
-                    logger.warning(
-                        f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
-                    )
-                    continue
-                constructor_id = constructor_map[constructor_ergast_id]
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+    filtered_results = session.results.copy()
+    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
 
-                # Update 'driver_sessions' table
-                try:
-                    logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
-                    update_table(
-                        DRIVER_SESSIONS_TABLE,
-                        {"constructor_id": constructor_id},
-                        driver_id=driver_id,
-                        session_id=session_id,
-                    )
-                    logger.debug(f"Driver {driver_id} update successful with constructor {constructor_id}.")
-                except Exception as e:
-                    logger.error(f"Exception when updating driver_sessions for driver {driver_id}. Error: {e}")
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+
+    for drv in filtered_results["DriverNumber"].tolist():
+        # Check if DriverNumber is between 1 and 99
+        if not (1 <= int(drv) <= 99):
+            logger.warning(f"Driver number {drv} is not valid. Skipping ingestion.")
+            continue
+
+        driver_info = session.get_driver(drv)
+        driver_id = driver_map[drv]
+        constructor_ergast_id = driver_info["TeamId"]
+        if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
+            logger.warning(
+                f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
+            )
+            continue
+        constructor_id = constructor_map[constructor_ergast_id]
+
+        # Build mapping for backporting to sprint sessions
+        driver_constructor_map[driver_id] = constructor_id
+
+        # Update 'driver_sessions' table
+        try:
+            logger.debug(f"Updating driver_sessions for driver {driver_id} with constructor {constructor_id}")
+            update_table(
+                DRIVER_SESSIONS_TABLE,
+                {"constructor_id": constructor_id},
+                driver_id=driver_id,
+                session_id=session_id,
+            )
+            logger.debug(f"Driver {driver_id} update successful with constructor {constructor_id}.")
+        except Exception as e:
+            logger.error(f"Exception when updating driver_sessions for driver {driver_id}. Error: {e}")
+
+    # Backport constructors to Sprint Qualifying/Shootout sessions in sprint weekends
+    if session.name == "Race" and constructor_map:
+        event_format = session.event["EventFormat"]
+        if event_format in ["sprint_shootout", "sprint_qualifying"]:
+            logger.info(
+                f"Sprint weekend detected (format: {event_format}). "
+                f"Backporting constructors to Sprint Qualifying/Shootout sessions."
+            )
+            _backport_constructors_to_sprint_sessions(event_id, driver_constructor_map)
+
+
+def _backport_constructors_to_sprint_sessions(
+    event_id: str,
+    driver_constructor_map: dict,
+):
+    """
+    Backports constructor information from Race session to Sprint Qualifying/Shootout sessions.
+
+    Args:
+    - event_id: The ID of the event.
+    - driver_constructor_map: A dictionary mapping driver_id to constructor_id from the Race session.
+    """
+
+    # Find Sprint Qualifying and Sprint Shootout sessions for this event
+    try:
+        # Query all sessions for this event and filter by name
+        all_sessions = find_in_table(SESSIONS_TABLE, limit=5, event_id=event_id)
+
+        # Filter for Sprint Qualifying or Sprint Shootout sessions
+        sprint_sessions = [s for s in all_sessions if s["name"] in ["Sprint_Qualifying", "Sprint_Shootout"]]
+    except Exception as e:
+        logger.error(f"Error finding sprint sessions for event {event_id}. Error: {e}")
+        return
+
+    if not sprint_sessions:
+        logger.debug("No Sprint Qualifying or Sprint Shootout sessions found for this event.")
+        return
+
+    logger.info(f"Found {len(sprint_sessions)} sprint session(s) to backport constructors to.")
+
+    # For each sprint session, update driver_sessions with constructor data
+    for sprint_session in sprint_sessions:
+        sprint_session_id = sprint_session["id"]
+
+        # Get all driver sessions for this sprint session
+        try:
+            driver_sessions = find_in_table(
+                DRIVER_SESSIONS_TABLE,
+                limit=-1,
+                session_id=sprint_session_id,
+            )
+            logger.debug(f"Found {len(driver_sessions)} driver sessions for sprint session {sprint_session_id}.")
+        except Exception as e:
+            logger.error(f"Error finding driver sessions for sprint session {sprint_session_id}. Error: {e}")
+            continue
+
+        if not driver_sessions:
+            logger.debug(f"No driver sessions found for sprint session {sprint_session_id}.")
+            continue
+
+        # Update each driver session with constructor from Race session
+        for driver_session in driver_sessions:
+            driver_id = driver_session["driver_id"]
+
+            # Get the constructor ID for this driver from the pre-built mapping
+            constructor_id = driver_constructor_map.get(driver_id)
+
+            if not constructor_id:
+                logger.debug(f"No constructor found for driver {driver_id} in Race session.")
+                continue
+
+            # Update the driver_session with constructor_id
+            try:
+                update_table(
+                    DRIVER_SESSIONS_TABLE,
+                    {"constructor_id": constructor_id},
+                    id=driver_session["id"],
+                )
+                logger.debug(f"Backported constructor {constructor_id} to driver session {driver_session['id']}.")
+            except Exception as e:
+                logger.error(f"Error updating driver session {driver_session['id']} with constructor. Error: {e}")
+
+    logger.info("Successfully backported constructors to Sprint Qualifying/Shootout sessions.")
 
 
 def insert_results(session: fastf1.core.Session, driver_session_map: dict):

@@ -645,12 +645,13 @@ WHEN NOT MATCHED THEN
 # region supabase
 
 
-def find_in_table(table_name: str, **kwargs):
+def find_in_table(table_name: str, limit: int = 1, **kwargs):
     """
     Find rows in a table based on specific column values.
 
     Args:
     - table_name: The name of the table to search in.
+    - limit: The maximum number of rows to return (-1 for all rows - supabase limit is 1000 by default).
     - kwargs: Column-value pairs to search for in the specified table.
 
     Returns:
@@ -663,7 +664,9 @@ def find_in_table(table_name: str, **kwargs):
     supabase = SupabaseClient.get_client()
     if supabase is not None:
         try:
-            query = supabase.table(table_name).select("*").limit(1)
+            query = supabase.table(table_name).select("*")
+            if limit != -1:
+                query = query.limit(limit)
             for column_name, value in kwargs.items():
                 query = query.eq(column_name, value)
             response = query.execute()

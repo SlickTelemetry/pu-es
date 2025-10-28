@@ -212,7 +212,7 @@ def main(
 
                 # Insert constructors and update driver_sessions
                 constructor_map = insert_constructors(session)
-                update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map)
+                update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map, event_id)
 
                 # Insert results data
                 insert_results(session, driver_session_map)
