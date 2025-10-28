@@ -1,3 +1,4 @@
+import json
 import time
 import uuid
 
@@ -171,35 +172,6 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
     if existing_circuit and len(existing_circuit) > 0:
         logger.debug(f"Circuit with F1 key {circuit_key} already exists. Skipping ingestion.")
         existing_circuit_id = existing_circuit[0]["id"]
-
-        # Check if session is qualifying
-        if session.name.lower() == "qualifying":
-            # Get track map data
-            telemetry_data = session.laps.pick_fastest().telemetry
-            xy_values = telemetry_data[["X", "Y"]]
-
-            # Get circuit info and combine with XY values
-            circuit_info = session.get_circuit_info()
-            circuit_details_dict = {
-                "corners": circuit_info.corners.to_dict(orient="records"),
-                "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
-                "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
-                "rotation": -circuit_info.rotation,
-                "xy_values": xy_values.to_dict(orient="records"),
-            }
-            circuit_details_json = circuit_details_dict
-
-            # Update circuit details in the existing circuit
-            try:
-                update_table(
-                    CIRCUITS_TABLE,
-                    {"circuit_details": circuit_details_json},
-                    id=existing_circuit_id,
-                )
-                logger.info(f"Circuit details updated successfully for {circuit_location}.")
-            except Exception as e:
-                logger.error(f"Error updating circuit details: {e}")
-
         return str(existing_circuit_id)
     else:
         logger.info(f"Inserting circuit data for {circuit_location} ...")
@@ -216,6 +188,21 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         except Exception as e:
             logger.error(f"Failed to fetch circuit lat/long data from Jolpica cache: {e}")
 
+        # Get track map data from Practice 1
+        if session.name == "Practice 1":
+            telemetry_data = session.laps.pick_fastest().telemetry
+            xy_values = telemetry_data[["X", "Y"]]
+
+            # Get circuit info and combine with XY values
+            circuit_info = session.get_circuit_info()
+            circuit_details = {
+                "corners": circuit_info.corners.to_dict(orient="records"),
+                "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
+                "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
+                "rotation": -circuit_info.rotation,
+                "xy_values": xy_values.to_dict(orient="records"),
+            }
+
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
@@ -225,7 +212,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
             latitude=latitude,
             longitude=longitude,
             year=year,
-            circuit_details=None,
+            circuit_details=json.dumps(circuit_details) if circuit_details else None,
         )
         insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
         logger.info(f"Circuit data insert successful for {circuit_location}.")
