@@ -1,3 +1,9 @@
+## 0.21.10 (2025-10-29)
+
+### Refactor
+
+- PUES-128 "backport" missing constructors from race session
+
 ## 0.21.9 (2025-10-22)
 
 ### Fix
