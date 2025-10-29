@@ -1,3 +1,9 @@
+## 0.21.11 (2025-10-29)
+
+### Fix
+
+- **cache**: add missing 2025 US GP jolpica cache
+
 ## 0.21.10 (2025-10-29)
 
 ### Refactor
