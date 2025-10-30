@@ -1,3 +1,9 @@
+## 0.21.12 (2025-10-30)
+
+### Fix
+
+- **circuits**: PUES-131 track map from other sessions
+
 ## 0.21.11 (2025-10-29)
 
 ### Fix
