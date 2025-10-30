@@ -172,6 +172,54 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
     if existing_circuit and len(existing_circuit) > 0:
         logger.debug(f"Circuit with F1 key {circuit_key} already exists. Skipping ingestion.")
         existing_circuit_id = existing_circuit[0]["id"]
+
+        # Insert circuit details if they are not already set
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        try:
+            existing_details = existing_circuit[0].get("circuit_details")
+        except Exception:
+            existing_details = None
+
+        # Only attempt an insert if details are missing
+        if not existing_details:
+            circuit_details = None
+            try:
+                # Try to build circuit details from sessions 2 through 5 if telemetry is available
+                for session_number in range(2, 6):
+                    if circuit_details:
+                        break
+                    try:
+                        temp_session = load_session_data(year, grand_prix, session_number)
+                        if temp_session is None:
+                            continue
+                        telemetry_data = temp_session.laps.pick_fastest().telemetry
+                        if telemetry_data is None or telemetry_data.empty:
+                            continue
+                        xy_values = telemetry_data[["X", "Y"]]
+                        circuit_info = temp_session.get_circuit_info()
+                        circuit_details = {
+                            "corners": circuit_info.corners.to_dict(orient="records"),
+                            "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
+                            "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
+                            "rotation": -circuit_info.rotation,
+                            "xy_values": xy_values.to_dict(orient="records"),
+                        }
+                    except Exception as inner_e:
+                        logger.debug(f"Circuit details not available from session {session_number}. Error: {inner_e}")
+            except Exception as e:
+                logger.debug(f"Circuit details loop failed. Error: {e}")
+
+            if circuit_details:
+                try:
+                    update_table(
+                        CIRCUITS_TABLE,
+                        {"circuit_details": circuit_details},
+                        id=existing_circuit_id,
+                    )
+                    logger.warning(f"Updated circuit details for existing circuit id {existing_circuit_id}.")
+                except Exception as e:
+                    logger.error(f"Failed to update circuit details for circuit id {existing_circuit_id}. Error: {e}")
+
         return str(existing_circuit_id)
     else:
         logger.info(f"Inserting circuit data for {circuit_location} ...")
@@ -188,20 +236,43 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         except Exception as e:
             logger.error(f"Failed to fetch circuit lat/long data from Jolpica cache: {e}")
 
-        # Get track map data from Practice 1
-        if session.name == "Practice 1":
-            telemetry_data = session.laps.pick_fastest().telemetry
-            xy_values = telemetry_data[["X", "Y"]]
+        circuit_details = None
 
-            # Get circuit info and combine with XY values
-            circuit_info = session.get_circuit_info()
-            circuit_details = {
-                "corners": circuit_info.corners.to_dict(orient="records"),
-                "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
-                "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
-                "rotation": -circuit_info.rotation,
-                "xy_values": xy_values.to_dict(orient="records"),
-            }
+        # XY data for 2023 Hungary GP (round #11) practice 1 fastest lap is incorrect for trackmap
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        if year == 2023 and grand_prix == 11:
+            pass
+        # 2023 Belgium GP (round #9) practice 1 fastest lap telemetry unavailable
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        elif year == 2023 and grand_prix == 9:
+            pass
+
+        # XY data for 2021 Dutch GP (round #13) practice 1 fastest lap is incorrect for trackmap
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        elif year == 2021 and grand_prix == 13:
+            pass
+        # XY data for 2021 Emilia Romagna GP (round #2) practice 1 fastest lap is incorrect for trackmap
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        elif year == 2021 and grand_prix == 2:
+            pass
+        # Get track map data from Practice 1 if not a special case
+        else:
+            try:
+                telemetry_data = session.laps.pick_fastest().telemetry
+                xy_values = telemetry_data[["X", "Y"]]
+
+                # Get circuit info and combine with XY values
+                circuit_info = session.get_circuit_info()
+                circuit_details = {
+                    "corners": circuit_info.corners.to_dict(orient="records"),
+                    "marshal_lights": circuit_info.marshal_lights.to_dict(orient="records"),
+                    "marshal_sectors": circuit_info.marshal_sectors.to_dict(orient="records"),
+                    "rotation": -circuit_info.rotation,
+                    "xy_values": xy_values.to_dict(orient="records"),
+                }
+            except Exception as e:
+                logger.warning(f"Error fetching circuit details for Practice 1: {e}")
+                circuit_details = None
 
         circuit_data = Circuit(
             id=circuit_id,
@@ -519,7 +590,7 @@ def update_driver_sessions_with_constructor(
     if session.name == "Race" and constructor_map:
         event_format = session.event["EventFormat"]
         if event_format in ["sprint_shootout", "sprint_qualifying"]:
-            logger.info(
+            logger.warning(
                 f"Sprint weekend detected (format: {event_format}). "
                 f"Backporting constructors to Sprint Qualifying/Shootout sessions."
             )
@@ -553,7 +624,7 @@ def _backport_constructors_to_sprint_sessions(
         logger.debug("No Sprint Qualifying or Sprint Shootout sessions found for this event.")
         return
 
-    logger.info(f"Found {len(sprint_sessions)} sprint session(s) to backport constructors to.")
+    logger.warning(f"Found {len(sprint_sessions)} sprint session(s) to backport constructors to.")
 
     # For each sprint session, update driver_sessions with constructor data
     for sprint_session in sprint_sessions:

@@ -168,7 +168,7 @@ def main(
 
                 if session:
                     process_session(session, year, grand_prix)
-                    logger.info(f"Session {session_num} processing complete.")
+                    logger.info(f"Session {session_num} - {session.name} processing complete.")
 
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
 
