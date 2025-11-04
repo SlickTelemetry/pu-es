@@ -339,9 +339,10 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         - The second dictionary maps driver numbers to driver session IDs.
     """
 
+    filtered_results = session.results.copy()
+
     # https://slicktelemetry.youtrack.cloud/issue/PUES-75
     # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-    filtered_results = session.results.copy()
     if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
         filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
 
@@ -349,6 +350,11 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
     if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
         filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-132
+    # Filter out drivers having "None None" as their full name from year 2025 gp 16 session 1
+    if session.event.EventDate.year == 2025 and session.event.RoundNumber == 16 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
 
     drivers = filtered_results["DriverNumber"].tolist()
     driver_map = {}  # Map driver number to driver ID
