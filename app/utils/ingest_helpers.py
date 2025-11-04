@@ -339,22 +339,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
         - The second dictionary maps driver numbers to driver session IDs.
     """
 
-    filtered_results = session.results.copy()
-
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
-
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
-    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
-
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-132
-    # Filter out drivers having "None None" as their full name from year 2025 gp 16 session 1
-    if session.event.EventDate.year == 2025 and session.event.RoundNumber == 16 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+    filtered_results = _filter_session_results(session, session.results)
 
     drivers = filtered_results["DriverNumber"].tolist()
     driver_map = {}  # Map driver number to driver ID
@@ -549,16 +534,7 @@ def update_driver_sessions_with_constructor(
     # Build driver_id -> constructor_id mapping
     driver_constructor_map = {}
 
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-    filtered_results = session.results.copy()
-    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
-
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
-    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+    filtered_results = _filter_session_results(session, session.results)
 
     for drv in filtered_results["DriverNumber"].tolist():
         # Check if DriverNumber is between 1 and 99
@@ -696,16 +672,7 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
 
     results_list = []
 
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
-    filtered_results = session.results.copy()
-    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
-
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
-    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
-    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
-        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+    filtered_results = _filter_session_results(session, session.results)
 
     for _, result in filtered_results.iterrows():
         # Check if DriverNumber is between 1 and 99
@@ -1226,3 +1193,35 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
         upsert_into_table(SCHEDULE_TABLE, event_schedule_list)
     logger.info("Event schedule data insert successful.")
     return True
+
+
+def _filter_session_results(session: fastf1.core.Session, results: pd.DataFrame) -> pd.DataFrame:
+    """
+    Filter session results to exclude problematic driver entries based on known issues.
+
+    Args:
+    - session: The session object containing event and session information.
+    - results: The results DataFrame to filter.
+
+    Returns:
+    - filtered_results: The filtered DataFrame with problematic entries removed.
+    """
+
+    filtered_results = results.copy()
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
+    if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
+    if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
+
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-132
+    # Filter out drivers having "None None" as their full name from year 2025 gp 16 session 1
+    if session.event.EventDate.year == 2025 and session.event.RoundNumber == 16 and session.name == "Practice 1":
+        filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
+
+    return filtered_results
