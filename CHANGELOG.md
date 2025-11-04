@@ -1,3 +1,9 @@
+## 0.21.14 (2025-11-04)
+
+### Fix
+
+- **drivers**: PUES-132 filter out incorrectly present drivers
+
 ## 0.21.13 (2025-11-04)
 
 ### Fix
