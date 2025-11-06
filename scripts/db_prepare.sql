@@ -416,15 +416,14 @@ ALTER TABLE "fia_documents" ENABLE ROW LEVEL SECURITY;
 -- Disable the "pg_graphql" extension
 DROP extension IF EXISTS pg_graphql;
 
--- 4. Create Essential Indexes (Based on Actual Query Patterns); excluding telemetry ingestion (TODO revisit)
+-- 4. Create Essential Indexes
 -- Driver sessions (heavily used in joins)
 CREATE INDEX idx_driver_sessions_constructor_id ON driver_sessions (constructor_id);
 CREATE INDEX idx_driver_sessions_driver_id ON driver_sessions (driver_id);
 CREATE INDEX idx_driver_sessions_session_id ON driver_sessions (session_id);
 
 -- Composite index for main GraphQL pattern
-CREATE INDEX idx_driver_sessions_session_driver_constructor 
-ON driver_sessions (session_id, driver_id, constructor_id);
+CREATE INDEX idx_driver_sessions_session_driver_constructor ON driver_sessions (session_id, driver_id, constructor_id);
 
 -- Laps (for fastest lap/sector queries)
 CREATE INDEX idx_laps_driver_session_id ON laps (driver_session_id);
@@ -439,6 +438,14 @@ CREATE INDEX idx_laps_lap_time ON laps (lap_time);
 
 -- Results (for race results)
 CREATE INDEX idx_results_driver_session_id ON results (driver_session_id);
+
+-- Telemetry (for telemetry queries)
+CREATE INDEX idx_telemetry_driver_session_id ON telemetry (driver_session_id);
+CREATE INDEX idx_telemetry_driver_session_time ON telemetry (driver_session_id, session_time);
+CREATE INDEX idx_telemetry_date ON telemetry (date);
+CREATE INDEX idx_telemetry_time ON telemetry (time);
+CREATE INDEX idx_telemetry_source ON telemetry (source);
+CREATE INDEX idx_telemetry_status ON telemetry (status);
 
 -- Sessions (for event lookups)
 CREATE INDEX idx_sessions_event_id ON sessions (event_id);
