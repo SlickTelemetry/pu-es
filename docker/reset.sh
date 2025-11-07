@@ -13,9 +13,24 @@ then
 fi
 
 echo "Cleaning up data directories..."
+
+# Detect if we're in prod or dev environment
+# Check if compose.dev.yaml exists (only present in dev, not deployed to prod)
+if [[ -f "$SCRIPT_DIR/compose.dev.yaml" ]]; then
+    # Development: use local bind mount paths
+    DB_DATA_DIR="$SCRIPT_DIR/volumes/db/data"
+    ANALYTICS_DB_DATA_DIR="$SCRIPT_DIR/volumes/analytics-db/data"
+    echo "Detected development environment"
+else
+    # Production: use VM mount paths
+    DB_DATA_DIR="/mnt/db-data/db"
+    ANALYTICS_DB_DATA_DIR="/mnt/db-data/analytics-db"
+    echo "Detected production environment"
+fi
+
 BIND_MOUNTS=(
-  "$SCRIPT_DIR/volumes/db/data"
-  "$SCRIPT_DIR/volumes/analytics-db/data"
+  "$DB_DATA_DIR"
+  "$ANALYTICS_DB_DATA_DIR"
 )
 
 for DIR in "${BIND_MOUNTS[@]}"; do
