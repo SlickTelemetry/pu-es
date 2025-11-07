@@ -246,7 +246,6 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         # https://slicktelemetry.youtrack.cloud/issue/PUES-131
         elif year == 2023 and grand_prix == 9:
             pass
-
         # XY data for 2021 Dutch GP (round #13) practice 1 fastest lap is incorrect for trackmap
         # https://slicktelemetry.youtrack.cloud/issue/PUES-131
         elif year == 2021 and grand_prix == 13:
@@ -254,6 +253,10 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         # XY data for 2021 Emilia Romagna GP (round #2) practice 1 fastest lap is incorrect for trackmap
         # https://slicktelemetry.youtrack.cloud/issue/PUES-131
         elif year == 2021 and grand_prix == 2:
+            pass
+        # XY data for 2025 Mexico City GP (round #20) practice 1 fastest lap is incorrect for trackmap
+        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        elif year == 2025 and grand_prix == 20:
             pass
         # Get track map data from Practice 1 if not a special case
         else:
