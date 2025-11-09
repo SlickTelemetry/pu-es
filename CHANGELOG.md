@@ -1,3 +1,9 @@
+## 0.21.16 (2025-11-09)
+
+### Perf
+
+- **jolpica**: "cooldown" not needed anymore due to cache
+
 ## 0.21.15 (2025-11-07)
 
 ### Fix
