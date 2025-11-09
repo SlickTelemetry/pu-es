@@ -19,13 +19,13 @@ RSYNC_SSH="ssh $SSH_OPTS"
 ssh $SSH_OPTS "$VM" "mkdir -p '$DEST/docker/volumes'" || { echo "Failed to create remote directory"; exit 1; }
 
 # Sync ONLY prod compose, prod env, and volumes/, excluding local data dirs
-rsync -az -e "$RSYNC_SSH" "$SCRIPT_DIR/compose.prod.yaml" "$VM:$DEST/docker/compose.prod.yaml"
-rsync -az --delete \
+rsync -avz -e "$RSYNC_SSH" "$SCRIPT_DIR/compose.prod.yaml" "$VM:$DEST/docker/compose.prod.yaml"
+rsync -avz --delete \
   --exclude 'db/data/' \
   --exclude 'analytics-db/data/' \
   -e "$RSYNC_SSH" "$SCRIPT_DIR/volumes/" "$VM:$DEST/docker/volumes/"
-rsync -az -e "$RSYNC_SSH" "$SCRIPT_DIR/.env.docker.prod" "$VM:$DEST/docker/.env.docker.prod"
-rsync -az -e "$RSYNC_SSH" "$SCRIPT_DIR/reset.sh" "$VM:$DEST/docker/reset.sh"
+rsync -avz -e "$RSYNC_SSH" "$SCRIPT_DIR/.env.docker.prod" "$VM:$DEST/docker/.env.docker.prod"
+rsync -avz -e "$RSYNC_SSH" "$SCRIPT_DIR/reset.sh" "$VM:$DEST/docker/reset.sh"
 
 # Make reset.sh executable on the server
 ssh $SSH_OPTS "$VM" "chmod +x '$DEST/docker/reset.sh'" || { echo "Failed to make reset.sh executable"; exit 1; }
