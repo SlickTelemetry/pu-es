@@ -957,7 +957,7 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
         tel_data["id"] = [str(uuid.uuid4()) for _ in range(n)]
         tel_data["driver_session_id"] = driver_session_id
 
-        # Vectorized conversion and sanitization using method chaining with assign
+        # Vectorized conversion and sanitization
         tel_data = tel_data.assign(
             # Convert "Date" (which can be NaT, null, or "nan") to ISO strings
             date_iso=lambda df: pd.to_datetime(df["Date"], errors="coerce").dt.strftime("%Y-%m-%dT%H:%M:%S"),

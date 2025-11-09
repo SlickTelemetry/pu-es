@@ -228,10 +228,7 @@ def main(
                 insert_weather_data(session, session_id)
 
                 # Insert telemetry data
-                if skip_telemetry_ingestion:
-                    # sleep to avoid overwhelming the FastF1 API (jolpica)
-                    time.sleep(2)
-                else:
+                if not skip_telemetry_ingestion:
                     insert_telemetry_data(session, driver_session_map)
 
                 # Insert track status data
