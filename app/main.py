@@ -43,7 +43,8 @@ def main(
     session_number: Optional[Union[int, list[int]]] = None,
     cache_only: bool = False,
     no_cache: bool = False,
-    force_update: bool = False,
+    force_update_database: bool = False,
+    force_update_fastf1_cache: bool = False,
     drop_telemetry_indexes: bool = False,
     skip_telemetry_ingestion: bool = False,
 ) -> bool:
@@ -58,7 +59,8 @@ def main(
         in the given Grand Prix.
     - cache_only: If True, only the Fast-F1 cache will be populated. Cannot be used with no_cache.
     - no_cache: If True, the Fast-F1 cache will not be populated. Cannot be used with cache_only.
-    - force_update: If True, existing (fastf1 cache and database) data will be deleted and re-populated.
+    - force_update_database: If True, existing database entries will be deleted and re-populated.
+    - force_update_fastf1_cache: If True, existing Fast-F1 cache will be renewed.
     - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
     - skip_telemetry_ingestion: If True, telemetry data will not be ingested into the database.
     
@@ -187,7 +189,7 @@ def main(
                 # Check if the session is already in the database
                 existing_session = find_in_table(SESSIONS_TABLE, date=sanitize_date(session.date))
                 if existing_session and len(existing_session) > 0:
-                    if force_update:
+                    if force_update_database:
                         # Retrieve session_id from the database
                         session_id = existing_session[0]["id"]
                         # Delete existing session data
@@ -242,9 +244,16 @@ def main(
 
     # Log all arguments
     logger.info(
-        f"Arguments received - year: {year}, grand_prix: {grand_prix}, session_number: {session_number}, "
-        f"cache_only: {cache_only}, no_cache: {no_cache}, force_update: {force_update}, "
-        f"drop_telemetry_indexes: {drop_telemetry_indexes}, skip_telemetry_ingestion: {skip_telemetry_ingestion}"
+        f"Arguments received:\n"
+        f"  year: {year}\n"
+        f"  grand_prix: {grand_prix}\n"
+        f"  session_number: {session_number}\n"
+        f"  cache_only: {cache_only}\n"
+        f"  no_cache: {no_cache}\n"
+        f"  force_update_database: {force_update_database}\n"
+        f"  force_update_fastf1_cache: {force_update_fastf1_cache}\n"
+        f"  drop_telemetry_indexes: {drop_telemetry_indexes}\n"
+        f"  skip_telemetry_ingestion: {skip_telemetry_ingestion}"
     )
 
     total_time_start = time.time()
@@ -268,7 +277,7 @@ def main(
             os.makedirs(FASTF1_CACHE_DIR)
 
         # Enable Fast-F1 cache
-        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=force_update)
+        fastf1.Cache.enable_cache(FASTF1_CACHE_DIR, force_renew=force_update_fastf1_cache)
 
     fastf1.logger.set_log_level(logging.ERROR)
 

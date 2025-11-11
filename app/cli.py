@@ -144,12 +144,21 @@ def sessions(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
-    force_update: Annotated[
+    force_update_database: Annotated[
         bool,
         typer.Option(
-            "--force-update",
+            "--force-update-database",
             "-f",
-            help="Force update FastF1 cache and database entries.",
+            help="Force update database entries.",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    force_update_fastf1_cache: Annotated[
+        bool,
+        typer.Option(
+            "--force-update-fastf1-cache",
+            "-g",
+            help="Force update FastF1 cache only.",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -196,7 +205,8 @@ def sessions(
         session_numbers,
         cache_only=cache_only,
         no_cache=no_cache,
-        force_update=force_update,
+        force_update_database=force_update_database,
+        force_update_fastf1_cache=force_update_fastf1_cache,
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
@@ -241,12 +251,21 @@ def weekends(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
-    force_update: Annotated[
+    force_update_database: Annotated[
         bool,
         typer.Option(
-            "--force-update",
+            "--force-update-database",
             "-f",
-            help="Force update FastF1 cache and database entries.",
+            help="Force update database entries.",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    force_update_fastf1_cache: Annotated[
+        bool,
+        typer.Option(
+            "--force-update-fastf1-cache",
+            "-g",
+            help="Force update FastF1 cache only.",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -290,7 +309,8 @@ def weekends(
         gps_numbers,
         cache_only=cache_only,
         no_cache=no_cache,
-        force_update=force_update,
+        force_update_database=force_update_database,
+        force_update_fastf1_cache=force_update_fastf1_cache,
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
@@ -334,12 +354,21 @@ def seasons(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
-    force_update: Annotated[
+    force_update_database: Annotated[
         bool,
         typer.Option(
-            "--force-update",
+            "--force-update-database",
             "-f",
-            help="Force update FastF1 cache and database entries.",
+            help="Force update database entries.",
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    force_update_fastf1_cache: Annotated[
+        bool,
+        typer.Option(
+            "--force-update-fastf1-cache",
+            "-g",
+            help="Force update FastF1 cache only.",
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
@@ -383,7 +412,8 @@ def seasons(
         years_to_ingest,
         cache_only=cache_only,
         no_cache=no_cache,
-        force_update=force_update,
+        force_update_database=force_update_database,
+        force_update_fastf1_cache=force_update_fastf1_cache,
         drop_telemetry_indexes=drop_telemetry_indexes,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )

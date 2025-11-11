@@ -93,7 +93,8 @@ class Sessions:
     selected_weekend: int = MAX_GPS
     cache_only: bool = False
     no_cache: bool = False
-    force_update: bool = False
+    force_update_database: bool = False
+    force_update_fastf1_cache: bool = False
     drop_telemetry_indexes: bool = False
     skip_telemetry_ingestion: bool = False
 
@@ -110,7 +111,8 @@ class Weekends:
     selected_year: int = MAX_YEAR
     cache_only: bool = False
     no_cache: bool = False
-    force_update: bool = False
+    force_update_database: bool = False
+    force_update_fastf1_cache: bool = False
     drop_telemetry_indexes: bool = False
     skip_telemetry_ingestion: bool = False
 
@@ -126,7 +128,8 @@ class Seasons:
 
     cache_only: bool = False
     no_cache: bool = False
-    force_update: bool = False
+    force_update_database: bool = False
+    force_update_fastf1_cache: bool = False
     drop_telemetry_indexes: bool = False
     skip_telemetry_ingestion: bool = False
 
@@ -526,7 +529,8 @@ async def ingest_sessions():
             unique_sessions,
             cache_only=sessions_obj.cache_only,
             no_cache=sessions_obj.no_cache,
-            force_update=sessions_obj.force_update,
+            force_update_database=sessions_obj.force_update_database,
+            force_update_fastf1_cache=sessions_obj.force_update_fastf1_cache,
             drop_telemetry_indexes=sessions_obj.drop_telemetry_indexes,
             skip_telemetry_ingestion=sessions_obj.skip_telemetry_ingestion,
         )
@@ -561,7 +565,8 @@ async def ingest_weekends():
             unique_weekends,
             cache_only=weekends_obj.cache_only,
             no_cache=weekends_obj.no_cache,
-            force_update=weekends_obj.force_update,
+            force_update_database=weekends_obj.force_update_database,
+            force_update_fastf1_cache=weekends_obj.force_update_fastf1_cache,
             drop_telemetry_indexes=weekends_obj.drop_telemetry_indexes,
             skip_telemetry_ingestion=weekends_obj.skip_telemetry_ingestion,
         )
@@ -597,7 +602,8 @@ async def ingest_seasons():
             unique_years,
             cache_only=seasons_obj.cache_only,
             no_cache=seasons_obj.no_cache,
-            force_update=seasons_obj.force_update,
+            force_update_database=seasons_obj.force_update_database,
+            force_update_fastf1_cache=seasons_obj.force_update_fastf1_cache,
             drop_telemetry_indexes=seasons_obj.drop_telemetry_indexes,
             skip_telemetry_ingestion=seasons_obj.skip_telemetry_ingestion,
         )
@@ -1042,7 +1048,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.checkbox("no-cache (-n)").bind_value(sessions_obj, "no_cache").on(
                 "update:model-value", lambda: handle_cache_checkboxes(sessions_obj, "no_cache")
             )
-            ui.checkbox("force_update (-f)").bind_value(sessions_obj, "force_update")
+            ui.checkbox("force_update_database (-f)").bind_value(sessions_obj, "force_update_database")
+            ui.checkbox("force_update_fastf1_cache (-g)").bind_value(sessions_obj, "force_update_fastf1_cache")
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(sessions_obj, "drop_telemetry_indexes")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(sessions_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
@@ -1074,7 +1081,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.checkbox("no-cache (-n)").bind_value(weekends_obj, "no_cache").on(
                 "update:model-value", lambda: handle_cache_checkboxes(weekends_obj, "no_cache")
             )
-            ui.checkbox("force_update (-f)").bind_value(weekends_obj, "force_update")
+            ui.checkbox("force_update_database (-f)").bind_value(weekends_obj, "force_update_database")
+            ui.checkbox("force_update_fastf1_cache (-g)").bind_value(weekends_obj, "force_update_fastf1_cache")
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(weekends_obj, "drop_telemetry_indexes")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(weekends_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
@@ -1103,7 +1111,8 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.checkbox("no-cache (-n)").bind_value(seasons_obj, "no_cache").on(
                 "update:model-value", lambda: handle_cache_checkboxes(seasons_obj, "no_cache")
             )
-            ui.checkbox("force_update (-f)").bind_value(seasons_obj, "force_update")
+            ui.checkbox("force_update_database (-f)").bind_value(seasons_obj, "force_update_database")
+            ui.checkbox("force_update_fastf1_cache (-g)").bind_value(seasons_obj, "force_update_fastf1_cache")
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(seasons_obj, "drop_telemetry_indexes")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(seasons_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
