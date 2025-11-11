@@ -1,3 +1,9 @@
+## 0.22.0 (2025-11-11)
+
+### Feat
+
+- separate force update for fastf1 cache and database entries
+
 ## 0.21.16 (2025-11-09)
 
 ### Perf
