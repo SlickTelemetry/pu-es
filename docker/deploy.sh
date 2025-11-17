@@ -34,5 +34,7 @@ ssh $SSH_OPTS "$VM" "chmod +x '$DEST/docker/reset.sh'" || { echo "Failed to make
 ssh $SSH_OPTS "$VM" "
   cd '$DEST' &&
   docker compose -f docker/compose.prod.yaml --env-file docker/.env.docker.prod pull &&
-  docker compose -f docker/compose.prod.yaml --env-file docker/.env.docker.prod up --detach
+  docker compose -f docker/compose.prod.yaml --env-file docker/.env.docker.prod up --detach &&
+  docker compose -f docker/compose.prod.yaml --env-file docker/.env.docker.prod rm -f &&
+  docker image prune -a -f
 "
