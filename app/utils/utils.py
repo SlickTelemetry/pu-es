@@ -386,12 +386,22 @@ def db_size() -> Optional[str]:
     Return database size as a human-readable string.
 
     Returns:
-    - Optional[str]: Size of db (e.g., '42 MB') or None if an error occurs.
+    - Optional[str]: Size of db in human readable format or None if an error occurs.
     """
 
-    conn = DatabaseConnection.get_connection()
-    if conn is not None:
-        try:
+    # Use a separate connection to avoid conflicts with index creation
+    # pg_database_size() is fast and doesn't need locks, but using a separate
+    # connection ensures we don't interfere with any ongoing operations
+    conn = None
+    try:
+        import psycopg
+
+        from app.utils.constants import SUPABASE_CONNECTION_STRING
+
+        if SUPABASE_CONNECTION_STRING:
+            # Create a new connection (no timeout needed - pg_database_size is fast)
+            conn = psycopg.connect(SUPABASE_CONNECTION_STRING)
+
             with conn.cursor() as cursor:
                 cursor.execute("SELECT pg_size_pretty(pg_database_size(current_database()));")
                 response = cursor.fetchone()
@@ -406,10 +416,18 @@ def db_size() -> Optional[str]:
                 size: str = str(response[0])
                 logger.info(f"Database size: {size}")
                 return size
-        except Exception as e:
-            logger.error(f"Failed to get database size: {e}")
+        else:
+            logger.error("Supabase connection string is not set.")
             return None
-    return None
+    except Exception as e:
+        logger.error(f"Failed to get database size: {e}")
+        return None
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 
 def drop_telemetry_indexes() -> bool:

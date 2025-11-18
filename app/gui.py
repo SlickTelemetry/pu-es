@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 from dataclasses import dataclass
+from typing import Optional
 
 from loguru import logger
 from nicegui import app, binding, ui
@@ -968,21 +969,29 @@ def validate_rounds_input(value: str | None) -> str | None:
     return None
 
 
-def ingest_db_size():
+async def ingest_db_size():
     """
     Ingests the database size and updates the UI label.
     """
 
     from app.utils.utils import db_size
 
-    success = db_size()
-    reset_countdown()
-    if success:
+    try:
+        # Run in thread to avoid blocking UI thread
+        success = await asyncio.to_thread(db_size)
+        reset_countdown()
+        if success:
+            if db_size_label is not None:
+                db_size_label.set_text(str(success))
+        else:
+            if db_size_label is not None:
+                db_size_label.set_text("")
+            ui.notify("Failed to get db size.", type="negative")
+    except Exception as e:
+        logger.error(f"Error getting db size: {e}")
         if db_size_label is not None:
-            db_size_label.set_text(str(success))
-    else:
-        db_size_label.set_text("")
-        ui.notify("Failed to get db size.", type="negative")
+            db_size_label.set_text("")
+        ui.notify(f"Failed to get db size: {str(e)}", type="negative")
 
 
 def reset_countdown():
@@ -1245,7 +1254,7 @@ with ui.row().classes("w-full flex flex-nowrap"):
 ui.separator()
 # Logs
 with ui.row().classes("items-center w-full"):
-    ui.button("Ingest DB Size", on_click=lambda: [ingest_db_size(), reset_countdown()]).classes("rounded").props(
+    ui.button("Ingest DB Size", on_click=lambda: asyncio.create_task(ingest_db_size())).classes("rounded").props(
         "color=primary"
     )
     ui.label("DB Size: ").classes("font-mono")
