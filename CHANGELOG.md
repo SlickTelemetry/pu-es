@@ -1,3 +1,9 @@
+## 0.22.1 (2025-11-18)
+
+### Fix
+
+- **gui**: PUES-137 prevent freeze when querying db during index creation
+
 ## 0.22.0 (2025-11-11)
 
 ### Feat
