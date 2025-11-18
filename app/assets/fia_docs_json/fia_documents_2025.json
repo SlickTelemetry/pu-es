@@ -1,4 +1,390 @@
 {
+  "Sao Paulo Grand Prix": [
+    {
+      "document_name": "Doc 70 - Championship Points",
+      "publish_time": "2025-11-09T22:50:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_championship_points.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 69 - Final Race Classification",
+      "publish_time": "2025-11-09T22:45:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_final_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 68 - Corrected Race - Infringement - Car 81 - Causing a collision with Car 12 in Turn 1",
+      "publish_time": "2025-11-09T22:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_corrected_race_-_infringement_-_car_81_-_causing_a_collision_with_car_12_in_turn_1.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 67 - Race Scrutineering",
+      "publish_time": "2025-11-09T22:32:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_race_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 65 - Corrected - Sprint Infringement - Car 30 - Causing a Collision (With Car 87 at T4)",
+      "publish_time": "2025-11-09T22:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_corrected_-_sprint_infringement_-_car_30_-_causing_a_collision_with_car_87_at_t4.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 64 - Race Deleted Lap Times",
+      "publish_time": "2025-11-09T20:07:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_race_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 61 - Infringement - Car 44 - Causing a collision with Car 43 in Turn 15",
+      "publish_time": "2025-11-09T20:03:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_44_-_causing_a_collision_with_car_43_in_turn_15.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 59 - Infringement - Car 22 - Causing a collision with Car 18 in Turn 8",
+      "publish_time": "2025-11-09T20:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_22_-_causing_a_collision_with_car_18_in_turn_8.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 60 - Infringement - Car 22 - Failure to serve a time penalty during a pit stop",
+      "publish_time": "2025-11-09T20:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_22_-_failure_to_serve_a_time_penalty_during_a_pit_stop.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 62 - Provisional Race Classification",
+      "publish_time": "2025-11-09T19:53:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_provisional_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 58 - Final Starting Grid",
+      "publish_time": "2025-11-09T17:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_final_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 57 - Parts and parameters been replaced and or changed during Parc Fermé",
+      "publish_time": "2025-11-09T16:59:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 56 - Infringement - Car 1 - PU elements and changes made during Parc Ferme",
+      "publish_time": "2025-11-09T16:33:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_1_-_pu_elements_and_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 55 - Infringement - Car 31 - PU elements and changes made during Parc Ferme",
+      "publish_time": "2025-11-09T16:27:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_31_-_pu_elements_and_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 54 - Parc Fermé Issues",
+      "publish_time": "2025-11-09T14:44:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_parc_ferme_issues_0.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 52 - Pre-Race Procedure",
+      "publish_time": "2025-11-09T12:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_pre-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 53 - Post-Race Procedure",
+      "publish_time": "2025-11-09T12:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_post-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 51 - Self Scrutineering after Survival Cell Change",
+      "publish_time": "2025-11-09T12:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_self_scrutineering_after_survival_cell_change.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 49 - Provisional Starting Grid",
+      "publish_time": "2025-11-08T22:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_provisional_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 48 - Final Qualifying Classification",
+      "publish_time": "2025-11-08T22:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_final_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 47 - Qualifying Scrutineering",
+      "publish_time": "2025-11-08T22:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 46 - Decision - Car 5 - Failing to set a lap time within 107%",
+      "publish_time": "2025-11-08T20:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_decision_-_car_5_-_failing_to_set_a_lap_time_within_107.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 45 - Decision - Qualifying SC2-SC1 Times",
+      "publish_time": "2025-11-08T20:33:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_decision_-_qualifying_sc2-sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 44 - Provisional Qualifying Classification",
+      "publish_time": "2025-11-08T20:25:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_provisional_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 43 - Championship Points after Sprint",
+      "publish_time": "2025-11-08T19:25:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_championship_points_after_sprint.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 42 - Final Sprint Classification",
+      "publish_time": "2025-11-08T19:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_final_sprint_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 40 - Infringement - Car 87 - Driving in a manner deemed potentially dangerous",
+      "publish_time": "2025-11-08T18:01:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_87_-_driving_in_a_manner_deemed_potentially_dangerous.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 39 - Sprint Scrutineering",
+      "publish_time": "2025-11-08T17:36:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_sprint_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 38 - Decision - Sprint Reconnaissance Laps SC2-SC1 Times",
+      "publish_time": "2025-11-08T17:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_decision_-_sprint_reconnaissance_laps_sc2-sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 37 - Provisional Sprint Classification",
+      "publish_time": "2025-11-08T16:19:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_provisional_sprint_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 36 - Summons - Car 87 - Alleged driving in a manner deemed potentially dangerous by Car 87",
+      "publish_time": "2025-11-08T16:13:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_summons_-_car_87_-_alleged_driving_in_a_manner_deemed_potentially_dangerous_by_car_87.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 33 - Summons - Turn 4 incident between Cars 30 and 87",
+      "publish_time": "2025-11-08T16:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_summons_-_turn_4_incident_between_cars_30_and_87.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 34 - Summons - Turn 4 incident between Cars 87 and 30",
+      "publish_time": "2025-11-08T16:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_summons_-_turn_4_incident_between_cars_87_and_30.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 35 - Summons - Car 30 - Alleged driving in a manner deemed potentially dangerous by Car 87",
+      "publish_time": "2025-11-08T16:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_summons_-_car_30_-_alleged_driving_in_a_manner_deemed_potentially_dangerous_by_car_87.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 32 - Final Sprint Starting Grid",
+      "publish_time": "2025-11-08T14:03:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_final_sprint_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 30 - Infringement - Car 22 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-08T13:59:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_22_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 31 - Infringement - Car 55 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-08T13:59:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_55_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 29 - Parts and Parameters been replaced and or changed during Sprint Parc Fermé",
+      "publish_time": "2025-11-08T13:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_sprint_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 28 - Parc Fermé Issues",
+      "publish_time": "2025-11-08T13:43:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_parc_ferme_issues.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 26 - Post-Qualifying Procedure",
+      "publish_time": "2025-11-08T13:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_post-qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 25 - Post-Sprint Procedure",
+      "publish_time": "2025-11-08T13:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_post-sprint_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 24 - Provisional Sprint Starting Grid",
+      "publish_time": "2025-11-07T22:42:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_provisional_sprint_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 23 - Infringement - Car 44 - Failing to slow for double yellow flags",
+      "publish_time": "2025-11-07T22:39:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_car_44_-_failing_to_slow_for_double_yellow_flags.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 22 - Final Sprint Qualifying Classification",
+      "publish_time": "2025-11-07T22:20:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_final_sprint_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 21 - P1 and Sprint Qualifying Scrutineering",
+      "publish_time": "2025-11-07T22:09:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_p1_and_sprint_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 20 - Garage doors",
+      "publish_time": "2025-11-07T22:04:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_garage_doors.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 19 - Decision - Sprint Qualifying SC2-SC1 Times",
+      "publish_time": "2025-11-07T21:40:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_decision_-_sprint_qualifying_sc2-sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 18 - Infringement - Sprint Qualifying Deleted Lap Times (Yellow Flags)",
+      "publish_time": "2025-11-07T21:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_infringement_-_sprint_qualifying_deleted_lap_times_yellow_flags.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 17 - Driver's meeting",
+      "publish_time": "2025-11-07T20:38:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_drivers_meeting__0.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 16 - Provisional Sprint Qualifying Classification",
+      "publish_time": "2025-11-07T20:34:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_provisional_sprint_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 15 - Summons - Car 44 - Alleged double yellow flag infringement",
+      "publish_time": "2025-11-07T20:32:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_summons_-_car_44_-_alleged_double_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 14 - P1 Classification",
+      "publish_time": "2025-11-07T17:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_p1_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 13 - Race Director Notes - SC2 - SC1 Times",
+      "publish_time": "2025-11-07T16:57:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_race_director_notes_-_sc2_-_sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 12 - Driver's meeting",
+      "publish_time": "2025-11-07T16:51:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_drivers_meeting_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 11 - Entry List",
+      "publish_time": "2025-11-07T13:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_entry_list.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 10 - Car Presentation Submissions",
+      "publish_time": "2025-11-07T13:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_car_presentation_submissions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 9 - Post-Sprint Qualifying Procedure",
+      "publish_time": "2025-11-07T12:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_post-sprint_qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 8 - Self Scrutineering",
+      "publish_time": "2025-11-07T11:46:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_self_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 7 - PU elements used per driver up to now",
+      "publish_time": "2025-11-07T11:45:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_pu_elements_used_per_driver_up_to_now.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 6 - Race Director's Event Notes",
+      "publish_time": "2025-11-06T22:31:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_race_directors_event_notes_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 5 - Event Notes - Circuit Map, Pit Lane Drawing, Emergency Exits Map, Quarantine Zone and Red Zones Map",
+      "publish_time": "2025-11-06T22:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_event_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_quarantine_zone_and_red_zones_map.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 4 - Car Display Procedure",
+      "publish_time": "2025-11-06T19:54:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_car_display_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 2 - Post-Race Checks on Car 81, 2025 Mexico City GP",
+      "publish_time": "2025-11-05T18:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_post-race_checks_on_car_81_2025_mexico_city_gp.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 1 - Event Notes - Pirelli Preview",
+      "publish_time": "2025-11-05T15:47:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_sao_paulo_grand_prix_-_event_notes_-_pirelli_preview.pdf",
+      "year": 2025
+    }
+  ],
   "Mexico City Grand Prix": [
     {
       "document_name": "Doc 42 - Championship Points",
