@@ -1,4 +1,366 @@
 {
+  "Las Vegas Grand Prix": [
+    {
+      "document_name": "Doc 61 - Championship Points",
+      "publish_time": "2025-11-23T11:41:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_championship_points.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 60 - Final Race Classification",
+      "publish_time": "2025-11-23T11:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_final_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 59 - Race Scrutineering",
+      "publish_time": "2025-11-23T11:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_race_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 58 - Infringement - Car 81 - Technical non-conformity (Plank Assembly) (Corrected)",
+      "publish_time": "2025-11-23T11:01:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_81_-_technical_non-conformity_plank_assembly_corrected.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 57 - Infringement - Car 4 - Technical non-conformity (Plank Assembly)",
+      "publish_time": "2025-11-23T10:45:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_4_-_technical_non-conformity_plank_assembly.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 55 - Summons - Car 4 - Technical Regulations",
+      "publish_time": "2025-11-23T08:36:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_car_4_-_technical_regulations.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 54 - Summons - Car 81 - Technical Regulations",
+      "publish_time": "2025-11-23T08:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_car_81_-_technical_regulations.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 53 - Skid Wear of Car Numbers 81 and 04",
+      "publish_time": "2025-11-23T08:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_skid_wear_of_car_numbers_81_and_04.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 52 - Provisional Race Classification",
+      "publish_time": "2025-11-23T06:41:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_provisional_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 51 - Infringement - Car 5 - Causing a collision with Car 18 in turn 1",
+      "publish_time": "2025-11-23T06:41:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_5_-_causing_a_collision_with_car_18_in_turn_1.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 50 - Infringement - Car 23 - Exceeded speed limit when leaving the grid",
+      "publish_time": "2025-11-23T07:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_23_-_exceeded_speed_limit_when_leaving_the_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 49 - Infringement - Car 23 - Collision with car 44 in Turn 14",
+      "publish_time": "2025-11-23T07:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_23_-_collision_with_car_44_in_turn_14.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 48 - Infringement - Car 12 - Moved prior to start signal",
+      "publish_time": "2025-11-23T06:40:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_12_-_moved_prior_to_start_signal.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 47 - Decision - Car 30 - Turn 1 incident with Car 81",
+      "publish_time": "2025-11-23T05:59:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_car_30_-_turn_1_incident_with_car_81.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 46 - Decision - Race SC2-SC1 Time - Car 4",
+      "publish_time": "2025-11-23T05:09:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_race_sc2-sc1_time_-_car_4.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 45 - Final Starting Grid",
+      "publish_time": "2025-11-23T04:07:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_final_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 44 - Parts and parameters been replaced and or changed during Parc Fermé",
+      "publish_time": "2025-11-23T04:06:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 43 - Infringement - Car 22 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-23T01:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_22_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 42 - Parc Fermé Issues",
+      "publish_time": "2025-11-23T01:19:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_parc_ferme_issues.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 41 - Post-Race Procedure",
+      "publish_time": "2025-11-23T01:08:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_post-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 40 - Pre-Race Procedure",
+      "publish_time": "2025-11-23T00:23:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_pre-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 39 - Provisional Starting Grid",
+      "publish_time": "2025-11-22T08:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_provisional_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 38 - Final Qualifying Classification",
+      "publish_time": "2025-11-22T08:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_final_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 37 - P3 and Qualifying Scrutineering",
+      "publish_time": "2025-11-22T07:54:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_p3_and_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 36 - Infringement - Car 43 - Electronic return of tyres",
+      "publish_time": "2025-11-22T07:48:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_43_-_electronic_return_of_tyres.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 35 - Decision - Car 55 - Alleged rejoining the track unsafely",
+      "publish_time": "2025-11-22T07:43:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_car_55_-_alleged_rejoining_the_track_unsafely.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 34 - Infringement - Qualifying Deleted Lap Times - Yellow Flags",
+      "publish_time": "2025-11-22T07:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_qualifying_deleted_lap_times_-_yellow_flags.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 33 - Infringement - Qualifying Deleted Lap Times",
+      "publish_time": "2025-11-22T07:06:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_qualifying_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 32 - Decision - Car 12 - Alleged failure to submit setup sheet",
+      "publish_time": "2025-11-22T07:06:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_car_12_-_alleged_failure_to_submit_setup_sheet.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 31 - Decision - Car 63 - Alleged failure to submit setup sheet",
+      "publish_time": "2025-11-22T07:05:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_car_63_-_alleged_failure_to_submit_setup_sheet.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 30 - Provisional Qualifying Classification",
+      "publish_time": "2025-11-22T06:27:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_provisional_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 29 - Summons - Mercedes - Failure to submit setup sheet - Car 12",
+      "publish_time": "2025-11-22T06:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_mercedes_-_failure_to_submit_setup_sheet_-_car_12.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 28 - Summons - Mercedes - Failure to submit setup sheet - Car 63",
+      "publish_time": "2025-11-22T06:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_mercedes_-_failure_to_submit_setup_sheet_-_car_63.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 27 - Summons - Car 18 - Alleged rejoining the track unsafely by car 55",
+      "publish_time": "2025-11-22T06:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_car_18_-_alleged_rejoining_the_track_unsafely_by_car_55.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 26 - Summons - Car 55 - Alleged rejoining the track unsafely",
+      "publish_time": "2025-11-22T06:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_car_55_-_alleged_rejoining_the_track_unsafely.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 25 - Summons - Alpine - Electronic return of tyres - Car 43",
+      "publish_time": "2025-11-22T06:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_alpine_-_electronic_return_of_tyres_-_car_43.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 24 - Set-Up Sheets of Car Numbers 63 and 12",
+      "publish_time": "2025-11-22T05:33:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_set-up_sheets_of_car_numbers_63_and_12.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 23 - Infringement – Car 43 – Electronic Tyre Returns (Intermediate)",
+      "publish_time": "2025-11-22T05:01:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_43_-_electronic_tyre_returns_intermediate.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 22 - P3 Classification",
+      "publish_time": "2025-11-22T02:53:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_p3_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 21 - Infringement - Car 44 - Pit lane speeding",
+      "publish_time": "2025-11-22T01:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_infringement_-_car_44_-_pit_lane_speeding.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 20 - Race Director's Event Notes V2",
+      "publish_time": "2025-11-22T00:58:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_race_directors_event_notes_v2.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 19 - Event Notes - Pirelli Preview Issue V2",
+      "publish_time": "2025-11-21T22:34:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_event_notes_-_pirelli_preview_issue_v2.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 18 - Post-Qualifying Procedure",
+      "publish_time": "2025-11-21T22:13:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_post-qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 17 - Decision - Car 16 - Alleged failure to leave the car in gear and turn off ERS",
+      "publish_time": "2025-11-21T13:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_car_16_-_alleged_failure_to_leave_the_gar_in_gear_and_turn_off_ers.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 16 - Race Director Notes - SC2 - SC1 Times",
+      "publish_time": "2025-11-21T13:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_race_director_notes_-_sc2_-_sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 15 - P1 and P2 Scrutineering",
+      "publish_time": "2025-11-21T13:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_p1_and_p2_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 14 - Summons - Car 16 - Allegedly not replacing the steering wheel and turning off ERS",
+      "publish_time": "2025-11-21T13:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_car_16_-_allegedly_not_replacing_the_steering_wheel_and_turning_off_ers.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 13 - P2 Classification",
+      "publish_time": "2025-11-21T13:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_p2_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 12 - Decision - Car 5 - Alleged failure to slow for yellow flags",
+      "publish_time": "2025-11-21T13:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_decision_-_car_5_-_alleged_failure_to_slow_for_yellow_flags.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 11 - P1 Classification",
+      "publish_time": "2025-11-21T13:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_p1_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 10 - Summons - Car 5 - Alleged yellow flag infringement",
+      "publish_time": "2025-11-21T13:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_summons_-_car_5_-_alleged_yellow_flag_infringement.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 9 - New PU elements for this Competition",
+      "publish_time": "2025-11-21T13:15:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_new_pu_elements_for_this_competition.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 8 - Entry List",
+      "publish_time": "2025-11-21T13:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_entry_list.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 7 - Car Presentation Submissions",
+      "publish_time": "2025-11-21T13:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_car_presentation_submissions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 6 - Self Scrutineering",
+      "publish_time": "2025-11-21T13:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_self_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 5 - PU elements used per driver up to now",
+      "publish_time": "2025-11-21T13:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_pu_elements_used_per_driver_up_to_now.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 4 - Race Director's Event Notes",
+      "publish_time": "2025-11-20T07:11:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_race_directors_event_notes_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 3 - Car Display Procedure",
+      "publish_time": "2025-11-20T07:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_car_display_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 2 - Event Notes - Circuit Map V2, Pit Lane Drawing, Emergency Map Exits, Quarantine Zone and Red Zones",
+      "publish_time": "2025-11-20T06:50:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_event_notes_-_circuit_map_v2_pit_lane_drawing_emergency_map_exits_quarantine_zone_and_red_zones.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 1 - Event Notes - Pirelli Preview",
+      "publish_time": "2025-11-19T01:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_las_vegas_grand_prix_-_event_notes_-_pirelli_preview.pdf",
+      "year": 2025
+    }
+  ],
   "Sao Paulo Grand Prix": [
     {
       "document_name": "Doc 70 - Championship Points",
