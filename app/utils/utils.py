@@ -1481,11 +1481,30 @@ def generate_and_save_json(documents: List[FiaDocument], output_dir: str, year: 
         # First, add all events that have new documents (these should appear first)
         for event, doc_entry in documents_to_add:
             if event not in reordered_data:
-                # Sort documents within this event by publish_time (newest first)
-                all_yearly_documents_data[event].sort(
-                    key=lambda d: datetime.fromisoformat(d["publish_time"]) if d["publish_time"] else datetime.min,
-                    reverse=True,
+                # Check if documents have "Doc # -" pattern
+                def extract_doc_number(doc_name: str) -> Optional[int]:
+                    """Extract number from 'Doc # -' pattern, return None if not found."""
+                    if not doc_name:
+                        return None
+                    match = re.search(r"Doc\s+(\d+)\s*-", doc_name)
+                    return int(match.group(1)) if match else None
+
+                # Check if any document in this event has the pattern
+                has_doc_pattern = any(
+                    extract_doc_number(d.get("document_name", "")) is not None for d in all_yearly_documents_data[event]
                 )
+
+                if has_doc_pattern:
+                    # Sort by doc number (descending: ... 3, 2, 1)
+                    all_yearly_documents_data[event].sort(
+                        key=lambda d: extract_doc_number(d.get("document_name", "")) or float("inf"), reverse=True
+                    )
+                else:
+                    # Sort documents within this event by publish_time (newest first)
+                    all_yearly_documents_data[event].sort(
+                        key=lambda d: datetime.fromisoformat(d["publish_time"]) if d["publish_time"] else datetime.min,
+                        reverse=True,
+                    )
                 reordered_data[event] = all_yearly_documents_data[event]
 
         # Then add all other existing events
