@@ -1,3 +1,9 @@
+## 0.22.2 (2025-11-24)
+
+### Fix
+
+- **fia-docs**: PUES-140 better strategy for ordering/sorting docs
+
 ## 0.22.1 (2025-11-18)
 
 ### Fix
