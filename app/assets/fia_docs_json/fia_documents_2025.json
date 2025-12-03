@@ -1,4 +1,414 @@
 {
+  "Qatar Grand Prix": [
+    {
+      "document_name": "Doc 70 - Championship Points",
+      "publish_time": "2025-11-30T21:20:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_championship_points.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 69 - Final Race Classification",
+      "publish_time": "2025-11-30T21:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_final_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 68 - Race Scrutineering",
+      "publish_time": "2025-11-30T20:49:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_race_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 67 - Decision - Car 6 - Alleged driving in an unsafe condition",
+      "publish_time": "2025-11-30T19:58:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_decision_-_car_6_-_alleged_driving_in_an_unsafe_condition.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 66 - Infringement - Race Deleted Lap Times",
+      "publish_time": "2025-11-30T19:38:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_race_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 65 - Infringement - Car 87 - Released in an unsafe condition",
+      "publish_time": "2025-11-30T19:24:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_87_-_released_in_an_unsafe_condition.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 63 - Provisional Race Classification",
+      "publish_time": "2025-11-30T18:46:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_provisional_race_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 62 - Summons - Car 6 - Alleged driving in an unsafe condition",
+      "publish_time": "2025-11-30T18:47:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_summons_-_car_6_-_alleged_driving_in_an_unsafe_condition.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 61 - Decision - Car 27 - Alleged causing a collision",
+      "publish_time": "2025-11-30T18:47:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_decision_-_car_27_-_alleged_causing_a_collision_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 60 - Infringement - Car 18 - Pit lane speeding",
+      "publish_time": "2025-11-30T19:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_18_-_pit_lane_speeding.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 59 - Infringement - Car 31 - False start - Moving before signal",
+      "publish_time": "2025-11-30T17:49:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_31_-_false_start_-_moving_before_signal.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 58 - Final Starting Grid",
+      "publish_time": "2025-11-30T16:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_final_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 57 - Parts and Parameters been replaced and or changed during Parc Fermé",
+      "publish_time": "2025-11-30T15:57:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 56 - Race Director's Event Notes V3",
+      "publish_time": "2025-11-30T15:04:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_race_directors_event_notes_v3.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 55 - Infringement - Car 43 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-30T14:33:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_43_-_changes_made_during_parc_ferme_0.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 54 - Parc Fermé Issues",
+      "publish_time": "2025-11-30T13:31:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_parc_ferme_issues.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 53 - Post-Race Procedure",
+      "publish_time": "2025-11-30T11:17:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_post-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 52 - Pre-Race Procedure",
+      "publish_time": "2025-11-30T11:14:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_pre-race_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 51 - Provisional Starting Grid",
+      "publish_time": "2025-11-29T22:21:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_provisional_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 50 - Final Qualifying Classification",
+      "publish_time": "2025-11-29T22:20:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_final_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 49 - Qualifying Scrutineering",
+      "publish_time": "2025-11-29T22:16:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 48 - Decision - Car 23 - Alleged pit lane incident with Car 31",
+      "publish_time": "2025-11-29T20:59:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_decision_-_car_23_-_alleged_pit_lane_incident_with_car_31.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 47 - Infringement - Car 55 - Unsafe release",
+      "publish_time": "2025-11-29T20:51:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_55_-_unsafe_release.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 46 - Decision - Qualifying SC2-SC1 Times",
+      "publish_time": "2025-11-29T20:31:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_decision_-_qualifying_sc2-sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 45 - Infringement - Qualifying Deleted Lap Times",
+      "publish_time": "2025-11-29T20:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_qualifying_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 44 - Provisional Qualifying Classification",
+      "publish_time": "2025-11-29T20:20:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_provisional_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 43 - Summons - Williams - Unsafe release of Car 55",
+      "publish_time": "2025-11-29T20:12:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_summons_-_williams_-_unsafe_release_of_car_55.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 42 - Summons - Car 31 - Alleged pit lane incident with Car 23",
+      "publish_time": "2025-11-29T19:25:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_summons_-_car_31_-_alleged_pit_lane_incident_with_car_23.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 41 - Summons - Car 23 - Alleged pit lane incident with Car 31",
+      "publish_time": "2025-11-29T19:24:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_summons_-_car_23_-_alleged_pit_lane_incident_with_car_31.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 40 - Championship Points after Sprint",
+      "publish_time": "2025-11-29T17:25:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_championship_points_after_sprint.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 39 - Final Sprint Classification",
+      "publish_time": "2025-11-29T17:20:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_final_sprint_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 38 - Sprint Scrutineering",
+      "publish_time": "2025-11-29T17:04:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_sprint_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 37 - Infringement - Sprint Deleted Lap Times",
+      "publish_time": "2025-11-29T16:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_sprint_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 36 - Provisional Sprint Classification",
+      "publish_time": "2025-11-29T15:55:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_provisional_sprint_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 35 - Infringement - Car 12 - Leaving the track without a justifiable reason, multiple times",
+      "publish_time": "2025-11-29T15:39:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_12_-_leaving_the_track_without_a_justifiable_reason_multiple_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 34 - Infringement - Car 22 - Leaving the track without a justifiable reason, multiple times",
+      "publish_time": "2025-11-29T15:38:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_22_-_leaving_the_track_without_a_justifiable_reason_multiple_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 33 - Final Sprint Starting Grid",
+      "publish_time": "2025-11-29T14:09:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_final_sprint_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 32 - Infringement - Car 43 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-29T14:05:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_43_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 31 - Infringement - Car 10 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-29T14:04:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_10_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 30 - Infringement - Car 44 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-29T14:04:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_44_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 29 - Infringement - Car 18 - Changes made during Parc Ferme",
+      "publish_time": "2025-11-29T14:03:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_18_-_changes_made_during_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 28 - Parts and Parameters been replaced and or changed during Sprint Parc Fermé",
+      "publish_time": "2025-11-29T13:58:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_parts_and_parameters_been_replaced_and_or_changed_during_sprint_parc_ferme.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 27 - Race Director's Event Notes V2",
+      "publish_time": "2025-11-29T13:54:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_race_directors_event_notes_v2.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 25 - Post-Qualifying Procedure",
+      "publish_time": "2025-11-29T11:53:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_post-qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 24 - Post-Sprint Procedure",
+      "publish_time": "2025-11-29T11:52:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_post-sprint_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 23 - Event Notes - Pirelli Preview V3",
+      "publish_time": "2025-11-28T21:38:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_event_notes_-_pirelli_preview_v3.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 22 - Provisional Sprint Starting Grid",
+      "publish_time": "2025-11-28T21:10:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_provisional_sprint_starting_grid.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 21 - Final Sprint Qualifying Classification",
+      "publish_time": "2025-11-28T21:02:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_final_sprint_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 20 - P1 and Sprint Qualifying Scrutineering",
+      "publish_time": "2025-11-28T20:57:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_p1_and_sprint_qualifying_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 19 - Infringement - Sprint Qualifying Deleted Lap Times",
+      "publish_time": "2025-11-28T20:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_sprint_qualifying_deleted_lap_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 18 - Infringement - Car 27 - Failure to follow Race Director's Instructions",
+      "publish_time": "2025-11-28T20:20:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_infringement_-_car_27_-_failure_to_follow_race_directors_instructions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 17 - Decision - Sprint Qualifying SC2-SC1 Times",
+      "publish_time": "2025-11-28T20:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_decision_-_sprint_qualifying_sc2-sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 16 - Driver's meeting",
+      "publish_time": "2025-11-28T19:44:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_drivers_meeting_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 15 - Provisional Sprint Qualifying Classification",
+      "publish_time": "2025-11-28T19:35:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_provisional_sprint_qualifying_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 14 - Summons - Car 27 - Alleged failure to follow Race Director's instructions",
+      "publish_time": "2025-11-28T19:36:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_summons_-_car_27_-_alleged_failure_to_follow_race_directors_instructions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 13 - Race Director Notes - SC2 - SC1 Times",
+      "publish_time": "2025-11-28T15:56:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_race_director_notes_-_sc2_-_sc1_times.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 12 - P1 Classification",
+      "publish_time": "2025-11-28T15:53:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_p1_classification.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 11 - Entry List",
+      "publish_time": "2025-11-28T12:30:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_entry_list.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 10 - Self Scrutineering",
+      "publish_time": "2025-11-28T12:25:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_self_scrutineering.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 9 - PU elements used per driver up to now",
+      "publish_time": "2025-11-28T12:24:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_pu_elements_used_per_driver_up_to_now.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 8 - Car Presentation Submissions",
+      "publish_time": "2025-11-28T12:00:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_car_presentation_submissions.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 7 - Post-Sprint Qualifying Procedure",
+      "publish_time": "2025-11-28T11:47:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_post-sprint_qualifying_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 6 - Car Display Procedure",
+      "publish_time": "2025-11-27T18:40:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_car_display_procedure.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 5 - Race Director's Event Notes",
+      "publish_time": "2025-11-27T15:27:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_race_directors_event_notes_.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 4 - Event Notes - Circuit Map. Pit Lane Drawing, Emergency Exits Map, ERS Battery Containment Area, Red Zones Map",
+      "publish_time": "2025-11-27T14:29:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_event_notes_-_circuit_map._pit_lane_drawing_emergency_exits_map_ers_battery_containment_area_red_zones_map.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 3 - Post-Race Checks on Car 27, 2025 Las Vegas GP",
+      "publish_time": "2025-11-26T15:58:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_post-race_checks_on_car_27_2025_las_vegas_gp.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 2 - Event Notes - Pirelli Preview V2",
+      "publish_time": "2025-11-26T09:58:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_event_notes_-_pirelli_preview_v2.pdf",
+      "year": 2025
+    },
+    {
+      "document_name": "Doc 1 - Event Notes - Pirelli Preview",
+      "publish_time": "2025-11-26T09:41:00+01:00",
+      "link": "https://www.fia.com/system/files/decision-document/2025_qatar_grand_prix_-_event_notes_-_pirelli_preview.pdf",
+      "year": 2025
+    }
+  ],
   "Las Vegas Grand Prix": [
     {
       "document_name": "Doc 61 - Championship Points",
