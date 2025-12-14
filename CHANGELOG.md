@@ -1,3 +1,9 @@
+## 0.22.4 (2025-12-14)
+
+### Refactor
+
+- PUES-136 move event schedule ingestion to main
+
 ## 0.22.3 (2025-12-09)
 
 ### Fix
