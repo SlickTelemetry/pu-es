@@ -15,6 +15,7 @@ from app.utils.ingest_helpers import (
     insert_constructors,
     insert_drivers_and_sessions,
     insert_event_data,
+    insert_event_schedule,
     insert_laps_data,
     insert_race_control_messages,
     insert_results,
@@ -95,7 +96,9 @@ def main(
                 logger.info(f"Grand Prix {grand_prix} for {year} processed.")
         else:
             # Process all grand prix for the year
+            insert_event_schedule(years=[year], all=False)
             logger.info(f"Processing all Grands Prix for {year}...")
+
             event_schedule = fastf1.get_event_schedule(year, include_testing=False)
             for gp in range(1, len(event_schedule) + 1):
                 logger.info(f"Processing Grand Prix {gp}...")
