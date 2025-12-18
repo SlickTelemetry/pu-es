@@ -1,3 +1,9 @@
+## 0.22.6 (2025-12-18)
+
+### Fix
+
+- **sessions**: PUES-145 use local/track datetime
+
 ## 0.22.5 (2025-12-18)
 
 ### Fix
