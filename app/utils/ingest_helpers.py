@@ -238,28 +238,19 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
 
         circuit_details = None
 
-        # XY data for 2023 Hungary GP (round #11) practice 1 fastest lap is incorrect for trackmap
         # https://slicktelemetry.youtrack.cloud/issue/PUES-131
-        if year == 2023 and grand_prix == 11:
-            pass
-        # 2023 Belgium GP (round #9) practice 1 fastest lap telemetry unavailable
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
-        elif year == 2023 and grand_prix == 9:
-            pass
-        # XY data for 2021 Dutch GP (round #13) practice 1 fastest lap is incorrect for trackmap
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
-        elif year == 2021 and grand_prix == 13:
-            pass
-        # XY data for 2021 Emilia Romagna GP (round #2) practice 1 fastest lap is incorrect for trackmap
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
-        elif year == 2021 and grand_prix == 2:
-            pass
-        # XY data for 2025 Mexico City GP (round #20) practice 1 fastest lap is incorrect for trackmap
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
-        elif year == 2025 and grand_prix == 20:
-            pass
+        # Special cases where Practice 1 fastest lap data is unavailable or incorrect for trackmap
+        excluded_cases = {
+            (2025, 20),  # Mexico City GP - XY data incorrect
+            (2023, 11),  # Hungary GP - XY data incorrect
+            (2023, 9),  # Austrian GP - telemetry unavailable
+            (2021, 13),  # Dutch GP - XY data incorrect
+            (2021, 2),  # Emilia Romagna GP - XY data incorrect
+            (2020, 8),  # Italian GP - XY data incorrect
+        }
+
         # Get track map data from Practice 1 if not a special case
-        else:
+        if (year, grand_prix) not in excluded_cases:
             try:
                 telemetry_data = session.laps.pick_fastest().telemetry
                 xy_values = telemetry_data[["X", "Y"]]
