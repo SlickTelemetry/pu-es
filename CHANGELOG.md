@@ -1,3 +1,13 @@
+## 0.22.7 (2025-12-18)
+
+### Refactor
+
+- **docker**: directory clean up
+
+### Perf
+
+- **docker**: multi stage build for ingestion gui
+
 ## 0.22.6 (2025-12-18)
 
 ### Fix
