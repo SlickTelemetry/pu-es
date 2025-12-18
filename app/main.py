@@ -149,7 +149,7 @@ def main(
                         continue
 
                     if session:
-                        process_session(session, year, grand_prix)
+                        process_session(session, year, grand_prix, session_num)
                         logger.info(f"Session {session_num} processing complete.")
                 logger.info(f"Sessions {session_number} for Grand Prix {grand_prix} processed.")
             else:
@@ -158,7 +158,7 @@ def main(
                 session = load_session_data(year, grand_prix, session_number)
 
                 if session and not cache_only:
-                    process_session(session, year, grand_prix)
+                    process_session(session, year, grand_prix, session_number)
                     logger.info(f"Session {session_number} processing complete.")
         else:
             # Process all sessions (1 to 5) for the grand prix
@@ -172,12 +172,12 @@ def main(
                     continue
 
                 if session:
-                    process_session(session, year, grand_prix)
+                    process_session(session, year, grand_prix, session_num)
                     logger.info(f"Session {session_num} - {session.name} processing complete.")
 
             logger.info(f"All sessions for Grand Prix {grand_prix} processed.")
 
-    def process_session(session: fastf1.core.Session, year: int, grand_prix: int):
+    def process_session(session: fastf1.core.Session, year: int, grand_prix: int, session_number: int):
         """
         Processes the given session data and inserts it into the respective database tables.
 
@@ -185,6 +185,7 @@ def main(
         - session: The session data to be processed.
         - year: The year of the session.
         - grand_prix: The number of the Grand Prix.
+        - session_number: The number of the session.
         """
 
         if session is not None:
@@ -210,7 +211,7 @@ def main(
                 circuit_id = insert_circuit_data(session, year, grand_prix)
 
                 # Insert data into 'sessions' table
-                session_id = insert_session_data(session, event_id, circuit_id)
+                session_id = insert_session_data(session, event_id, circuit_id, session_number)
 
                 # Insert drivers and driver_sessions
                 driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
