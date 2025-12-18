@@ -1,3 +1,9 @@
+## 0.22.5 (2025-12-18)
+
+### Fix
+
+- **circuits**: PUES-131 track map from other sessions
+
 ## 0.22.4 (2025-12-14)
 
 ### Refactor
