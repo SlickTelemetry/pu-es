@@ -217,7 +217,7 @@ def main(
                 driver_map, driver_session_map = insert_drivers_and_sessions(session, session_id)
 
                 # Insert constructors and update driver_sessions
-                constructor_map = insert_constructors(session)
+                constructor_map = insert_constructors(session, year, grand_prix, session_number)
                 update_driver_sessions_with_constructor(session, session_id, driver_map, constructor_map, event_id)
 
                 # Insert results data

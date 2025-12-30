@@ -1,4 +1,5 @@
 import json
+import os
 import time
 import uuid
 
@@ -61,6 +62,60 @@ from .utils import (
     validate_float,
 )
 
+_constructor_overrides = None
+
+
+def _load_constructor_overrides() -> dict:
+    """
+    Load constructor overrides from a JSON file.
+    """
+
+    global _constructor_overrides
+    path = "app/assets/missing_constructors.json"
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            _constructor_overrides = json.load(f)
+    except Exception:
+        _constructor_overrides = {}
+    return _constructor_overrides
+
+
+def _get_override_ergast_id(session: fastf1.core.Session, drv: str, driver_info: dict) -> str | None:
+    """
+    Get the overridden constructor ergast ID for a driver in a session.
+    Args:
+    - session: The session object.
+    - drv: The driver number.
+    - driver_info: The driver information dictionary.
+
+    Returns:
+    - The overridden constructor ergast ID if found, else None.
+    """
+
+    overrides = _load_constructor_overrides()
+    year = str(session.event.EventDate.year)
+    round_num = str(session.event.RoundNumber)
+    session_name = str(session.name)
+    # prefer driver number, then full name
+    candidates = []
+    if drv is not None:
+        candidates.append(str(drv))
+    full_name = remove_accents(str(driver_info.get("FullName", "") or ""))
+    if full_name:
+        if full_name.lower() == "nyck de vries":
+            full_name = "Nyck de Vries"
+        candidates.append(full_name)
+    try:
+        session_overrides = overrides.get(year, {}).get(round_num, {}).get(session_name, [])
+        for entry in session_overrides:
+            if ("driver_number" in entry and str(entry["driver_number"]) in candidates) or (
+                "driver_full_name" in entry and remove_accents(str(entry["driver_full_name"])) in candidates
+            ):
+                return str(entry.get("constructor_ergast_id")) or None
+    except Exception:
+        return None
+    return None
+
 
 def load_session_data(year: int, grand_prix: int, session_number: int):
     """
@@ -73,9 +128,6 @@ def load_session_data(year: int, grand_prix: int, session_number: int):
 
     Returns:
     - session: The loaded session data.
-
-    Raises:
-    - Exception: If there is an error while loading the session data.
     """
 
     try:
@@ -153,6 +205,8 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
 
     Args:
     - session: The session object containing the circuit information.
+    - year: The year of the event.
+    - grand_prix: The grand prix number of the event.
 
     Returns:
     - circuit_id: The ID of the inserted circuit.
@@ -429,21 +483,48 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     return driver_map, driver_session_map
 
 
-def insert_constructors(session: fastf1.core.Session):
+def insert_constructors(session: fastf1.core.Session, year: int, grand_prix: int, session_number: int):
     """
     Insert constructors into the 'constructors' table.
 
     Args:
     - session: The session object containing the results.
+    - year: The year of the event.
+    - grand_prix: The grand prix number of the event.
+    - session_number: The number of the session.
 
     Returns:
     - constructor_map: A dictionary mapping constructor names to constructor IDs.
     """
 
+    # replace nan with "red_bull" in rows with TeamName = Red Bull Racing in session.results for 2023 round 22 session 1
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-147
+    if year == 2023 and grand_prix == 22 and session_number == 1:
+        session.results.loc[session.results["TeamName"] == "Red Bull Racing", "TeamId"] = session.results.loc[
+            session.results["TeamName"] == "Red Bull Racing", "TeamId"
+        ].replace("nan", "red_bull")
+
+    # replace nan with "aston_martin" in rows with TeamName = Aston Martin in session.results for 2025 round 24 session 1 # noqa: E501
+    # https://slicktelemetry.youtrack.cloud/issue/PUES-147
+    if year == 2025 and grand_prix == 24 and session_number == 1:
+        session.results.loc[session.results["TeamName"] == "Aston Martin", "TeamId"] = session.results.loc[
+            session.results["TeamName"] == "Aston Martin", "TeamId"
+        ].replace("nan", "aston_martin")
+
     # Filter out rows using boolean indexing
     constructor_ids = session.results["TeamId"][
         (session.results["TeamId"] != "nan") & (session.results["TeamId"] != "None") & (session.results["TeamId"] != "")
     ].unique()
+
+    if year < 2026 and len(constructor_ids) != 10:
+        logger.warning(
+            f"Only {len(constructor_ids)} constructors found in session results for year {year}. Expected 10."  # noqa: E501
+        )
+    elif year >= 2026 and len(constructor_ids) != 11:
+        logger.warning(
+            f"Only {len(constructor_ids)} constructors found in session results for year {year}. Expected 11."  # noqa: E501
+        )
+
     constructor_map = {}  # Maps constructor name to constructor ID
     constructor_data_list = []
 
@@ -459,7 +540,7 @@ def insert_constructors(session: fastf1.core.Session):
             try:
                 existing_constructor_by_ergast_id = find_in_table(
                     CONSTRUCTORS_TABLE,
-                    year=session.event.EventDate.year,
+                    year=year,
                     ergast_id=constructor_ergast_id,
                 )
             except Exception as e:
@@ -481,7 +562,7 @@ def insert_constructors(session: fastf1.core.Session):
                     start_year=None,
                     engine=None,
                     nationality=None,
-                    year=session.event.EventDate.year,
+                    year=year,
                 )
                 constructor_data_list.append(constructor_data.model_dump())
 
@@ -512,9 +593,6 @@ def update_driver_sessions_with_constructor(
     - driver_map: A dictionary mapping driver names to driver IDs.
     - constructor_map: A dictionary mapping constructor names to constructor IDs.
     - event_id: The ID of the event associated with the session.
-
-    Raises:
-    - Exception: If an error occurs while updating the 'driver_sessions' table.
     """
 
     if not constructor_map:
@@ -542,13 +620,23 @@ def update_driver_sessions_with_constructor(
 
         driver_info = session.get_driver(drv)
         driver_id = driver_map[drv]
-        constructor_ergast_id = driver_info["TeamId"]
-        if constructor_ergast_id == "nan" or constructor_ergast_id == "None":
+        constructor_ergast_id = driver_info.get("TeamId")
+        # treat missing markers as missing
+        if constructor_ergast_id in (None, "nan", "None", ""):
+            # try JSON overrides
+            constructor_ergast_id = _get_override_ergast_id(session, drv, driver_info)
+            if not constructor_ergast_id:
+                logger.warning(
+                    f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
+                )
+                continue
+        # map ergast id -> internal constructor id
+        constructor_id = constructor_map.get(constructor_ergast_id)
+        if not constructor_id:
             logger.warning(
-                f"No constructor data available for driver {remove_accents(str(driver_info['FullName']))}. Skipping."  # noqa: E501
+                f"Constructor ergast id {constructor_ergast_id} for driver {drv} not found in constructor_map. Skipping."  # noqa: E501
             )
             continue
-        constructor_id = constructor_map[constructor_ergast_id]
 
         # Build mapping for backporting to sprint sessions
         driver_constructor_map[driver_id] = constructor_id
@@ -905,9 +993,6 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     Args:
     - session: The session object containing telemetry data.
     - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
-
-    Raises:
-    - Exception: If there is an error while inserting telemetry data.
     """
 
     all_laps = session.laps
