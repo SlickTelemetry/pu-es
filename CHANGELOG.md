@@ -1,3 +1,9 @@
+## 0.22.8 (2025-12-31)
+
+### Fix
+
+- PUES-136 guard event schedule ingestion against cache_only flag
+
 ## 0.22.7 (2025-12-18)
 
 ### Refactor
