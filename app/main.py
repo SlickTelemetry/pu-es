@@ -96,7 +96,8 @@ def main(
                 logger.info(f"Grand Prix {grand_prix} for {year} processed.")
         else:
             # Process all grand prix for the year
-            insert_event_schedule(years=[year], all=False)
+            if not cache_only:
+                insert_event_schedule(years=[year], all=False)
             logger.info(f"Processing all Grands Prix for {year}...")
 
             event_schedule = fastf1.get_event_schedule(year, include_testing=False)
