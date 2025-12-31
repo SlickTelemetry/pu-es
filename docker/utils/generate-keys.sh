@@ -130,4 +130,4 @@ sed \
     -e "s|^SUPABASE_DASHBOARD_PASSWORD=.*$|SUPABASE_DASHBOARD_PASSWORD=${supabase_dashboard_password}|" \
     -e "s|^ANALYTICS_DB_PASSWORD=.*$|ANALYTICS_DB_PASSWORD=${analytics_db_password}|" \
     -e "s|^HASURA_GRAPHQL_ADMIN_SECRET=.*$|HASURA_GRAPHQL_ADMIN_SECRET=${hasura_graphql_admin_secret}|" \
-    .env.docker.prod
+    docker/.env.docker.prod

@@ -5,7 +5,7 @@ services:
 
   frontend:
     container_name: nicegui
-    image: ghcr.io/slick-telemetry/nicegui:latest
+    image: ghcr.io/slicktelemetry/nicegui:latest
     restart: unless-stopped
     ports:
       - "54321:54321"
@@ -279,7 +279,7 @@ services:
     image: supabase/storage-api:v1.33.0
     restart: unless-stopped
     volumes:
-      - ./volumes/storage:/var/lib/storage:z
+      - /mnt/db-data/storage:/var/lib/storage:z
     healthcheck:
       test:
         [
@@ -414,7 +414,7 @@ services:
   # Separate Postgres database for Logflare with pg_cron extension
   analytics-db:
     container_name: supabase-analytics-db
-    image: ghcr.io/slick-telemetry/analytics-db:latest
+    image: ghcr.io/slicktelemetry/analytics-db:latest
     restart: unless-stopped
     volumes:
       - /mnt/db-data/analytics-db:/var/lib/postgresql/data:Z
