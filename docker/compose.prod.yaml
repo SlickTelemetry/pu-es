@@ -10,7 +10,7 @@ services:
     ports:
       - "54321:54321"
     volumes:
-      - /root/cache/fastf1-cache:/root/cache/fastf1-cache
+      - /root/cache/fastf1-cache:/root/cache/fastf1-cache:Z
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:54321/health"]
       interval: 10s
