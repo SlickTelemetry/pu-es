@@ -1,3 +1,9 @@
+## 0.22.9 (2026-01-02)
+
+### Fix
+
+- **docker**: fix permissions issue for fastf1-cache
+
 ## 0.22.8 (2025-12-31)
 
 ### Fix
