@@ -1,3 +1,9 @@
+## 0.22.10 (2026-01-03)
+
+### Fix
+
+- **gui**: handle client connects/disconnects for log element
+
 ## 0.22.9 (2026-01-02)
 
 ### Fix
