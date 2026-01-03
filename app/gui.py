@@ -55,13 +55,13 @@ class LoguruHandler(logging.Handler):
     A class that can be used to store the loguru handler.
     """
 
-    def __init__(self, log_element):
+    def __init__(self):
         """
         Initializes the loguru handler.
         """
 
         super().__init__()
-        self.log_element = log_element
+        self.log_elements: list[ui.log] = []
         self.level_styles = {
             logging.DEBUG: "text-grey",
             logging.INFO: "text-blue",
@@ -74,13 +74,25 @@ class LoguruHandler(logging.Handler):
         """
         Emits the log entry.
         """
+        try:
+            log_entry = self.format(record)
+            classes = self.level_styles.get(record.levelno, "")
+            for log_element in self.log_elements[:]:
+                try:
+                    log_element.push(log_entry, classes=classes)
+                except RuntimeError as e:
+                    if "client this element belongs to has been deleted" in str(e):
+                        self.log_elements.remove(log_element)
+                    else:
+                        raise
+            log_storage.append(log_entry)
+            download_logs_button.set_enabled(True)
+            clear_logs_button.set_enabled(True)
+        except Exception:
+            self.handleError(record)
 
-        log_entry = self.format(record)
-        classes = self.level_styles.get(record.levelno, "")
-        self.log_element.push(log_entry, classes=classes)
-        log_storage.append(log_entry)
-        download_logs_button.set_enabled(True)
-        clear_logs_button.set_enabled(True)
+
+loguru_handler = LoguruHandler()
 
 
 @binding.bindable_dataclass
@@ -173,14 +185,38 @@ class FiaPolling:
 fia_polling_obj = FiaPolling()
 
 
+class AppState:
+    """
+    A class to hold the application state, including the loguru handler ID.
+    """
+
+    loguru_handler_id: int | None = None
+
+
+app_state = AppState()
+
+
 def update_log_level(*_):
     """
     Updates the log level.
     """
 
     # Reconfigure global logging and then re-add the GUI sink at the new level
+
     configure_logging(logging_config.log_level)
-    logger.add(loguru_handler, level=logging_config.log_level, format="{time} | {message}")
+
+    if app_state.loguru_handler_id is not None:
+        try:
+            logger.remove(app_state.loguru_handler_id)
+
+        except ValueError:
+            logger.warning(
+                f"Could not remove loguru handler {app_state.loguru_handler_id}. It might have been already removed."
+            )
+
+    app_state.loguru_handler_id = logger.add(
+        loguru_handler, level=logging_config.log_level, format="{time} | {message}"
+    )
 
 
 def disable_buttons():
@@ -1268,12 +1304,13 @@ with ui.row().classes("items-center w-full"):
     ).classes("rounded")
 with ui.column().classes("w-full"):
     log_element = ui.log().classes("w-full h-96 border overflow-auto")
+    loguru_handler.log_elements.append(log_element)
+    log_element.on("destroy", lambda le=log_element: loguru_handler.log_elements.remove(le))
 
-loguru_handler = LoguruHandler(log_element)
 
 # Initialize global logging and attach the GUI sink at the default level
 configure_logging(DEFAULT_LOG_LEVEL)
-logger.add(loguru_handler, level=DEFAULT_LOG_LEVEL, format="{time} | {message}")
+app_state.loguru_handler_id = logger.add(loguru_handler, level=DEFAULT_LOG_LEVEL, format="{time} | {message}")
 
 
 clear_logs_button.on_click(clear_logs)

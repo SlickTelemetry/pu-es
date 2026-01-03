@@ -1548,7 +1548,7 @@ wheels = [
 
 [[package]]
 name = "pu-es"
-version = "0.22.7"
+version = "0.22.9"
 source = { virtual = "." }
 dependencies = [
     { name = "beautifulsoup4" },
