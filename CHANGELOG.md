@@ -1,3 +1,9 @@
+## 0.23.0 (2026-01-07)
+
+### Feat
+
+- **telemetry**: PUES-134 delete telemetry for a given year
+
 ## 0.22.10 (2026-01-03)
 
 ### Fix
