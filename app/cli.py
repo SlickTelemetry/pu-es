@@ -491,6 +491,24 @@ def db_prepare(
         db_prepare()
 
 
+@cli.command(rich_help_panel="Utils and Configs", no_args_is_help=True)
+def delete_telemetry(
+    year: Annotated[int, typer.Argument(min=MIN_YEAR, max=MAX_YEAR, help="Year of the season")],
+    log_level: Annotated[
+        str, typer.Option("--log_level", "-l", help="Set the logging level", case_sensitive=False)
+    ] = DEFAULT_LOG_LEVEL,
+):
+    """Delete telemetry data for a specific year."""
+
+    _apply_log_level(log_level)
+
+    from app.utils.ingest_helpers import delete_telemetry_data_for_year
+
+    result = typer.confirm(f"Are you sure you want to delete all telemetry data for {year}?", abort=True)
+    if result:
+        delete_telemetry_data_for_year(year)
+
+
 @cli.command(rich_help_panel="Utils and Configs")
 def db_size(
     log_level: Annotated[

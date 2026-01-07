@@ -1,7 +1,7 @@
 import json
-import os
 import time
 import uuid
+from contextlib import closing
 
 import fastf1
 import fastf1.core
@@ -26,7 +26,7 @@ from app.utils.constants import (
     TRACK_STATUS_TABLE,
     WEATHER_TABLE,
 )
-from app.utils.db_clients import SupabaseClient
+from app.utils.db_clients import DatabaseConnection, SupabaseClient
 
 from ..models import (
     Circuit,
@@ -1110,6 +1110,53 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     logger.info("Telemetry data insert successful.")
     time_taken = time.time() - start_time
     logger.info(f"Telemetry data inserted in {time_taken:.2f} seconds")
+
+
+def delete_telemetry_data_for_year(year: int) -> bool:
+    """
+    Deletes all telemetry data for a given year.
+
+    Args:
+        year: The year to delete data for.
+    """
+
+    conn = DatabaseConnection.get_connection()
+    if conn is None:
+        logger.error("Database connection not available.")
+        return False
+
+    try:
+        with conn.cursor() as cursor:
+            # Get driver_session_ids for the given year
+            cursor.execute(
+                """
+                    SELECT ds.id
+                    FROM driver_sessions ds
+                    JOIN sessions s ON ds.session_id = s.id
+                    JOIN events e ON s.event_id = e.id
+                    WHERE e.year = %s
+                    """,
+                (year,),
+            )
+            driver_session_ids = [row[0] for row in cursor.fetchall()]
+
+            if not driver_session_ids:
+                logger.warning(f"No data found for year {year}.")
+                return False
+
+            # Delete telemetry data
+            cursor.execute(
+                "DELETE FROM telemetry WHERE driver_session_id = ANY(%s)",
+                (driver_session_ids,),
+            )
+            logger.info(f"Deleted {cursor.rowcount} rows from telemetry.")
+
+            conn.commit()
+            logger.info(f"Successfully deleted telemetry data for year {year}.")
+            return True
+    except Exception as e:
+        logger.error(f"Error deleting telemetry data for year {year}. Error: {e}")
+        return False
 
 
 def insert_track_status(session: fastf1.core.Session, session_id: str):

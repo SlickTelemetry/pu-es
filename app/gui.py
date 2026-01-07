@@ -239,6 +239,7 @@ def disable_buttons():
     fia_scrape_button.set_enabled(False)
     fia_download_button.set_enabled(False)
     fia_ingest_button.set_enabled(False)
+    delete_telemetry_for_year_button.set_enabled(False)
     # Keep polling buttons completely independent - don't disable them
 
 
@@ -262,6 +263,7 @@ def enable_buttons():
     fia_scrape_button.set_enabled(True)
     fia_download_button.set_enabled(True)
     fia_ingest_button.set_enabled(True)
+    delete_telemetry_for_year_button.set_enabled(True)
 
     # Keep polling buttons completely independent - don't touch them
 
@@ -314,6 +316,40 @@ async def db_prepare():
             ui.notify("Failed to prepare the database.", type="negative")
 
     enable_buttons()
+
+
+async def delete_telemetry_for_year():
+    """
+    Deletes telemetry data for a specific year.
+    """
+
+    from app.utils.ingest_helpers import delete_telemetry_data_for_year
+
+    if delete_telemetry_for_year_input.validate() and delete_telemetry_for_year_input.value:
+        year = int(delete_telemetry_for_year_input.value)
+
+        disable_buttons()
+        delete_telemetry_for_year_spinner.set_visibility(True)
+
+        result = await show_confirmation_dialog(
+            message=f"Delete all telemetry data for {year}?",
+            yes_text="Yes",
+            no_text="No",
+            yes_color="red",
+        )
+
+        if result:
+            try:
+                success = await asyncio.to_thread(delete_telemetry_data_for_year, year)
+                if success:
+                    ui.notify(f"Telemetry data for {year} deleted successfully.", type="positive")
+                else:
+                    ui.notify(f"No telemetry data found for year {year}.", type="warning")
+            except Exception as e:
+                ui.notify(f"Failed to delete telemetry data: {str(e)}", type="negative")
+
+        enable_buttons()
+        delete_telemetry_for_year_spinner.set_visibility(False)
 
 
 async def setup_hasura():
@@ -1209,6 +1245,19 @@ with ui.row().classes("w-full flex flex-nowrap"):
             export_hasura_metadata_button = ui.button(
                 "export hasura metadata", color="red", on_click=export_hasura_metadata
             )
+        with ui.row().classes("justify-center w-full"):
+            delete_telemetry_for_year_button = ui.button(
+                "delete telemetry for year", color="red", on_click=delete_telemetry_for_year
+            )
+            delete_telemetry_for_year_input = ui.input(
+                label="Year",
+                validation=lambda v: "Invalid year"
+                if not v.isdigit() or not (MIN_YEAR <= int(v) <= MAX_YEAR)
+                else None,
+                placeholder=f"{MIN_YEAR}-{MAX_YEAR}",
+            ).props("clearable")
+            delete_telemetry_for_year_spinner = ui.spinner(size="sm").props("color=primary")
+            delete_telemetry_for_year_spinner.set_visibility(False)
         ui.separator()
         # Custom Jolpica Cache
         ui.label("Custom Jolpica Cache").classes("text-lg font-semibold")
