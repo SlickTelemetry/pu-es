@@ -1,0 +1,314 @@
+{
+  "1": {
+    "circuit": {
+      "circuitId": "albert_park",
+      "url": "https://en.wikipedia.org/wiki/Albert_Park_Circuit",
+      "circuitName": "Albert Park Grand Prix Circuit",
+      "location": {
+        "lat": -37.8497,
+        "long": 144.968,
+        "locality": "Melbourne",
+        "country": "Australia"
+      }
+    }
+  },
+  "2": {
+    "circuit": {
+      "circuitId": "shanghai",
+      "url": "https://en.wikipedia.org/wiki/Shanghai_International_Circuit",
+      "circuitName": "Shanghai International Circuit",
+      "location": {
+        "lat": 31.3389,
+        "long": 121.22,
+        "locality": "Shanghai",
+        "country": "China"
+      }
+    }
+  },
+  "3": {
+    "circuit": {
+      "circuitId": "suzuka",
+      "url": "https://en.wikipedia.org/wiki/Suzuka_International_Racing_Course",
+      "circuitName": "Suzuka Circuit",
+      "location": {
+        "lat": 34.8431,
+        "long": 136.541,
+        "locality": "Suzuka",
+        "country": "Japan"
+      }
+    }
+  },
+  "4": {
+    "circuit": {
+      "circuitId": "bahrain",
+      "url": "https://en.wikipedia.org/wiki/Bahrain_International_Circuit",
+      "circuitName": "Bahrain International Circuit",
+      "location": {
+        "lat": 26.0325,
+        "long": 50.5106,
+        "locality": "Sakhir",
+        "country": "Bahrain"
+      }
+    }
+  },
+  "5": {
+    "circuit": {
+      "circuitId": "jeddah",
+      "url": "https://en.wikipedia.org/wiki/Jeddah_Corniche_Circuit",
+      "circuitName": "Jeddah Corniche Circuit",
+      "location": {
+        "lat": 21.6319,
+        "long": 39.1044,
+        "locality": "Jeddah",
+        "country": "Saudi Arabia"
+      }
+    }
+  },
+  "6": {
+    "circuit": {
+      "circuitId": "miami",
+      "url": "https://en.wikipedia.org/wiki/Miami_International_Autodrome",
+      "circuitName": "Miami International Autodrome",
+      "location": {
+        "lat": 25.9581,
+        "long": -80.2389,
+        "locality": "Miami",
+        "country": "USA"
+      }
+    }
+  },
+  "7": {
+    "circuit": {
+      "circuitId": "villeneuve",
+      "url": "https://en.wikipedia.org/wiki/Circuit_Gilles_Villeneuve",
+      "circuitName": "Circuit Gilles Villeneuve",
+      "location": {
+        "lat": 45.5,
+        "long": -73.5228,
+        "locality": "Montreal",
+        "country": "Canada"
+      }
+    }
+  },
+  "8": {
+    "circuit": {
+      "circuitId": "monaco",
+      "url": "https://en.wikipedia.org/wiki/Circuit_de_Monaco",
+      "circuitName": "Circuit de Monaco",
+      "location": {
+        "lat": 43.7347,
+        "long": 7.42056,
+        "locality": "Monte Carlo",
+        "country": "Monaco"
+      }
+    }
+  },
+  "9": {
+    "circuit": {
+      "circuitId": "catalunya",
+      "url": "https://en.wikipedia.org/wiki/Circuit_de_Barcelona-Catalunya",
+      "circuitName": "Circuit de Barcelona-Catalunya",
+      "location": {
+        "lat": 41.57,
+        "long": 2.26111,
+        "locality": "Barcelona",
+        "country": "Spain"
+      }
+    }
+  },
+  "10": {
+    "circuit": {
+      "circuitId": "red_bull_ring",
+      "url": "https://en.wikipedia.org/wiki/Red_Bull_Ring",
+      "circuitName": "Red Bull Ring",
+      "location": {
+        "lat": 47.2197,
+        "long": 14.7647,
+        "locality": "Spielberg",
+        "country": "Austria"
+      }
+    }
+  },
+  "11": {
+    "circuit": {
+      "circuitId": "silverstone",
+      "url": "https://en.wikipedia.org/wiki/Silverstone_Circuit",
+      "circuitName": "Silverstone Circuit",
+      "location": {
+        "lat": 52.0786,
+        "long": -1.01694,
+        "locality": "Silverstone",
+        "country": "UK"
+      }
+    }
+  },
+  "12": {
+    "circuit": {
+      "circuitId": "spa",
+      "url": "https://en.wikipedia.org/wiki/Circuit_de_Spa-Francorchamps",
+      "circuitName": "Circuit de Spa-Francorchamps",
+      "location": {
+        "lat": 50.4372,
+        "long": 5.97139,
+        "locality": "Spa",
+        "country": "Belgium"
+      }
+    }
+  },
+  "13": {
+    "circuit": {
+      "circuitId": "hungaroring",
+      "url": "https://en.wikipedia.org/wiki/Hungaroring",
+      "circuitName": "Hungaroring",
+      "location": {
+        "lat": 47.5789,
+        "long": 19.2486,
+        "locality": "Budapest",
+        "country": "Hungary"
+      }
+    }
+  },
+  "14": {
+    "circuit": {
+      "circuitId": "zandvoort",
+      "url": "https://en.wikipedia.org/wiki/Circuit_Zandvoort",
+      "circuitName": "Circuit Park Zandvoort",
+      "location": {
+        "lat": 52.3888,
+        "long": 4.54092,
+        "locality": "Zandvoort",
+        "country": "Netherlands"
+      }
+    }
+  },
+  "15": {
+    "circuit": {
+      "circuitId": "monza",
+      "url": "https://en.wikipedia.org/wiki/Monza_Circuit",
+      "circuitName": "Autodromo Nazionale di Monza",
+      "location": {
+        "lat": 45.6156,
+        "long": 9.28111,
+        "locality": "Monza",
+        "country": "Italy"
+      }
+    }
+  },
+  "16": {
+    "circuit": {
+      "circuitId": "madring",
+      "url": "https://en.wikipedia.org/wiki/Madring",
+      "circuitName": "Madring",
+      "location": {
+        "lat": null,
+        "long": null,
+        "locality": "Madrid",
+        "country": "Spain"
+      }
+    }
+  },
+  "17": {
+    "circuit": {
+      "circuitId": "baku",
+      "url": "https://en.wikipedia.org/wiki/Baku_City_Circuit",
+      "circuitName": "Baku City Circuit",
+      "location": {
+        "lat": 40.3725,
+        "long": 49.8533,
+        "locality": "Baku",
+        "country": "Azerbaijan"
+      }
+    }
+  },
+  "18": {
+    "circuit": {
+      "circuitId": "marina_bay",
+      "url": "https://en.wikipedia.org/wiki/Marina_Bay_Street_Circuit",
+      "circuitName": "Marina Bay Street Circuit",
+      "location": {
+        "lat": 1.2914,
+        "long": 103.864,
+        "locality": "Marina Bay",
+        "country": "Singapore"
+      }
+    }
+  },
+  "19": {
+    "circuit": {
+      "circuitId": "americas",
+      "url": "https://en.wikipedia.org/wiki/Circuit_of_the_Americas",
+      "circuitName": "Circuit of the Americas",
+      "location": {
+        "lat": 30.1328,
+        "long": -97.6411,
+        "locality": "Austin",
+        "country": "USA"
+      }
+    }
+  },
+  "20": {
+    "circuit": {
+      "circuitId": "rodriguez",
+      "url": "https://en.wikipedia.org/wiki/Aut%C3%B3dromo_Hermanos_Rodr%C3%ADguez",
+      "circuitName": "Autódromo Hermanos Rodríguez",
+      "location": {
+        "lat": 19.4042,
+        "long": -99.0907,
+        "locality": "Mexico City",
+        "country": "Mexico"
+      }
+    }
+  },
+  "21": {
+    "circuit": {
+      "circuitId": "interlagos",
+      "url": "https://en.wikipedia.org/wiki/Interlagos_Circuit",
+      "circuitName": "Autódromo José Carlos Pace",
+      "location": {
+        "lat": -23.7036,
+        "long": -46.6997,
+        "locality": "São Paulo",
+        "country": "Brazil"
+      }
+    }
+  },
+  "22": {
+    "circuit": {
+      "circuitId": "vegas",
+      "url": "https://en.wikipedia.org/wiki/Las_Vegas_Grand_Prix#Circuit",
+      "circuitName": "Las Vegas Strip Street Circuit",
+      "location": {
+        "lat": 36.1147,
+        "long": -115.173,
+        "locality": "Las Vegas",
+        "country": "USA"
+      }
+    }
+  },
+  "23": {
+    "circuit": {
+      "circuitId": "losail",
+      "url": "https://en.wikipedia.org/wiki/Lusail_International_Circuit",
+      "circuitName": "Losail International Circuit",
+      "location": {
+        "lat": 25.49,
+        "long": 51.4542,
+        "locality": "Lusail",
+        "country": "Qatar"
+      }
+    }
+  },
+  "24": {
+    "circuit": {
+      "circuitId": "yas_marina",
+      "url": "https://en.wikipedia.org/wiki/Yas_Marina_Circuit",
+      "circuitName": "Yas Marina Circuit",
+      "location": {
+        "lat": 24.4672,
+        "long": 54.6031,
+        "locality": "Abu Dhabi",
+        "country": "UAE"
+      }
+    }
+  }
+}
