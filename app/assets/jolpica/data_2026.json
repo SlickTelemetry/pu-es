@@ -200,8 +200,8 @@
       "url": "https://en.wikipedia.org/wiki/Madring",
       "circuitName": "Madring",
       "location": {
-        "lat": null,
-        "long": null,
+        "lat": 40.46528,
+        "long": -3.61528,
         "locality": "Madrid",
         "country": "Spain"
       }
