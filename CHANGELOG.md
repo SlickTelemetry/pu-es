@@ -1,3 +1,9 @@
+## 0.23.1 (2026-01-08)
+
+### Fix
+
+- **cache**: add missing lat/long for Madring 2026
+
 ## 0.23.0 (2026-01-07)
 
 ### Feat
