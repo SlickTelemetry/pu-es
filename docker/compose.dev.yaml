@@ -549,7 +549,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.48.9
+    image: hasura/graphql-engine:v2.48.10
     ports:
       - "54323:8080"
     healthcheck:

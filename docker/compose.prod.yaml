@@ -590,7 +590,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.48.9
+    image: hasura/graphql-engine:v2.48.10
     restart: unless-stopped
     ports:
       - "54323:8080"
@@ -648,15 +648,15 @@ services:
   # https://github.com/traefik/traefik/releases
 
   traefik:
-    container_name: "traefik"
-    image: "traefik:v3.6.6"
+    container_name: traefik
+    image: traefik:v3.6.7
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - "./letsencrypt:/letsencrypt"
-      - "/var/run/docker.sock:/var/run/docker.sock:ro,z"
+      - ./letsencrypt:/letsencrypt
+      - /var/run/docker.sock:/var/run/docker.sock:ro,z
     command: [
       # Uncomment for detailed logs during troubleshooting
       # "--log.level=DEBUG",
