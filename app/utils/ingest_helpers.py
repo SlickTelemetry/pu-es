@@ -1074,8 +1074,8 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
             # Convert "Date" (which can be NaT, null, or "nan") to ISO strings
             date_iso=lambda df: pd.to_datetime(df["Date"], errors="coerce").dt.strftime("%Y-%m-%dT%H:%M:%S"),
             # Convert times in numeric columns; invalid values become NaN
-            session_time_ms=lambda df: pd.to_numeric(df["SessionTime"], errors="coerce") * 1000,
-            time_ms=lambda df: pd.to_numeric(df["Time"], errors="coerce") * 1000,
+            session_time_ms=lambda df: df["SessionTime"].dt.total_seconds() * 1000,
+            time_ms=lambda df: df["Time"].dt.total_seconds() * 1000,
             # Sanitize "Source" column: if null, "nan", or empty then set to None
             source_sanitized=lambda df: df["Source"].mask(
                 df["Source"].isnull() | (df["Source"] == "nan") | (df["Source"] == ""), None

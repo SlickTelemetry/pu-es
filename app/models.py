@@ -152,29 +152,6 @@ class Lap(BaseModel):
     driver_session_id: str
 
 
-class Telemetry(BaseModel):
-    id: str
-    date: str
-    session_time: int
-    time: int
-    source: Optional[str]
-    driver_ahead: Optional[str]
-    distance_to_driver_ahead: Optional[float]
-    distance: float
-    relative_distance: Optional[float]
-    x: float
-    y: float
-    z: float
-    status: str
-    speed: float
-    drs: int
-    rpm: int
-    gear: int
-    throttle: float
-    brake: bool
-    driver_session_id: str
-
-
 class TrackStatus(BaseModel):
     id: str
     session_time: int

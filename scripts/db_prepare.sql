@@ -261,8 +261,8 @@ ALTER TABLE "laps" ADD FOREIGN KEY ("compound") REFERENCES "tyre_compounds" ("va
 CREATE TABLE "telemetry" (
   "id" TEXT PRIMARY KEY,
   "date" TEXT,
-  "session_time" BIGINT,
-  "time" BIGINT,
+  "session_time" NUMERIC,
+  "time" NUMERIC,
   "source" TEXT,
   "driver_ahead" TEXT,
   "distance_to_driver_ahead" NUMERIC,
