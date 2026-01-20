@@ -193,7 +193,11 @@ def insert_event_data(session: fastf1.core.Session):
             format=session.event["EventFormat"],
             f1_api_support=session.event["F1ApiSupport"],
         )
-        insert_into_table(EVENTS_TABLE, event_data.model_dump())
+        try:
+            insert_into_table(EVENTS_TABLE, event_data.model_dump())
+        except Exception as e:
+            logger.error(f"Error inserting event data. Error: {e}")
+            return None
         logger.info(f"Event data insert successful for {remove_accents(str(session.event['OfficialEventName']))}.")
 
         return event_id
@@ -333,7 +337,11 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
             year=year,
             circuit_details=json.dumps(circuit_details) if circuit_details else None,
         )
-        insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
+        try:
+            insert_into_table(CIRCUITS_TABLE, circuit_data.model_dump())
+        except Exception as e:
+            logger.error(f"Error inserting circuit data. Error: {e}")
+            return None
         logger.info(f"Circuit data insert successful for {circuit_location}.")
 
         return circuit_id
@@ -371,7 +379,11 @@ def insert_session_data(session: fastf1.core.Session, event_id: str, circuit_id:
         event_id=event_id,
         circuit_id=circuit_id,
     )
-    insert_into_table(SESSIONS_TABLE, session_data.model_dump())
+    try:
+        insert_into_table(SESSIONS_TABLE, session_data.model_dump())
+    except Exception as e:
+        logger.error(f"Error inserting session data. Error: {e}")
+        return None
     logger.info(f"Session data insert successful for {session.name}.")
 
     return session_id
@@ -476,7 +488,12 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             session_id=session_id,
             constructor_id=None,  # Will handle constructors next
         )
-        insert_into_table(DRIVER_SESSIONS_TABLE, driver_session_data.model_dump())
+
+        try:
+            insert_into_table(DRIVER_SESSIONS_TABLE, driver_session_data.model_dump())
+        except Exception as e:
+            logger.error(f"Error inserting driver session data. Error: {e}")
+            continue
         logger.debug(f"Driver session data insert successful for {remove_accents(str(driver_result['FullName']))}.")
         driver_session_map[drv] = driver_session_id
 
@@ -569,7 +586,10 @@ def insert_constructors(session: fastf1.core.Session, year: int, grand_prix: int
         # bulk insert if there are any new constructors
         if len(constructor_data_list) > 0:
             logger.info("Inserting constructor data ...")
-            insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
+            try:
+                insert_into_table(CONSTRUCTORS_TABLE, constructor_data_list)
+            except Exception as e:
+                logger.error(f"Error inserting constructor data. Error: {e}")
             logger.info("Constructor data insert successful.")
     else:
         logger.warning("No constructor data found.")
@@ -787,7 +807,11 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
 
     # bulk insert
     logger.info("Inserting results data ...")
-    insert_into_table(RESULTS_TABLE, results_list)
+    try:
+        insert_into_table(RESULTS_TABLE, results_list)
+    except Exception as e:
+        logger.error(f"Error inserting results data: {e}")
+        return
     logger.info("Results data insert successful.")
 
 
@@ -943,7 +967,11 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
 
     # bulk insert
     logger.info("Inserting laps data ...")
-    insert_into_table(LAPS_TABLE, lap_data_list)
+    try:
+        insert_into_table(LAPS_TABLE, lap_data_list)
+    except Exception as e:
+        logger.error(f"Error inserting laps data: {e}")
+        return
     logger.info("Laps data insert successful.")
 
 
@@ -982,7 +1010,11 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
 
     # bulk insert
     logger.info("Inserting weather data ...")
-    insert_into_table(WEATHER_TABLE, weather_data_list)
+    try:
+        insert_into_table(WEATHER_TABLE, weather_data_list)
+    except Exception as e:
+        logger.error(f"Error inserting weather data: {e}")
+        return
     logger.info("Weather data insert successful.")
 
 
@@ -1187,7 +1219,11 @@ def insert_track_status(session: fastf1.core.Session, session_id: str):
 
     # bulk insert
     logger.info("Inserting track status data ...")
-    insert_into_table(TRACK_STATUS_TABLE, track_status_list)
+    try:
+        insert_into_table(TRACK_STATUS_TABLE, track_status_list)
+    except Exception as e:
+        logger.error(f"Error inserting track status data: {e}")
+        return
     logger.info("Track status data insert successful.")
 
 
@@ -1228,7 +1264,11 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
 
     # bulk insert
     logger.info("Inserting race control messages ...")
-    insert_into_table("race_control_messages", race_control_messages_list)
+    try:
+        insert_into_table("race_control_messages", race_control_messages_list)
+    except Exception as e:
+        logger.error(f"Error inserting race control messages: {e}")
+        return
     logger.info("Race control messages insert successful.")
 
 
@@ -1320,7 +1360,11 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
             event_schedule_list.append(event_data.model_dump())
 
         # bulk upsert
-        upsert_into_table(SCHEDULE_TABLE, event_schedule_list)
+        try:
+            upsert_into_table(SCHEDULE_TABLE, event_schedule_list)
+        except Exception as e:
+            logger.error(f"Error inserting event schedule data for year {year}: {e}")
+            return False
     logger.info("Event schedule data insert successful.")
     return True
 
