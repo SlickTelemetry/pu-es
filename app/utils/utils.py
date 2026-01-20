@@ -511,6 +511,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
             data["throttle"],
             data["brake"],
             data["driver_session_id"],
+            data["lap_id"],
         ]
         # Convert boolean to string representation expected by PostgreSQL
         values = [str(value) if value is not None else "\\N" for value in values]
@@ -522,7 +523,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
         f"COPY {TELEMETRY_TABLE} ("
         "id, date, session_time, time, source, driver_ahead, "
         "distance_to_driver_ahead, distance, relative_distance, x, y, z, "
-        "status, speed, drs, rpm, gear, throttle, brake, driver_session_id"
+        "status, speed, drs, rpm, gear, throttle, brake, driver_session_id, lap_id"
         ") FROM STDIN WITH (FORMAT text, DELIMITER E'\\t', NULL '\\N')"
     )
     if conn is not None:

@@ -5,6 +5,7 @@ BEGIN;
 -- Drop foreign key constraints
 ALTER TABLE telemetry DROP CONSTRAINT IF EXISTS telemetry_source_fkey;
 ALTER TABLE telemetry DROP CONSTRAINT IF EXISTS telemetry_car_status_fkey;
+ALTER TABLE telemetry DROP CONSTRAINT IF EXISTS telemetry_lap_fkey;
 
 -- Drop primary key constraints (CASCADE to drop dependent indexes)
 ALTER TABLE telemetry_sources DROP CONSTRAINT IF EXISTS telemetry_sources_pkey CASCADE;
@@ -23,4 +24,6 @@ DROP INDEX IF EXISTS idx_telemetry_date;
 DROP INDEX IF EXISTS idx_telemetry_time;
 DROP INDEX IF EXISTS idx_telemetry_source;
 DROP INDEX IF EXISTS idx_telemetry_status;
+DROP INDEX IF EXISTS idx_telemetry_lap_id;
+DROP INDEX IF EXISTS idx_telemetry_lap_time;
 COMMIT;

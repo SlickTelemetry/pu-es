@@ -108,6 +108,7 @@ class Sessions:
     force_update_database: bool = False
     force_update_fastf1_cache: bool = False
     drop_telemetry_indexes: bool = False
+    use_telemetry_binning: bool = False
     skip_telemetry_ingestion: bool = False
 
 
@@ -126,6 +127,7 @@ class Weekends:
     force_update_database: bool = False
     force_update_fastf1_cache: bool = False
     drop_telemetry_indexes: bool = False
+    use_telemetry_binning: bool = False
     skip_telemetry_ingestion: bool = False
 
 
@@ -143,6 +145,7 @@ class Seasons:
     force_update_database: bool = False
     force_update_fastf1_cache: bool = False
     drop_telemetry_indexes: bool = False
+    use_telemetry_binning: bool = False
     skip_telemetry_ingestion: bool = False
 
 
@@ -604,6 +607,7 @@ async def ingest_sessions():
             force_update_database=sessions_obj.force_update_database,
             force_update_fastf1_cache=sessions_obj.force_update_fastf1_cache,
             drop_telemetry_indexes=sessions_obj.drop_telemetry_indexes,
+            use_telemetry_binning=sessions_obj.use_telemetry_binning,
             skip_telemetry_ingestion=sessions_obj.skip_telemetry_ingestion,
         )
 
@@ -640,6 +644,7 @@ async def ingest_weekends():
             force_update_database=weekends_obj.force_update_database,
             force_update_fastf1_cache=weekends_obj.force_update_fastf1_cache,
             drop_telemetry_indexes=weekends_obj.drop_telemetry_indexes,
+            use_telemetry_binning=weekends_obj.use_telemetry_binning,
             skip_telemetry_ingestion=weekends_obj.skip_telemetry_ingestion,
         )
 
@@ -676,6 +681,7 @@ async def ingest_seasons():
             force_update_database=seasons_obj.force_update_database,
             force_update_fastf1_cache=seasons_obj.force_update_fastf1_cache,
             drop_telemetry_indexes=seasons_obj.drop_telemetry_indexes,
+            use_telemetry_binning=seasons_obj.use_telemetry_binning,
             skip_telemetry_ingestion=seasons_obj.skip_telemetry_ingestion,
         )
 
@@ -1130,6 +1136,7 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.checkbox("force_update_database (-f)").bind_value(sessions_obj, "force_update_database")
             ui.checkbox("force_update_fastf1_cache (-g)").bind_value(sessions_obj, "force_update_fastf1_cache")
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(sessions_obj, "drop_telemetry_indexes")
+            ui.checkbox("use_telemetry_binning (-b)").bind_value(sessions_obj, "use_telemetry_binning")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(sessions_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
             ingest_sessions_button = ui.button("Ingest Sessions", on_click=ingest_sessions)
@@ -1163,6 +1170,7 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.checkbox("force_update_database (-f)").bind_value(weekends_obj, "force_update_database")
             ui.checkbox("force_update_fastf1_cache (-g)").bind_value(weekends_obj, "force_update_fastf1_cache")
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(weekends_obj, "drop_telemetry_indexes")
+            ui.checkbox("use_telemetry_binning (-b)").bind_value(weekends_obj, "use_telemetry_binning")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(weekends_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
             ingest_weekends_button = ui.button("Ingest Weekends", on_click=ingest_weekends)
@@ -1193,6 +1201,7 @@ with ui.row().classes("w-full flex flex-nowrap"):
             ui.checkbox("force_update_database (-f)").bind_value(seasons_obj, "force_update_database")
             ui.checkbox("force_update_fastf1_cache (-g)").bind_value(seasons_obj, "force_update_fastf1_cache")
             ui.checkbox("drop_telemetry_indexes (-d)").bind_value(seasons_obj, "drop_telemetry_indexes")
+            ui.checkbox("use_telemetry_binning (-b)").bind_value(seasons_obj, "use_telemetry_binning")
             ui.checkbox("skip_telemetry_ingestion (-s)").bind_value(seasons_obj, "skip_telemetry_ingestion")
         with ui.row().classes("items-center w-full"):
             ingest_seasons_button = ui.button("Ingest Seasons", on_click=ingest_seasons)

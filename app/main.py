@@ -21,7 +21,8 @@ from app.utils.ingest_helpers import (
     insert_results,
     insert_session_data,
     insert_standings,
-    insert_telemetry_data,
+    insert_telemetry_data_binning,
+    insert_telemetry_data_per_lap,
     insert_track_status,
     insert_weather_data,
     load_session_data,
@@ -47,6 +48,7 @@ def main(
     force_update_database: bool = False,
     force_update_fastf1_cache: bool = False,
     drop_telemetry_indexes: bool = False,
+    use_telemetry_binning: bool = False,
     skip_telemetry_ingestion: bool = False,
 ) -> bool:
     """
@@ -63,6 +65,7 @@ def main(
     - force_update_database: If True, existing database entries will be deleted and re-populated.
     - force_update_fastf1_cache: If True, existing Fast-F1 cache will be renewed.
     - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
+    - use_telemetry_binning: If True, telemetry data will be binned before ingestion.
     - skip_telemetry_ingestion: If True, telemetry data will not be ingested into the database.
     
     Returns:
@@ -228,15 +231,19 @@ def main(
                     # Insert standings
                     insert_standings(year, grand_prix)
 
-                # Insert laps data
-                insert_laps_data(session, driver_session_map)
+                # Insert laps data and build an in-memory mapping so telemetry rows
+                # can be linked directly to their corresponding laps.
+                lap_id_map = insert_laps_data(session, driver_session_map)
 
                 # Insert weather data
                 insert_weather_data(session, session_id)
 
                 # Insert telemetry data
                 if not skip_telemetry_ingestion:
-                    insert_telemetry_data(session, driver_session_map)
+                    if use_telemetry_binning:
+                        insert_telemetry_data_binning(session, driver_session_map, lap_id_map)
+                    else:
+                        insert_telemetry_data_per_lap(session, driver_session_map, lap_id_map)
 
                 # Insert track status data
                 insert_track_status(session, session_id)
@@ -258,6 +265,7 @@ def main(
         f"  force_update_database: {force_update_database}\n"
         f"  force_update_fastf1_cache: {force_update_fastf1_cache}\n"
         f"  drop_telemetry_indexes: {drop_telemetry_indexes}\n"
+        f"  use_telemetry_binning: {use_telemetry_binning}\n"
         f"  skip_telemetry_ingestion: {skip_telemetry_ingestion}"
     )
 

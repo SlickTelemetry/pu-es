@@ -278,10 +278,12 @@ CREATE TABLE "telemetry" (
   "gear" INTEGER,
   "throttle" NUMERIC,
   "brake" BOOLEAN,
-  "driver_session_id" TEXT
+  "driver_session_id" TEXT,
+  "lap_id" TEXT
 );
 ALTER TABLE "telemetry" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sessions" ("id");
+ALTER TABLE "telemetry" ADD FOREIGN KEY ("lap_id") REFERENCES "laps" ("id");
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("source") REFERENCES "telemetry_sources" ("value");
 ALTER TABLE "telemetry" ADD FOREIGN KEY ("status") REFERENCES "telemetry_car_status" ("value");
 

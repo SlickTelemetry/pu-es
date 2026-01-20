@@ -1,7 +1,6 @@
 import json
 import time
 import uuid
-from contextlib import closing
 
 import fastf1
 import fastf1.core
@@ -893,7 +892,7 @@ def insert_standings(year: int, grand_prix: int):
         logger.error(f"Error inserting constructor standings data. Error: {e}")
 
 
-def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
+def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict) -> dict:
     """
     Insert laps data into the database.
 
@@ -902,16 +901,18 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
     - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
     """
 
+    lap_id_map: dict[tuple[int, int], str] = {}
+
     try:
         laps = session.laps
         if laps.empty:
             logger.warning("No lap data available. Skipping ingestion.")
 
-            return
+            return lap_id_map
     except Exception as e:
         logger.warning(f"Error fetching lap data. Skipping ingestion. Error: {e}")
 
-        return
+        return lap_id_map
 
     laps = laps.reset_index(drop=True)
 
@@ -920,6 +921,17 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
         lap_id = str(uuid.uuid4())
         driver_number = lap["DriverNumber"]
         driver_session_id = str(driver_session_map.get(driver_number))
+
+        # Build mapping (driver_number, lap_number) -> lap_id so telemetry rows
+        # can be linked to the correct lap without re-querying the database.
+        try:
+            lap_number_int = int(lap["LapNumber"])
+            driver_number_int = int(driver_number)
+            lap_id_map[(driver_number_int, lap_number_int)] = lap_id
+        except Exception:
+            # If parsing fails, we still insert the lap but won't be able to
+            # map telemetry rows to it.
+            logger.warning(f"Unable to map lap id for driver={driver_number}, lap={lap.get('LapNumber')}")
 
         lap_data = Lap(
             id=lap_id,
@@ -971,8 +983,11 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict):
         insert_into_table(LAPS_TABLE, lap_data_list)
     except Exception as e:
         logger.error(f"Error inserting laps data: {e}")
-        return
+        return lap_id_map
     logger.info("Laps data insert successful.")
+
+    # Return in-memory mapping so callers can attach lap_id to telemetry rows.
+    return lap_id_map
 
 
 def insert_weather_data(session: fastf1.core.Session, session_id: str):
@@ -1018,7 +1033,7 @@ def insert_weather_data(session: fastf1.core.Session, session_id: str):
     logger.info("Weather data insert successful.")
 
 
-def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict):
+def insert_telemetry_data_binning(session: fastf1.core.Session, driver_session_map: dict, lap_id_map: dict):
     """
     Insert telemetry data into the database.
 
@@ -1032,21 +1047,80 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
         logger.warning("No lap data found for any driver.")
         return
 
-    # Group laps by driver and fetch telemetry data for each
+    # Group laps by driver and fetch telemetry data for each driver in one go.
+    # We then assign lap numbers and lap_ids in a vectorized way using
+    # SessionTime and the per-driver lap start times.
     grouped = all_laps.groupby("DriverNumber")
-    telemetry_dfs = []
+
+    telemetry_dfs: list[tuple[int, pd.DataFrame]] = []
     total_rows = 0
 
     for drv, laps_df in grouped:
         try:
+            driver_number_int = int(drv)
+        except Exception:
+            logger.warning(f"Skipping driver {drv}; invalid DriverNumber.")
+            continue
+
+        # Fetch telemetry for all laps of this driver in one call.
+        try:
             tel_data = laps_df.get_telemetry().reset_index(drop=True)
-            if tel_data.empty:
-                logger.debug(f"No telemetry rows for driver {drv}.")
-                continue
-            telemetry_dfs.append((drv, tel_data))
-            total_rows += len(tel_data)
         except Exception as e:
             logger.warning(f"Skipping driver {drv}, unable to fetch telemetry. Error: {e}")
+            continue
+
+        if tel_data is None or tel_data.empty:
+            logger.warning(f"No telemetry rows for driver {drv}.")
+            continue
+
+        # Build per-lap start times and use pd.cut to assign LapNumber to each
+        # telemetry row based on SessionTime.
+        drv_laps = laps_df.sort_values("LapNumber")
+        # Lap start times in milliseconds
+        lap_starts_ms = drv_laps["Time"].apply(convert_to_milliseconds)
+        # Filter out laps without a valid start time
+        valid_mask = lap_starts_ms.notna()
+        lap_starts_ms = lap_starts_ms[valid_mask].astype(float)
+        lap_numbers = drv_laps.loc[valid_mask, "LapNumber"].astype(int).tolist()
+
+        if not lap_numbers:
+            logger.warning(f"No valid lap start times for driver {drv}; skipping telemetry mapping.")
+            continue
+
+        # Build bin edges: [start_1, start_2, ..., start_n, last_start + large_delta]
+        # so that each telemetry sample falls into exactly one lap bin.
+        edges = lap_starts_ms.tolist()
+        last_edge = edges[-1]
+        edges.append(last_edge + 10 * 60_000)  # +10 minutes as a generous upper bound
+
+        try:
+            # Convert SessionTime to milliseconds
+            tel_session_ms = tel_data["SessionTime"].dt.total_seconds() * 1000
+            tel_lap_numbers = pd.cut(
+                tel_session_ms,
+                bins=edges,
+                labels=lap_numbers,
+                right=False,
+            )
+            tel_data = tel_data.copy()
+            tel_data["LapNumber"] = tel_lap_numbers.astype("Int64")
+        except Exception as e:
+            logger.warning(f"Failed to assign LapNumber for driver {drv} telemetry. Error: {e}")
+            continue
+
+        # Map LapNumber -> lap_id using the in-memory lap_id_map
+        def _map_lap_id(ln: pd._libs.missing.NAType | int | float) -> str | None:
+            if pd.isna(ln):
+                return None
+            try:
+                return lap_id_map.get((driver_number_int, int(ln)))
+            except Exception:
+                return None
+
+        tel_data["lap_id"] = tel_data["LapNumber"].apply(_map_lap_id)
+
+        telemetry_dfs.append((driver_number_int, tel_data))
+        total_rows += len(tel_data)
 
     if total_rows == 0:
         logger.warning("No telemetry data found for any driver.")
@@ -1058,11 +1132,13 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     telemetry_records = []
 
     for drv, tel_data in telemetry_dfs:
-        if drv not in driver_session_map:
+        # driver_session_map keys are driver numbers as in FastF1 (often strings)
+        drv_key = drv if drv in driver_session_map else str(drv)
+        if drv_key not in driver_session_map:
             logger.error(f"Driver {drv} not found in driver_session_map.")
             continue
 
-        driver_session_id = driver_session_map[drv]
+        driver_session_id = driver_session_map[drv_key]
         tel_data = tel_data.copy()
         n = len(tel_data)
         # Generate unique id for each row
@@ -1100,6 +1176,9 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
             brake_bool=lambda df: df["Brake"].astype(bool),
         )
 
+        # lap_id is already attached per row from the per-lap iteration above.
+        lap_ids = tel_data["lap_id"].tolist() if "lap_id" in tel_data.columns else [None] * n
+
         # Assemble final dataframe with column names matching the Telemetry model
         df_final = pd.DataFrame(
             {
@@ -1123,6 +1202,7 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
                 "throttle": tel_data["throttle_float"],
                 "brake": tel_data["brake_bool"],
                 "driver_session_id": tel_data["driver_session_id"],
+                "lap_id": lap_ids,
             }
         )
 
@@ -1142,6 +1222,179 @@ def insert_telemetry_data(session: fastf1.core.Session, driver_session_map: dict
     logger.info("Telemetry data insert successful.")
     time_taken = time.time() - start_time
     logger.info(f"Telemetry data inserted in {time_taken:.2f} seconds")
+
+
+def insert_telemetry_data_per_lap(session: fastf1.core.Session, driver_session_map: dict, lap_id_map: dict):
+    """
+    Insert telemetry data into the database using a per-lap approach.
+
+    This strategy fetches telemetry lap by lap instead of all at once,
+    which may provide better memory management and more direct lap linking.
+
+    Args:
+    - session: The session object containing telemetry data.
+    - driver_session_map: A dictionary mapping driver numbers to driver session IDs.
+    - lap_id_map: A dictionary mapping (driver_number, lap_number) to lap_id.
+    """
+
+    all_laps = session.laps
+    if all_laps.empty:
+        logger.warning("No lap data found for any driver.")
+        return
+
+    # Group laps by driver
+    grouped = all_laps.groupby("DriverNumber")
+
+    total_rows = 0
+    telemetry_records = []
+    start_time = time.time()
+
+    for drv, laps_df in grouped:
+        try:
+            driver_number_int = int(drv)
+        except Exception:
+            logger.warning(f"Skipping driver {drv}; invalid DriverNumber.")
+            continue
+
+        # Get driver session ID
+        drv_key = drv if drv in driver_session_map else str(drv)
+        if drv_key not in driver_session_map:
+            logger.warning(f"Driver {drv} not found in driver_session_map. Skipping.")
+            continue
+
+        driver_session_id = driver_session_map[drv_key]
+
+        # Iterate through each lap for this driver and fetch telemetry individually
+        for _, lap_row in laps_df.iterrows():
+            lap_number = None
+            try:
+                lap_number = int(lap_row["LapNumber"])
+
+                # FastF1 Lap objects have get_telemetry() method directly
+                # Try to call it on the lap_row itself (which is a Lap object or Series)
+                try:
+                    tel_data = lap_row.get_telemetry()
+                except (AttributeError, TypeError):
+                    # If that fails, try to access via 'obj' column
+                    if "obj" in lap_row.index:
+                        lap_obj = lap_row["obj"]
+                        tel_data = lap_obj.get_telemetry()
+                    else:
+                        logger.debug(
+                            f"Cannot get telemetry for driver {drv}, lap {lap_number}. Lap object structure unknown."
+                        )
+                        continue
+
+                if tel_data is None or tel_data.empty:
+                    logger.warning(f"No telemetry for driver {drv}, lap {lap_number}")
+                    continue
+
+                # Reset index to convert MultiIndex to regular columns
+                tel_data = tel_data.reset_index(drop=True).copy()
+
+                n = len(tel_data)
+
+                # Get lap_id from the map
+                lap_id = lap_id_map.get((driver_number_int, lap_number))
+                if not lap_id:
+                    logger.debug(f"No lap_id found for driver {drv}, lap {lap_number}")
+
+                # Generate IDs and add foreign keys
+                tel_data["id"] = [str(uuid.uuid4()) for _ in range(n)]
+                tel_data["driver_session_id"] = driver_session_id
+                tel_data["lap_id"] = lap_id  # Can be None if not found in map
+
+                # Vectorized conversion and sanitization
+                tel_data = tel_data.assign(
+                    # Convert "Date" (which can be NaT, null, or "nan") to ISO strings
+                    date_iso=lambda df: pd.to_datetime(df["Date"], errors="coerce").dt.strftime("%Y-%m-%dT%H:%M:%S"),
+                    # Convert times in numeric columns; invalid values become NaN
+                    session_time_ms=lambda df: df["SessionTime"].dt.total_seconds() * 1000,
+                    time_ms=lambda df: df["Time"].dt.total_seconds() * 1000,
+                    # Sanitize "Source" column: if null, "nan", or empty then set to None
+                    source_sanitized=lambda df: df["Source"].mask(
+                        df["Source"].isnull() | (df["Source"] == "nan") | (df["Source"] == ""), None
+                    ),
+                    # Other string fields – default to empty string if NaN
+                    driver_ahead_str=lambda df: df["DriverAhead"].fillna("").astype(str),
+                    status_str=lambda df: df["Status"].fillna("").astype(str),
+                    # Numeric conversions – invalid values become NaN
+                    distance_to_driver_ahead_float=lambda df: pd.to_numeric(
+                        df["DistanceToDriverAhead"], errors="coerce"
+                    ),
+                    distance_float=lambda df: pd.to_numeric(df["Distance"], errors="coerce"),
+                    relative_distance_float=lambda df: pd.to_numeric(df["RelativeDistance"], errors="coerce"),
+                    x_float=lambda df: pd.to_numeric(df["X"], errors="coerce"),
+                    y_float=lambda df: pd.to_numeric(df["Y"], errors="coerce"),
+                    z_float=lambda df: pd.to_numeric(df["Z"], errors="coerce"),
+                    speed_float=lambda df: pd.to_numeric(df["Speed"], errors="coerce"),
+                    drs_int=lambda df: pd.to_numeric(df["DRS"], errors="coerce", downcast="integer"),
+                    # Round the RPM value before converting to a nullable integer
+                    rpm_int=lambda df: pd.to_numeric(df["RPM"], errors="coerce").round().astype("Int64"),
+                    gear_int=lambda df: pd.to_numeric(df["nGear"], errors="coerce", downcast="integer"),
+                    throttle_float=lambda df: pd.to_numeric(df["Throttle"], errors="coerce"),
+                    # Convert Brake to boolean
+                    brake_bool=lambda df: df["Brake"].astype(bool),
+                )
+
+                # Assemble final dataframe with column names matching the Telemetry model
+                df_final = pd.DataFrame(
+                    {
+                        "id": tel_data["id"],
+                        "date": tel_data["date_iso"],
+                        "session_time": tel_data["session_time_ms"],
+                        "time": tel_data["time_ms"],
+                        "source": tel_data["source_sanitized"],
+                        "driver_ahead": tel_data["driver_ahead_str"],
+                        "distance_to_driver_ahead": tel_data["distance_to_driver_ahead_float"],
+                        "distance": tel_data["distance_float"],
+                        "relative_distance": tel_data["relative_distance_float"],
+                        "x": tel_data["x_float"],
+                        "y": tel_data["y_float"],
+                        "z": tel_data["z_float"],
+                        "status": tel_data["status_str"],
+                        "speed": tel_data["speed_float"],
+                        "drs": tel_data["drs_int"],
+                        "rpm": tel_data["rpm_int"],
+                        "gear": tel_data["gear_int"],
+                        "throttle": tel_data["throttle_float"],
+                        "brake": tel_data["brake_bool"],
+                        "driver_session_id": tel_data["driver_session_id"],
+                        "lap_id": tel_data["lap_id"],
+                    }
+                )
+
+                telemetry_records.extend(df_final.to_dict(orient="records"))
+                total_rows += len(df_final)
+
+                # Batch insert when we reach the threshold
+                if len(telemetry_records) >= TELEMETRY_DATA_UPLOAD_BATCH_SIZE:
+                    bulk_insert_telemetry_data(telemetry_records)
+                    logger.debug(f"{len(telemetry_records)} rows inserted (batch).")
+                    telemetry_records = []
+
+            except KeyError as e:
+                logger.warning(f"KeyError for driver {drv}, lap {lap_number}: {e}")
+                continue
+            except AttributeError as e:
+                logger.warning(f"AttributeError for driver {drv}, lap {lap_number}: {e}")
+                continue
+            except Exception as e:
+                logger.warning(f"Unexpected error for driver {drv}, lap {lap_number}: {type(e).__name__}: {e}")
+                continue
+
+    # Insert remaining records
+    if telemetry_records:
+        bulk_insert_telemetry_data(telemetry_records)
+        logger.debug(f"{len(telemetry_records)} rows inserted (final batch).")
+
+    if total_rows == 0:
+        logger.warning("No telemetry data inserted.")
+        return
+
+    logger.info("Telemetry data insert successful.")
+    time_taken = time.time() - start_time
+    logger.info(f"Telemetry data inserted ({total_rows} rows) in {time_taken:.2f} seconds")
 
 
 def delete_telemetry_data_for_year(year: int) -> bool:

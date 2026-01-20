@@ -72,3 +72,19 @@ BEGIN
         CREATE INDEX idx_telemetry_status ON public.telemetry USING btree (status);
     END IF;
 END $$;
+
+-- Index on lap_id for joining with laps table
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = 'idx_telemetry_lap_id') THEN
+        CREATE INDEX idx_telemetry_lap_id ON public.telemetry USING btree (lap_id);
+    END IF;
+END $$;
+
+-- Composite index for lap-based queries (telemetry grouped by lap)
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_class WHERE relname = 'idx_telemetry_lap_time') THEN
+        CREATE INDEX idx_telemetry_lap_time ON public.telemetry USING btree (lap_id, session_time);
+    END IF;
+END $$;

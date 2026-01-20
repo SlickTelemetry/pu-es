@@ -175,6 +175,15 @@ def sessions(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    use_telemetry_binning: Annotated[
+        bool,
+        typer.Option(
+            "--use-telemetry-binning",
+            "-b",
+            help=("Use telemetry binning for ingestion. Does nothing if telemetry ingestion is skipped."),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     skip_telemetry_ingestion: Annotated[
         bool,
         typer.Option(
@@ -208,6 +217,7 @@ def sessions(
         force_update_database=force_update_database,
         force_update_fastf1_cache=force_update_fastf1_cache,
         drop_telemetry_indexes=drop_telemetry_indexes,
+        use_telemetry_binning=use_telemetry_binning,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
 
@@ -282,6 +292,15 @@ def weekends(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    use_telemetry_binning: Annotated[
+        bool,
+        typer.Option(
+            "--use-telemetry-binning",
+            "-b",
+            help=("Use telemetry binning for ingestion. Does nothing if telemetry ingestion is skipped."),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     skip_telemetry_ingestion: Annotated[
         bool,
         typer.Option(
@@ -312,6 +331,7 @@ def weekends(
         force_update_database=force_update_database,
         force_update_fastf1_cache=force_update_fastf1_cache,
         drop_telemetry_indexes=drop_telemetry_indexes,
+        use_telemetry_binning=use_telemetry_binning,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
 
@@ -385,6 +405,15 @@ def seasons(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    use_telemetry_binning: Annotated[
+        bool,
+        typer.Option(
+            "--use-telemetry-binning",
+            "-b",
+            help=("Use telemetry binning for ingestion. Does nothing if telemetry ingestion is skipped."),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     skip_telemetry_ingestion: Annotated[
         bool,
         typer.Option(
@@ -414,6 +443,7 @@ def seasons(
         force_update_database=force_update_database,
         force_update_fastf1_cache=force_update_fastf1_cache,
         drop_telemetry_indexes=drop_telemetry_indexes,
+        use_telemetry_binning=use_telemetry_binning,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
     )
 

@@ -1,5 +1,5 @@
 {
-  "resource_version": 2,
+  "resource_version": 7,
   "metadata": {
     "version": 3,
     "sources": [
@@ -467,6 +467,20 @@
                 "name": "tyre_compound",
                 "using": {
                   "foreign_key_constraint_on": "compound"
+                }
+              }
+            ],
+            "array_relationships": [
+              {
+                "name": "telemetries",
+                "using": {
+                  "foreign_key_constraint_on": {
+                    "column": "lap_id",
+                    "table": {
+                      "name": "telemetry",
+                      "schema": "public"
+                    }
+                  }
                 }
               }
             ],
@@ -993,6 +1007,12 @@
                 }
               },
               {
+                "name": "lap",
+                "using": {
+                  "foreign_key_constraint_on": "lap_id"
+                }
+              },
+              {
                 "name": "telemetry_car_status",
                 "using": {
                   "foreign_key_constraint_on": "status"
@@ -1010,25 +1030,25 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "session_time",
-                    "time",
                     "brake",
-                    "drs",
-                    "gear",
-                    "rpm",
+                    "date",
                     "distance",
                     "distance_to_driver_ahead",
-                    "relative_distance",
-                    "speed",
-                    "throttle",
-                    "x",
-                    "y",
-                    "z",
-                    "date",
                     "driver_ahead",
                     "driver_session_id",
+                    "drs",
+                    "gear",
+                    "relative_distance",
+                    "rpm",
+                    "session_time",
                     "source",
-                    "status"
+                    "speed",
+                    "status",
+                    "throttle",
+                    "time",
+                    "x",
+                    "y",
+                    "z"
                   ],
                   "filter": {},
                   "allow_aggregations": true
