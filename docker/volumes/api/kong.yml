@@ -27,8 +27,8 @@ acls:
 ###
 basicauth_credentials:
   - consumer: DASHBOARD
-    username: $SUPABASE_DASHBOARD_USERNAME
-    password: $SUPABASE_DASHBOARD_PASSWORD
+    username: '$SUPABASE_DASHBOARD_USERNAME'
+    password: '$SUPABASE_DASHBOARD_PASSWORD'
 
 ###
 ### API Routes
