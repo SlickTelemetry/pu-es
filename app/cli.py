@@ -193,6 +193,30 @@ def sessions(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    use_optimized_telemetry: Annotated[
+        bool,
+        typer.Option(
+            "--use-optimized-telemetry",
+            "-o",
+            help=(
+                "Use optimized telemetry ingestion (COPY-based). "
+                "Does nothing if telemetry ingestion is skipped."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    use_streaming_telemetry: Annotated[
+        bool,
+        typer.Option(
+            "--use-streaming-telemetry",
+            "-t",
+            help=(
+                "Use streaming telemetry ingestion (COPY-based). "
+                "Does nothing if telemetry ingestion is skipped."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     log_level: Annotated[
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
@@ -219,6 +243,8 @@ def sessions(
         drop_telemetry_indexes=drop_telemetry_indexes,
         use_telemetry_binning=use_telemetry_binning,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
+        use_optimized_telemetry=use_optimized_telemetry,
+        use_streaming_telemetry=use_streaming_telemetry,
     )
 
 
@@ -310,6 +336,30 @@ def weekends(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    use_optimized_telemetry: Annotated[
+        bool,
+        typer.Option(
+            "--use-optimized-telemetry",
+            "-o",
+            help=(
+                "Use optimized telemetry ingestion (COPY-based). "
+                "Does nothing if telemetry ingestion is skipped."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    use_streaming_telemetry: Annotated[
+        bool,
+        typer.Option(
+            "--use-streaming-telemetry",
+            "-t",
+            help=(
+                "Use streaming telemetry ingestion (COPY-based). "
+                "Does nothing if telemetry ingestion is skipped."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     log_level: Annotated[
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
@@ -333,6 +383,8 @@ def weekends(
         drop_telemetry_indexes=drop_telemetry_indexes,
         use_telemetry_binning=use_telemetry_binning,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
+        use_optimized_telemetry=use_optimized_telemetry,
+        use_streaming_telemetry=use_streaming_telemetry,
     )
 
 
@@ -423,6 +475,30 @@ def seasons(
             rich_help_panel="Customization and Utils",
         ),
     ] = False,
+    use_optimized_telemetry: Annotated[
+        bool,
+        typer.Option(
+            "--use-optimized-telemetry",
+            "-o",
+            help=(
+                "Use optimized telemetry ingestion (COPY-based). "
+                "Does nothing if telemetry ingestion is skipped."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
+    use_streaming_telemetry: Annotated[
+        bool,
+        typer.Option(
+            "--use-streaming-telemetry",
+            "-t",
+            help=(
+                "Use streaming telemetry ingestion (COPY-based). "
+                "Does nothing if telemetry ingestion is skipped."
+            ),
+            rich_help_panel="Customization and Utils",
+        ),
+    ] = False,
     log_level: Annotated[
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
@@ -445,6 +521,8 @@ def seasons(
         drop_telemetry_indexes=drop_telemetry_indexes,
         use_telemetry_binning=use_telemetry_binning,
         skip_telemetry_ingestion=skip_telemetry_ingestion,
+        use_optimized_telemetry=use_optimized_telemetry,
+        use_streaming_telemetry=use_streaming_telemetry,
     )
 
 

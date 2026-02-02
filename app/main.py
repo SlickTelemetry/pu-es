@@ -22,7 +22,11 @@ from app.utils.ingest_helpers import (
     insert_session_data,
     insert_standings,
     insert_telemetry_data_binning,
+    insert_telemetry_data_binning_copy,
+    insert_telemetry_data_binning_streaming,
     insert_telemetry_data_per_lap,
+    insert_telemetry_data_per_lap_copy,
+    insert_telemetry_data_per_lap_streaming,
     insert_track_status,
     insert_weather_data,
     load_session_data,
@@ -50,6 +54,8 @@ def main(
     drop_telemetry_indexes: bool = False,
     use_telemetry_binning: bool = False,
     skip_telemetry_ingestion: bool = False,
+    use_optimized_telemetry: bool = False,
+    use_streaming_telemetry: bool = False,
 ) -> bool:
     """
     Populates data for a specific session, weekend, or season based on the provided arguments.
@@ -67,6 +73,8 @@ def main(
     - drop_telemetry_indexes: If True, telemetry indexes will be dropped before data population and re-created after.
     - use_telemetry_binning: If True, telemetry data will be binned before ingestion.
     - skip_telemetry_ingestion: If True, telemetry data will not be ingested into the database.
+    - use_optimized_telemetry: If True, telemetry data will be ingested using the optimized method.
+    - use_streaming_telemetry: If True, telemetry data will be ingested using the streaming method.
     
     Returns:
     - bool: True if the operation is successful, False otherwise.
@@ -241,10 +249,24 @@ then retry the ingestion."
 
                 # Insert telemetry data
                 if not skip_telemetry_ingestion:
+                    # When either optimized or streaming telemetry is requested,
+                    # prefer COPY-based ingestion paths (implemented in helpers)
+                    # while still respecting the primary strategy switch between
+                    # lap-by-lap and binning.
                     if use_telemetry_binning:
-                        insert_telemetry_data_binning(session, driver_session_map, lap_id_map)
+                        if use_streaming_telemetry:
+                            insert_telemetry_data_binning_streaming(session, driver_session_map, lap_id_map)
+                        elif use_optimized_telemetry:
+                            insert_telemetry_data_binning_copy(session, driver_session_map, lap_id_map)
+                        else:
+                            insert_telemetry_data_binning(session, driver_session_map, lap_id_map)
                     else:
-                        insert_telemetry_data_per_lap(session, driver_session_map, lap_id_map)
+                        if use_streaming_telemetry:
+                            insert_telemetry_data_per_lap_streaming(session, driver_session_map, lap_id_map)
+                        elif use_optimized_telemetry:
+                            insert_telemetry_data_per_lap_copy(session, driver_session_map, lap_id_map)
+                        else:
+                            insert_telemetry_data_per_lap(session, driver_session_map, lap_id_map)
 
                 # Insert track status data
                 insert_track_status(session, session_id)
@@ -267,7 +289,9 @@ then retry the ingestion."
         f"  force_update_fastf1_cache: {force_update_fastf1_cache}\n"
         f"  drop_telemetry_indexes: {drop_telemetry_indexes}\n"
         f"  use_telemetry_binning: {use_telemetry_binning}\n"
-        f"  skip_telemetry_ingestion: {skip_telemetry_ingestion}"
+        f"  skip_telemetry_ingestion: {skip_telemetry_ingestion}\n"
+        f"  use_optimized_telemetry: {use_optimized_telemetry}\n"
+        f"  use_streaming_telemetry: {use_streaming_telemetry}"
     )
 
     total_time_start = time.time()
