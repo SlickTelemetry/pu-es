@@ -1,3 +1,9 @@
+## 0.23.4 (2026-02-03)
+
+### Perf
+
+- **telemetry**: PUES-150 offload UUID generation to db
+
 ## 0.23.3 (2026-02-03)
 
 ### Fix
