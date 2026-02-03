@@ -1140,9 +1140,6 @@ def insert_telemetry_data_binning(session: fastf1.core.Session, driver_session_m
 
         driver_session_id = driver_session_map[drv_key]
         tel_data = tel_data.copy()
-        n = len(tel_data)
-        # Generate unique id for each row
-        tel_data["id"] = [str(uuid.uuid4()) for _ in range(n)]
         tel_data["driver_session_id"] = driver_session_id
 
         # Vectorized conversion and sanitization
@@ -1177,12 +1174,11 @@ def insert_telemetry_data_binning(session: fastf1.core.Session, driver_session_m
         )
 
         # lap_id is already attached per row from the per-lap iteration above.
-        lap_ids = tel_data["lap_id"].tolist() if "lap_id" in tel_data.columns else [None] * n
+        lap_ids = tel_data["lap_id"].tolist() if "lap_id" in tel_data.columns else [None] * len(tel_data)
 
         # Assemble final dataframe with column names matching the Telemetry model
         df_final = pd.DataFrame(
             {
-                "id": tel_data["id"],
                 "date": tel_data["date_iso"],
                 "session_time": tel_data["session_time_ms"],
                 "time": tel_data["time_ms"],
@@ -1292,15 +1288,11 @@ def insert_telemetry_data_per_lap(session: fastf1.core.Session, driver_session_m
                 # Reset index to convert MultiIndex to regular columns
                 tel_data = tel_data.reset_index(drop=True).copy()
 
-                n = len(tel_data)
-
                 # Get lap_id from the map
                 lap_id = lap_id_map.get((driver_number_int, lap_number))
                 if not lap_id:
                     logger.debug(f"No lap_id found for driver {drv}, lap {lap_number}")
 
-                # Generate IDs and add foreign keys
-                tel_data["id"] = [str(uuid.uuid4()) for _ in range(n)]
                 tel_data["driver_session_id"] = driver_session_id
                 tel_data["lap_id"] = lap_id  # Can be None if not found in map
 
@@ -1340,7 +1332,6 @@ def insert_telemetry_data_per_lap(session: fastf1.core.Session, driver_session_m
                 # Assemble final dataframe with column names matching the Telemetry model
                 df_final = pd.DataFrame(
                     {
-                        "id": tel_data["id"],
                         "date": tel_data["date_iso"],
                         "session_time": tel_data["session_time_ms"],
                         "time": tel_data["time_ms"],

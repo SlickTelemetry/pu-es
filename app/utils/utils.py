@@ -491,7 +491,6 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     for data in telemetry_data_list:
         # Ensure data values are in the correct order matching the table columns
         values = [
-            data["id"],
             data["date"],
             data["session_time"],
             data["time"],
@@ -521,7 +520,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
     conn = DatabaseConnection.get_connection()
     COPY_SQL = (
         f"COPY {TELEMETRY_TABLE} ("
-        "id, date, session_time, time, source, driver_ahead, "
+        "date, session_time, time, source, driver_ahead, "
         "distance_to_driver_ahead, distance, relative_distance, x, y, z, "
         "status, speed, drs, rpm, gear, throttle, brake, driver_session_id, lap_id"
         ") FROM STDIN WITH (FORMAT text, DELIMITER E'\\t', NULL '\\N')"

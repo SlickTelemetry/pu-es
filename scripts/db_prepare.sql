@@ -259,7 +259,7 @@ ALTER TABLE "laps" ADD FOREIGN KEY ("driver_session_id") REFERENCES "driver_sess
 ALTER TABLE "laps" ADD FOREIGN KEY ("compound") REFERENCES "tyre_compounds" ("value");
 
 CREATE TABLE "telemetry" (
-  "id" TEXT PRIMARY KEY,
+  "id" TEXT PRIMARY KEY DEFAULT gen_random_uuid(),
   "date" TEXT,
   "session_time" NUMERIC,
   "time" NUMERIC,
