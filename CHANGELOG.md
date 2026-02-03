@@ -1,3 +1,13 @@
+## 0.23.2 (2026-02-03)
+
+### Fix
+
+- **telemetry**: proper conversion of fields of type pd.timedelta
+
+### Refactor
+
+- **utils**: PUES-64 handle raised errors from supabase
+
 ## 0.23.1 (2026-01-08)
 
 ### Fix
