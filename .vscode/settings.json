@@ -1,11 +1,11 @@
 {
   "editor.formatOnSave": true,
-  "mypy-type-checker.args": ["--config-file", "pyproject.toml"],
   "notebook.formatOnSave.enabled": true,
   "python.testing.pytestArgs": ["tests"],
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   "python.terminal.activateEnvironment": true,
+  "python.languageServer": "None",
   "ruff.configuration": "/pyproject.toml",
   "notebook.lineNumbers": "on",
   "[python]": {
@@ -15,6 +15,5 @@
       "source.organizeImports": "explicit"
     },
     "editor.defaultFormatter": "charliermarsh.ruff"
-  },
-  "qodana.projectId": "6Pdle"
+  }
 }

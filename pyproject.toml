@@ -19,14 +19,14 @@ dependencies = [
 
 [dependency-groups]
 dev = ["commitizen", "ipykernel", "poethepoet", "pre-commit", "types-requests"]
-lint = ["ruff", "mypy"]
+lint = ["ruff", "ty"]
 
 [tool.poe.tasks]
 git-hooks-setup = "pre-commit install --overwrite --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 git-hooks-update = "pre-commit autoupdate"
 sanity-check = ["ruff", "typings"]
 ruff = "ruff check --fix app"
-typings = "mypy app"
+typings = "ty check app"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -39,17 +39,6 @@ version_files = [
 update_changelog_on_bump = true
 major_version_zero = true
 
-[tool.mypy]
-check_untyped_defs = true
-enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
-files = ["app/*.py"]
-ignore_missing_imports = true
-pretty = true
-show_error_codes = true
-show_error_context = true
-warn_unreachable = true
-warn_return_any = true
-
 [tool.ruff]
 # Exclude a variety of commonly ignored directories.
 exclude = [
@@ -60,7 +49,6 @@ exclude = [
     ".git-rewrite",
     ".hg",
     ".ipynb_checkpoints",
-    ".mypy_cache",
     ".nox",
     ".pants.d",
     ".pyenv",

@@ -7,13 +7,12 @@
     "kisstkondoros.vscode-gutter-preview",
     "ms-toolsai.jupyter",
     "yzhang.markdown-all-in-one",
-    "ms-python.mypy-type-checker",
     "christian-kohler.path-intellisense",
     "esbenp.prettier-vscode",
-    "ms-python.vscode-pylance",
     "ms-python.python",
     "ms-python.debugpy",
     "charliermarsh.ruff",
-    "Gruntfuggly.todo-tree"
+    "Gruntfuggly.todo-tree",
+    "astral-sh.ty"
   ]
 }

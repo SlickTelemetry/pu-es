@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 from dataclasses import dataclass
+from json import JSONDecodeError
 
 from loguru import logger
 from nicegui import app, binding, ui

@@ -957,7 +957,7 @@ def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = No
                                 "constructorNationality": cs.get("Constructor", {}).get("nationality"),
                             }
                         )
-                    round_data["constructorStandings"] = constructor_standings  # type: ignore[assignment]
+                    round_data["constructorStandings"] = constructor_standings
                 except Exception as e:
                     logger.error(f"Error processing constructor standings for {year} round {round}: {e}")
                     logger.error("Constructor data:", constructor_data)
@@ -999,7 +999,7 @@ def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = No
                                 "constructors": constructor_list,
                             }
                         )
-                    round_data["driverStandings"] = driver_standings  # type: ignore[assignment]
+                    round_data["driverStandings"] = driver_standings
                 except Exception as e:
                     logger.error(f"Error processing driver standings for {year} round {round}: {e}")
                     logger.error("Driver data:", driver_data)
