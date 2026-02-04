@@ -6,7 +6,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOCKER_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-VM="root@91.98.22.194"
+VM="root@88.99.85.240"
 DEST="/root/pues"
 SSH_OPTS="-i ~/.ssh/hetzner -o StrictHostKeyChecking=accept-new"
 RSYNC_SSH="ssh $SSH_OPTS"
