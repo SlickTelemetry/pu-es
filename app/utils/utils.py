@@ -23,13 +23,12 @@ from psycopg import sql
 
 from app.models import Driver, FiaDocument
 from app.utils.constants import (
-    CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX,
     FASTF1_CACHE_DIR,
     FIA_DOCS_JSON_OUTPUT_DIR,
     FIA_DOCS_OUTPUT_DIR,
     FIA_DOCS_USER_AGENTS,
     HASURA_GRAPHQL_ADMIN_SECRET,
-    JOLPICA_CUSTOM_CACHE_PATH,
+    JOLPICA_CUSTOM_CACHE_STANDINGS_FILE_PATH,
     TELEMETRY_TABLE,
 )
 from app.utils.db_clients import DatabaseConnection, SupabaseClient
@@ -859,7 +858,7 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
     fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
     ergast = Ergast(result_type="raw", auto_cast=True)
 
-    base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
+    base_path = Path(JOLPICA_CUSTOM_CACHE_STANDINGS_FILE_PATH)
 
     # Validate input parameters
     if len(years) == 0:
@@ -874,7 +873,7 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
         logger.info(f"Processing year {year}...")
 
         # Year-specific file path
-        year_out_path = base_path / f"{CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX}_{year}.json"
+        year_out_path = base_path / f"{year}.json"
 
         # Load only this year's existing data
         if year_out_path.exists():
@@ -1032,8 +1031,8 @@ def read_jolpica_cache_standings(year: int, round_number: Optional[int] = None) 
     -  dict: The cached data for the specified year/round, or empty dict if not found.
     """
 
-    base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
-    year_file_path = base_path / f"{CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX}_{year}.json"
+    base_path = Path(JOLPICA_CUSTOM_CACHE_STANDINGS_FILE_PATH)
+    year_file_path = base_path / f"{year}.json"
 
     if not year_file_path.exists():
         logger.warning(f"No Jolpica cache file found for year {year}")
