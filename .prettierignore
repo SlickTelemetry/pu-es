@@ -5,5 +5,5 @@ docker/volumes/logs/vector.yml
 # hasura metadata
 docker/hasura_metadata.json
 
-# fia docs - generated json files
-fia_docs_json/
+assets/
+

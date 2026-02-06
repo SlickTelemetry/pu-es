@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 from dataclasses import dataclass
+from typing import Literal
 
 from loguru import logger
 from nicegui import app, binding, ui
@@ -405,12 +406,15 @@ async def export_hasura_metadata():
     enable_buttons()
 
 
-async def custom_jolpica_cache_standings():
+async def custom_jolpica_cache(cache_type: Literal["standings", "laps"]):
     """
-    Generates custom Jolpica standings cache.
+    Generates custom Jolpica cache for the given cache type.
+
+    Args:
+        cache_type: Type of cache to generate (standings or laps)
     """
 
-    from app.utils.utils import custom_jolpica_cache_standings
+    from app.utils.utils import custom_jolpica_cache_laps, custom_jolpica_cache_standings
 
     all_years = custom_jolpica_all_years_checkbox.value
     if all_years:
@@ -419,10 +423,12 @@ async def custom_jolpica_cache_standings():
 
         years = list(range(MIN_YEAR, MAX_YEAR + 1))
         try:
-            await asyncio.to_thread(custom_jolpica_cache_standings, years, None)
-            ui.notify("Custom Jolpica standings cache generation successful.", type="positive")
+            await asyncio.to_thread(
+                custom_jolpica_cache_standings if cache_type == "standings" else custom_jolpica_cache_laps, years, None
+            )
+            ui.notify(f"Custom Jolpica {cache_type} cache generation successful.", type="positive")
         except Exception as e:
-            ui.notify(f"Failed to generate custom Jolpica standings cache: {str(e)}", type="negative")
+            ui.notify(f"Failed to generate custom Jolpica {cache_type} cache: {str(e)}", type="negative")
     else:
         if custom_jolpica_years.validate() and custom_jolpica_years.value:
             custom_jolpica_spinner.set_visibility(True)
@@ -457,10 +463,14 @@ async def custom_jolpica_cache_standings():
                     return
 
             try:
-                await asyncio.to_thread(custom_jolpica_cache_standings, unique_years, rounds)
-                ui.notify("Custom Jolpica cache generation successful.", type="positive")
+                await asyncio.to_thread(
+                    custom_jolpica_cache_standings if cache_type == "standings" else custom_jolpica_cache_laps,
+                    unique_years,
+                    rounds,
+                )
+                ui.notify(f"Custom Jolpica {cache_type} cache generation successful.", type="positive")
             except Exception as e:
-                ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
+                ui.notify(f"Failed to generate custom Jolpica {cache_type} cache: {str(e)}", type="negative")
         else:
             return
 
@@ -1274,10 +1284,15 @@ with ui.row().classes("w-full flex flex-nowrap"):
             custom_jolpica_all_years_checkbox = ui.checkbox("all years (-a)")
         with ui.row().classes("items-center w-full"):
             custom_jolpica_standings_cache_button = ui.button(
-                "Generate Standings Cache", on_click=custom_jolpica_cache_standings
+                "Generate Standings Cache", on_click=lambda: custom_jolpica_cache("standings")
+            )
+            custom_jolpica_laps_cache_button = ui.button(
+                "Generate Laps Cache", on_click=lambda: custom_jolpica_cache("laps")
             )
             custom_jolpica_spinner = ui.spinner(size="sm").props("color=primary")
             custom_jolpica_spinner.set_visibility(False)
+
+        with ui.row().classes("items-center w-full"):
             custom_jolpica_years = (
                 ui.input(
                     label="Years",
@@ -1287,7 +1302,6 @@ with ui.row().classes("w-full flex flex-nowrap"):
                 .props("clearable")
                 .classes("grow")
             )
-        with ui.row().classes("items-center w-full"):
             custom_jolpica_rounds = (
                 ui.input(
                     label="Rounds (only when single year)",

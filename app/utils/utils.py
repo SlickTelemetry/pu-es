@@ -28,6 +28,7 @@ from app.utils.constants import (
     FIA_DOCS_OUTPUT_DIR,
     FIA_DOCS_USER_AGENTS,
     HASURA_GRAPHQL_ADMIN_SECRET,
+    JOLPICA_CUSTOM_CACHE_LAPS_FILE_PATH,
     JOLPICA_CUSTOM_CACHE_STANDINGS_FILE_PATH,
     TELEMETRY_TABLE,
 )
@@ -845,15 +846,21 @@ def delete_fastf1_cache() -> bool:
         return False
 
 
+# endregion fastf1
+
+# region custom jolpica cache
+
+
 def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[int]] = None):
     """
     Generate custom Jolpica standings cache for the given years and optionally specific rounds.
 
     Args:
-        years: List of years to process
-        rounds: Optional list of rounds to process. Only used when exactly one year is provided.
-                If 2+ years are provided, rounds are ignored.
+    - years: List of years to process
+    - rounds: Optional list of rounds to process. Only used when exactly one year is provided.
+        If 2+ years are provided, rounds are ignored.
     """
+
     # FastF1 options
     fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
     ergast = Ergast(result_type="raw", auto_cast=True)
@@ -891,6 +898,8 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
 
         # Get schedule for this year
         schedule = fastf1.get_event_schedule(year=year, include_testing=False)
+        # Exclude round 0 (testing events) which we don't support
+        valid_round_numbers = {int(row["RoundNumber"]) for _, row in schedule.iterrows() if int(row["RoundNumber"]) > 0}
 
         # Filter rounds if specific rounds are requested
         rounds_to_process = []
@@ -898,14 +907,14 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
             # Validate rounds for the specific year
             valid_rounds = []
             for round_num in rounds:
-                if check_round_validity(year, round_num):
+                if round_num in valid_round_numbers:
                     valid_rounds.append(round_num)
                 else:
                     logger.warning(f"Invalid round {round_num} for year {year}, skipping")
             rounds_to_process = valid_rounds
         else:
             # Process all rounds for the year
-            rounds_to_process = [int(row["RoundNumber"]) for _, row in schedule.iterrows()]
+            rounds_to_process = list(valid_round_numbers)
 
         for _, row in schedule.iterrows():
             round = int(row["RoundNumber"])
@@ -1016,6 +1025,220 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
         logger.info(f"Completed year {year} - saved to {year_out_path}")
 
     logger.info("All years processed!")
+
+
+def custom_jolpica_cache_laps(years: list[int] = [], rounds: Optional[list[int]] = None):
+    """
+    Generate custom Jolpica laps cache for the given years and optionally specific rounds.
+
+    Args:
+    - years: List of years to process
+    - rounds: Optional list of rounds to process. Only used when exactly one year is provided.
+        If 2+ years are provided, rounds are ignored.
+    """
+
+    # FastF1 options
+    fastf1.Cache.enable_cache(FASTF1_CACHE_DIR)
+    ergast = Ergast(result_type="raw", auto_cast=True)
+
+    base_path = Path(JOLPICA_CUSTOM_CACHE_LAPS_FILE_PATH)
+    base_path.mkdir(parents=True, exist_ok=True)
+
+    # Validate input parameters
+    if len(years) == 0:
+        logger.error("No years provided")
+        return
+
+    if len(years) > 1 and rounds is not None:
+        logger.warning("Multiple years provided, ignoring rounds parameter")
+        rounds = None
+
+    for year in years:
+        logger.info(f"Processing year {year}...")
+
+        # Year-specific file path
+        year_out_path = base_path / f"{year}.json"
+
+        # Load only this year's existing data
+        if year_out_path.exists():
+            try:
+                with year_out_path.open("r", encoding="utf-8") as f:
+                    year_data = json.load(f)
+            except Exception:
+                year_data = {}
+        else:
+            year_data = {}
+
+        # Ensure year_data is a dict
+        if not isinstance(year_data, dict):
+            year_data = {}
+
+        # Get schedule for this year
+        schedule = fastf1.get_event_schedule(year=year, include_testing=False)
+        # Exclude round 0 (testing events) which we don't support
+        valid_round_numbers = {int(row["RoundNumber"]) for _, row in schedule.iterrows() if int(row["RoundNumber"]) > 0}
+
+        # Filter rounds if specific rounds are requested
+        rounds_to_process = []
+        if rounds is not None and len(years) == 1:
+            # Validate rounds for the specific year
+            valid_rounds = []
+            for round_num in rounds:
+                if round_num in valid_round_numbers:
+                    valid_rounds.append(round_num)
+                else:
+                    logger.warning(f"Invalid round {round_num} for year {year}, skipping")
+            rounds_to_process = valid_rounds
+        else:
+            # Process all rounds for the year
+            rounds_to_process = list(valid_round_numbers)
+
+        for _, row in schedule.iterrows():
+            round = int(row["RoundNumber"])
+
+            # Skip this round if we're filtering by specific rounds
+            if rounds is not None and len(years) == 1 and round not in rounds_to_process:
+                continue
+
+            round_key = str(round)
+
+            # Initialize round data if it doesn't exist
+            if round_key not in year_data:
+                year_data[round_key] = {}
+
+            logger.info(f"Processing year {year}, round {round}...")
+
+            # Build this round in a local dict so we can merge partial laps from paginated responses
+            round_data: dict[str, str | None | list[dict[str, Any]]] = {"date": None, "time": None}
+            limit = 100
+            offset = 0
+
+            while True:
+                # Fetch lap times with limit/offset (no lap number)
+                lap_data_response = fetch_with_retries(
+                    lambda: ergast.get_lap_times(year, round, limit=limit, offset=offset)
+                )
+
+                if lap_data_response is None:
+                    logger.warning(f"No data returned for year {year}, round {round}, offset {offset}")
+                    break
+
+                if isinstance(lap_data_response, list) and len(lap_data_response) == 0:
+                    logger.debug(f"Empty list for year {year}, round {round}, offset {offset} - done")
+                    break
+
+                if isinstance(lap_data_response, dict):
+                    mr_data = lap_data_response.get("MRData", {})
+                    total = mr_data.get("total", "0")
+                    race_table = mr_data.get("RaceTable", {})
+                    races = race_table.get("Races", [])
+                    if total == "0" or len(races) == 0:
+                        break
+
+                # Process this page: merge all Laps from all race dicts into round_data
+                if isinstance(lap_data_response, list) and len(lap_data_response) > 0:
+                    for race_info in lap_data_response:
+                        race_date = race_info.get("date")
+                        race_time = race_info.get("time")
+
+                        if round_data["date"] is None and race_date is not None:
+                            if isinstance(race_date, datetime):
+                                round_data["date"] = race_date.isoformat()
+                            else:
+                                round_data["date"] = str(race_date)
+                        if round_data["time"] is None and race_time is not None:
+                            if hasattr(race_time, "isoformat"):
+                                round_data["time"] = race_time.isoformat()
+                            else:
+                                round_data["time"] = str(race_time)
+
+                        for lap in race_info.get("Laps", []):
+                            lap_num = lap.get("number")
+                            if lap_num is None:
+                                continue
+                            lap_key = str(lap_num)
+                            if lap_key not in round_data:
+                                round_data[lap_key] = []
+
+                            lap_list = cast(list[dict[str, Any]], round_data[lap_key])
+                            for timing in lap.get("Timings", []):
+                                lap_time = timing.get("time")
+                                if isinstance(lap_time, timedelta):
+                                    total_seconds = lap_time.total_seconds()
+                                    hours = int(total_seconds // 3600)
+                                    minutes = int((total_seconds % 3600) // 60)
+                                    seconds = total_seconds % 60
+                                    lap_time_str = f"{hours:02d}:{int(minutes):02d}:{seconds:09.6f}"
+                                else:
+                                    lap_time_str = str(lap_time) if lap_time is not None else ""
+
+                                lap_list.append(
+                                    {
+                                        "driverId": timing.get("driverId"),
+                                        "position": safe_int(timing.get("position")),
+                                        "time": lap_time_str,
+                                    }
+                                )
+
+                    offset += limit
+                else:
+                    break
+
+            # Only write round to year_data when fully built; then persist to file
+            lap_keys = [k for k in round_data if k not in ("date", "time")]
+            num_laps = len(lap_keys)
+            if num_laps > 0 or round_data["date"] is not None:
+                year_data[round_key] = round_data
+                logger.info(f"Completed year {year}, round {round} - found {num_laps} laps")
+
+                with year_out_path.open("w", encoding="utf-8") as f:
+                    json.dump(year_data, f, ensure_ascii=False, indent=2)
+                logger.debug(f"Saved progress for year {year} after round {round}")
+            else:
+                logger.warning(f"No lap data for year {year}, round {round} - skipping")
+
+        logger.info(f"Completed year {year} - saved to {year_out_path}")
+
+    logger.info("All years processed!")
+
+
+def read_jolpica_cache_laps(year: int, round_number: Optional[int] = None) -> dict[str, Any]:
+    """
+    Read data from Jolpica laps JSON files.
+
+    Args:
+    - year: The year to read data for
+    - round_number: Optional round number to read specific round data.
+                    If None, returns all rounds for the year.
+
+    Returns:
+    - dict: The cached data for the specified year/round, or empty dict if not found.
+    """
+
+    base_path = Path(JOLPICA_CUSTOM_CACHE_LAPS_FILE_PATH)
+    year_file_path = base_path / f"{year}.json"
+
+    if not year_file_path.exists():
+        logger.warning(f"No Jolpica laps cache file found for year {year}")
+        return {}
+
+    try:
+        with year_file_path.open("r", encoding="utf-8") as f:
+            year_data = json.load(f)
+
+        if round_number is not None:
+            round_key = str(round_number)
+            if round_key in year_data:
+                return cast(dict[str, Any], year_data[round_key])
+            else:
+                logger.warning(f"No laps data found for year {year}, round {round_number}")
+                return {}
+
+        return cast(dict[str, Any], year_data)
+
+    except Exception as e:
+        logger.error(f"Error reading Jolpica laps cache for year {year}: {e}")
+        return {}
 
 
 def read_jolpica_cache_standings(year: int, round_number: Optional[int] = None) -> dict[str, Any]:
@@ -1144,7 +1367,7 @@ def validate_jolpica_cache_for_weekend(year: int, round_number: int) -> tuple[bo
     return True, ""
 
 
-# endregion fastf1
+# endregion jolpica custom cache
 
 
 # region hasura
