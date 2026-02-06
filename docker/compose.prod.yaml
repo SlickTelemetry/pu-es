@@ -280,7 +280,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.33.5
+    image: supabase/storage-api:v1.37.1
     restart: unless-stopped
     volumes:
       - /mnt/db-data/storage:/var/lib/storage:z
@@ -595,7 +595,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.48.10
+    image: hasura/graphql-engine:v2.48.11
     restart: unless-stopped
     ports:
       - "54323:8080"
