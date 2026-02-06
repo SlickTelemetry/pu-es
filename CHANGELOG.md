@@ -1,3 +1,9 @@
+## 0.23.6 (2026-02-06)
+
+### Refactor
+
+- **jolpica-cache**: rename current cache to standings
+
 ## 0.23.5 (2026-02-06)
 
 ### Refactor
