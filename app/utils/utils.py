@@ -23,6 +23,7 @@ from psycopg import sql
 
 from app.models import Driver, FiaDocument
 from app.utils.constants import (
+    CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX,
     FASTF1_CACHE_DIR,
     FIA_DOCS_JSON_OUTPUT_DIR,
     FIA_DOCS_OUTPUT_DIR,
@@ -845,9 +846,9 @@ def delete_fastf1_cache() -> bool:
         return False
 
 
-def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = None):
+def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[int]] = None):
     """
-    Generate custom Jolpica cache for the given years and optionally specific rounds.
+    Generate custom Jolpica standings cache for the given years and optionally specific rounds.
 
     Args:
         years: List of years to process
@@ -859,7 +860,6 @@ def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = No
     ergast = Ergast(result_type="raw", auto_cast=True)
 
     base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
-    file_name_prefix = "data"
 
     # Validate input parameters
     if len(years) == 0:
@@ -874,7 +874,7 @@ def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = No
         logger.info(f"Processing year {year}...")
 
         # Year-specific file path
-        year_out_path = base_path / f"{file_name_prefix}_{year}.json"
+        year_out_path = base_path / f"{CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX}_{year}.json"
 
         # Load only this year's existing data
         if year_out_path.exists():
@@ -1019,9 +1019,9 @@ def custom_jolpica_cache(years: list[int] = [], rounds: Optional[list[int]] = No
     logger.info("All years processed!")
 
 
-def read_jolpica_cache(year: int, round_number: Optional[int] = None) -> dict[str, Any]:
+def read_jolpica_cache_standings(year: int, round_number: Optional[int] = None) -> dict[str, Any]:
     """
-    Read data from Jolpica cache JSON files.
+    Read data from Jolpica standings JSON files.
 
     Args:
     - year: The year to read data for
@@ -1033,8 +1033,7 @@ def read_jolpica_cache(year: int, round_number: Optional[int] = None) -> dict[st
     """
 
     base_path = Path(JOLPICA_CUSTOM_CACHE_PATH)
-    file_name_prefix = "data"
-    year_file_path = base_path / f"{file_name_prefix}_{year}.json"
+    year_file_path = base_path / f"{CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX}_{year}.json"
 
     if not year_file_path.exists():
         logger.warning(f"No Jolpica cache file found for year {year}")
@@ -1071,7 +1070,7 @@ def get_jolpica_circuit_data(year: int, round_number: int) -> dict[str, Any]:
     - dict: Circuit data or empty dict if not found
     """
 
-    round_data = read_jolpica_cache(year, round_number)
+    round_data = read_jolpica_cache_standings(year, round_number)
     circuit = round_data.get("circuit", {})
     return cast(dict[str, Any], circuit)
 
@@ -1088,7 +1087,7 @@ def get_jolpica_driver_standings(year: int, round_number: int) -> list[dict[str,
     - list: List of driver standings or empty list if not found
     """
 
-    round_data = read_jolpica_cache(year, round_number)
+    round_data = read_jolpica_cache_standings(year, round_number)
     standings = round_data.get("driverStandings", [])
     return cast(list[dict[str, Any]], standings)
 
@@ -1105,7 +1104,7 @@ def get_jolpica_constructor_standings(year: int, round_number: int) -> list[dict
     - list: List of constructor standings or empty list if not found
     """
 
-    round_data = read_jolpica_cache(year, round_number)
+    round_data = read_jolpica_cache_standings(year, round_number)
     standings = round_data.get("constructorStandings", [])
     return cast(list[dict[str, Any]], standings)
 
@@ -1123,7 +1122,7 @@ def validate_jolpica_cache_for_weekend(year: int, round_number: int) -> tuple[bo
              False otherwise with error_message explaining what's missing
     """
 
-    round_data = read_jolpica_cache(year, round_number)
+    round_data = read_jolpica_cache_standings(year, round_number)
 
     if not round_data:
         return False, f"No jolpica cache data found for year {year}, round {round_number}"

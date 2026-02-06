@@ -638,7 +638,7 @@ def export_hasura_metadata(
 
 
 @cli.command(rich_help_panel="Utils and Configs", no_args_is_help=True)
-def custom_jolpica_cache(
+def custom_jolpica_cache_standings(
     years_list_str: Annotated[
         Optional[str],
         typer.Option(
@@ -680,7 +680,7 @@ def custom_jolpica_cache(
         str, typer.Option("--log-level", "-l", help="Set the logging level", case_sensitive=False)
     ] = DEFAULT_LOG_LEVEL,
 ):
-    """Generate custom Jolpica cache for the given years and optionally specific rounds."""
+    """Generate custom Jolpica standings cache for the given years and optionally specific rounds."""
 
     _apply_log_level(log_level)
 
@@ -703,11 +703,11 @@ def custom_jolpica_cache(
             rounds_list_str = rounds_list_str.replace(",", " ")
             rounds_to_process = _parse_list_and_range_input(rounds_list_str, None, "Round", MIN_GPS, MAX_GPS)
 
-    from app.utils.utils import custom_jolpica_cache
+    from app.utils.utils import custom_jolpica_cache_standings
 
-    result = typer.confirm("Are you sure you want to generate the custom Jolpica cache?", abort=True)
+    result = typer.confirm("Are you sure you want to generate the custom Jolpica standings cache?", abort=True)
     if result:
-        custom_jolpica_cache(years_to_process, rounds_to_process)
+        custom_jolpica_cache_standings(years_to_process, rounds_to_process)
 
 
 # endregion Utils and Configs

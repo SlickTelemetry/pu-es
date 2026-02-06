@@ -92,3 +92,5 @@ FIA_DOCS_URLS = [
 FIA_DOCS_POLL_INTERVAL = 300  # seconds
 FIA_DOCS_JSON_OUTPUT_DIR = "app/assets/fia_docs_json"
 FIA_DOCS_OUTPUT_DIR = "fia_docs"
+
+CUSTOM_JOLPICA_CACHE_STANDINGS_FILE_PREFIX = "standings"

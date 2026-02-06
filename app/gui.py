@@ -231,7 +231,7 @@ def disable_buttons():
     ingest_weekends_button.set_enabled(False)
     ingest_seasons_button.set_enabled(False)
     ingest_event_schedule_button.set_enabled(False)
-    custom_jolpica_cache_button.set_enabled(False)
+    custom_jolpica_standings_cache_button.set_enabled(False)
     db_clear_button.set_enabled(False)
     db_prepare_button.set_enabled(False)
     drop_telemetry_indexes_button.set_enabled(False)
@@ -255,7 +255,7 @@ def enable_buttons():
     ingest_weekends_button.set_enabled(True)
     ingest_seasons_button.set_enabled(True)
     ingest_event_schedule_button.set_enabled(True)
-    custom_jolpica_cache_button.set_enabled(True)
+    custom_jolpica_standings_cache_button.set_enabled(True)
     db_clear_button.set_enabled(True)
     db_prepare_button.set_enabled(True)
     drop_telemetry_indexes_button.set_enabled(True)
@@ -405,12 +405,12 @@ async def export_hasura_metadata():
     enable_buttons()
 
 
-async def custom_jolpica_cache():
+async def custom_jolpica_cache_standings():
     """
-    Generates custom Jolpica cache.
+    Generates custom Jolpica standings cache.
     """
 
-    from app.utils.utils import custom_jolpica_cache
+    from app.utils.utils import custom_jolpica_cache_standings
 
     all_years = custom_jolpica_all_years_checkbox.value
     if all_years:
@@ -419,10 +419,10 @@ async def custom_jolpica_cache():
 
         years = list(range(MIN_YEAR, MAX_YEAR + 1))
         try:
-            await asyncio.to_thread(custom_jolpica_cache, years, None)
-            ui.notify("Custom Jolpica cache generation successful.", type="positive")
+            await asyncio.to_thread(custom_jolpica_cache_standings, years, None)
+            ui.notify("Custom Jolpica standings cache generation successful.", type="positive")
         except Exception as e:
-            ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
+            ui.notify(f"Failed to generate custom Jolpica standings cache: {str(e)}", type="negative")
     else:
         if custom_jolpica_years.validate() and custom_jolpica_years.value:
             custom_jolpica_spinner.set_visibility(True)
@@ -457,7 +457,7 @@ async def custom_jolpica_cache():
                     return
 
             try:
-                await asyncio.to_thread(custom_jolpica_cache, unique_years, rounds)
+                await asyncio.to_thread(custom_jolpica_cache_standings, unique_years, rounds)
                 ui.notify("Custom Jolpica cache generation successful.", type="positive")
             except Exception as e:
                 ui.notify(f"Failed to generate custom Jolpica cache: {str(e)}", type="negative")
@@ -1260,9 +1260,9 @@ with ui.row().classes("w-full flex flex-nowrap"):
             )
             delete_telemetry_for_year_input = ui.input(
                 label="Year",
-                validation=lambda v: "Invalid year"
-                if not v.isdigit() or not (MIN_YEAR <= int(v) <= MAX_YEAR)
-                else None,
+                validation=lambda v: (
+                    "Invalid year" if not v.isdigit() or not (MIN_YEAR <= int(v) <= MAX_YEAR) else None
+                ),
                 placeholder=f"{MIN_YEAR}-{MAX_YEAR}",
             ).props("clearable")
             delete_telemetry_for_year_spinner = ui.spinner(size="sm").props("color=primary")
@@ -1273,7 +1273,9 @@ with ui.row().classes("w-full flex flex-nowrap"):
         with ui.row().classes("justify-left w-full"):
             custom_jolpica_all_years_checkbox = ui.checkbox("all years (-a)")
         with ui.row().classes("items-center w-full"):
-            custom_jolpica_cache_button = ui.button("generate-custom-jolpica-cache", on_click=custom_jolpica_cache)
+            custom_jolpica_standings_cache_button = ui.button(
+                "Generate Standings Cache", on_click=custom_jolpica_cache_standings
+            )
             custom_jolpica_spinner = ui.spinner(size="sm").props("color=primary")
             custom_jolpica_spinner.set_visibility(False)
             custom_jolpica_years = (
