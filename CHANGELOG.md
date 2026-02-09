@@ -1,3 +1,9 @@
+## 0.24.0 (2026-02-09)
+
+### Feat
+
+- **jolpica-cache**: PUES-125 cache lap times
+
 ## 0.23.6 (2026-02-06)
 
 ### Refactor
