@@ -1,3 +1,9 @@
+## 0.25.0 (2026-02-11)
+
+### Feat
+
+- **jolpica-cache**: PUES-125 use jolpica cached lap times
+
 ## 0.24.0 (2026-02-09)
 
 ### Feat
