@@ -52,6 +52,7 @@ from .utils import (
     get_jolpica_constructor_standings,
     get_jolpica_driver_standings,
     insert_into_table,
+    read_jolpica_cache_laps,
     remove_accents,
     sanitize_date,
     sanitize_session_name,
@@ -916,6 +917,47 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict) -> 
 
     laps = laps.reset_index(drop=True)
 
+    # Jolpica laps cache is only available for race sessions (session #5); use it when present
+    # for more accurate lap times and positions, keyed by (jolpica_driver_id, lap_number).
+    jolpica_lookup: dict[tuple[str, int], dict] = {}
+    driver_number_to_jolpica_id: dict = {}
+    if session.name == "Race":
+        year = session.event.EventDate.year
+        round_number = session.event.RoundNumber
+        round_data = read_jolpica_cache_laps(year, round_number)
+        if round_data:
+            for key, value in round_data.items():
+                if key in ("date", "time"):
+                    continue
+                try:
+                    lap_num = int(key)
+                except (ValueError, TypeError):
+                    continue
+                if not isinstance(value, list):
+                    continue
+                for entry in value:
+                    driver_id = entry.get("driverId")
+                    if not driver_id:
+                        continue
+                    driver_id = str(driver_id).lower()
+                    t = entry.get("time")
+                    time_ms = convert_to_milliseconds(t) if t else None
+                    pos = entry.get("position")
+                    jolpica_lookup[(driver_id, lap_num)] = {"time_ms": time_ms, "position": pos}
+            for drv in laps["DriverNumber"].unique():
+                try:
+                    info = session.get_driver(drv)
+                    did = info.get("DriverId") or info.get("Abbreviation")
+                    if did and str(did) != "nan":
+                        driver_number_to_jolpica_id[drv] = str(did).lower()
+                except Exception:
+                    pass
+            if jolpica_lookup:
+                logger.debug(
+                    f"Using jolpica laps cache for race (year={year}, round={round_number}) "
+                    f"with {len(jolpica_lookup)} lap entries."
+                )
+
     lap_data_list = []
     for _, lap in laps.iterrows():
         lap_id = str(uuid.uuid4())
@@ -929,14 +971,28 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict) -> 
             driver_number_int = int(driver_number)
             lap_id_map[(driver_number_int, lap_number_int)] = lap_id
         except Exception:
+            lap_number_int = None
             # If parsing fails, we still insert the lap but won't be able to
             # map telemetry rows to it.
             logger.warning(f"Unable to map lap id for driver={driver_number}, lap={lap.get('LapNumber')}")
 
+        lap_time_ms = convert_to_milliseconds(lap["LapTime"])
+        position_val = validate_float(lap, "Position")
+        if jolpica_lookup and driver_number_to_jolpica_id and lap_number_int is not None:
+            jolpica_driver_id = driver_number_to_jolpica_id.get(driver_number)
+            if jolpica_driver_id:
+                lookup_key = (jolpica_driver_id, lap_number_int)
+                if lookup_key in jolpica_lookup:
+                    j = jolpica_lookup[lookup_key]
+                    if j.get("time_ms") is not None:
+                        lap_time_ms = j["time_ms"]
+                    if j.get("position") is not None:
+                        position_val = float(j["position"])
+
         lap_data = Lap(
             id=lap_id,
             session_time=convert_to_milliseconds(lap["Time"]),
-            lap_time=convert_to_milliseconds(lap["LapTime"]),
+            lap_time=lap_time_ms,
             lap_number=int(lap["LapNumber"]),
             stint=validate_float(lap, "Stint"),
             pitout_time=convert_to_milliseconds(lap["PitOutTime"]),
@@ -958,7 +1014,7 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict) -> 
             lap_start_time=convert_to_milliseconds(lap["LapStartTime"]),
             lap_start_date=sanitize_date(lap["LapStartDate"]),
             track_status=lap["TrackStatus"],
-            position=validate_float(lap, "Position"),
+            position=position_val,
             deleted=bool(lap["Deleted"]),
             deleted_reason=lap["DeletedReason"] if not pd.isnull(lap["DeletedReason"]) else None,
             fastf1_generated=bool(lap["FastF1Generated"]),
