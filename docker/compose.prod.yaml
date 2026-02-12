@@ -654,7 +654,7 @@ services:
 
   traefik:
     container_name: traefik
-    image: traefik:v3.6.7
+    image: traefik:v3.6.8
     restart: unless-stopped
     ports:
       - "80:80"
