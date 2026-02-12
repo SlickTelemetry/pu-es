@@ -1,5 +1,5 @@
 {
-  "resource_version": 7,
+  "resource_version": 38,
   "metadata": {
     "version": 3,
     "sources": [
@@ -75,13 +75,13 @@
                 "role": "public",
                 "permission": {
                   "columns": [
+                    "constructor_id",
+                    "points",
                     "position",
+                    "position_text",
                     "round",
                     "season",
-                    "wins",
-                    "points",
-                    "constructor_id",
-                    "position_text"
+                    "wins"
                   ],
                   "filter": {},
                   "allow_aggregations": true
@@ -407,15 +407,15 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "f1_api_support",
-                    "year",
                     "country",
                     "date",
+                    "f1_api_support",
                     "format",
                     "location",
                     "name",
                     "official_name",
-                    "round_number"
+                    "round_number",
+                    "year"
                   ],
                   "filter": {},
                   "allow_aggregations": true
@@ -562,12 +562,12 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "sector",
                     "category",
                     "flag",
                     "message",
                     "racing_number",
                     "scope",
+                    "sector",
                     "session_id",
                     "status",
                     "time"
@@ -1038,6 +1038,7 @@
                     "driver_session_id",
                     "drs",
                     "gear",
+                    "lap_id",
                     "relative_distance",
                     "rpm",
                     "session_time",
@@ -1145,9 +1146,9 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "session_time",
                     "message",
                     "session_id",
+                    "session_time",
                     "status"
                   ],
                   "filter": {},
@@ -1210,15 +1211,15 @@
                 "role": "public",
                 "permission": {
                   "columns": [
-                    "session_time",
-                    "rainfall",
-                    "wind_direction",
                     "air_temperature",
                     "humidity",
                     "pressure",
+                    "rainfall",
+                    "session_id",
+                    "session_time",
                     "track_temperature",
-                    "wind_speed",
-                    "session_id"
+                    "wind_direction",
+                    "wind_speed"
                   ],
                   "filter": {},
                   "allow_aggregations": true
