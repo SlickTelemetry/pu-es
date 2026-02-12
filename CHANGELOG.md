@@ -1,3 +1,9 @@
+## 0.25.1 (2026-02-12)
+
+### Fix
+
+- **telemetry**: incorrect fk names
+
 ## 0.25.0 (2026-02-11)
 
 ### Feat
