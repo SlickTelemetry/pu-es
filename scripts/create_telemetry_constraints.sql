@@ -8,5 +8,5 @@ ALTER TABLE telemetry_car_status ADD CONSTRAINT telemetry_car_status_pkey PRIMAR
 
 ALTER TABLE telemetry ADD CONSTRAINT telemetry_source_fkey FOREIGN KEY (source) REFERENCES telemetry_sources (value);
 ALTER TABLE telemetry ADD CONSTRAINT telemetry_car_status_fkey FOREIGN KEY (status) REFERENCES telemetry_car_status (value);
-ALTER TABLE telemetry ADD CONSTRAINT telemetry_lap_fkey FOREIGN KEY (lap_id) REFERENCES laps (id);
+ALTER TABLE telemetry ADD CONSTRAINT telemetry_lap_id_fkey FOREIGN KEY (lap_id) REFERENCES laps (id);
 COMMIT;
