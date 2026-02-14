@@ -2,9 +2,13 @@ import logging
 import sys
 from typing import Literal, Union
 
+from logtail import LogtailHandler
 from loguru import logger
 
+from app.utils.constants import IS_PRODUCTION, LOGTAIL_HOST, LOGTAIL_SOURCE_TOKEN
+
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+
 
 # Remove default loguru handler
 logger.remove(0)
@@ -39,6 +43,16 @@ def configure_logging(level: Union[LogLevel, str] = "INFO") -> None:
         "<level>{message}</level>",
         colorize=True,
     )
+
+    if IS_PRODUCTION:
+        logtail_handler = LogtailHandler(source_token=LOGTAIL_SOURCE_TOKEN, host=LOGTAIL_HOST)
+        logger.add(
+            logtail_handler,
+            format="{message}",
+            level=loguru_level,
+            backtrace=False,
+            diagnose=False,
+        )
 
     # Also configure FastF1 logging to be less verbose
     fastf1_logger = logging.getLogger("fastf1")

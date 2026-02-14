@@ -8,6 +8,12 @@ if not os.getenv("DOCKER_ENV"):
 
     load_dotenv()
 
+IS_PRODUCTION = os.getenv("DOCKER_ENV") == "prod"
+
+# Better Stack (Logtail) configuration
+LOGTAIL_SOURCE_TOKEN = os.getenv("LOGTAIL_SOURCE_TOKEN")
+LOGTAIL_HOST = os.getenv("LOGTAIL_HOST")
+
 
 # Supabase
 SUPABASE_URL = os.getenv("SUPABASE_URL")

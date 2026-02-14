@@ -924,6 +924,19 @@ wheels = [
 ]
 
 [[package]]
+name = "logtail-python"
+version = "0.3.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "msgpack" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fb/9a/15e146007507d6baddaf34d915e16bbd2d424a8722e8ffa9a41d31d6c92f/logtail_python-0.3.4.tar.gz", hash = "sha256:284fffda6b54892ce9a2d0cade04cd61b7a1900c01d583abbdfe0dfee366e1c3", size = 29517, upload-time = "2025-09-01T14:39:52.986Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f8/4a/c98428c52a92b9347c15b6ad987a76205112edea5bbb5d3223873e12e9d9/logtail_python-0.3.4-py2.py3-none-any.whl", hash = "sha256:db5cf6b93f8de2352904519d9502021d3af3a81e6a27336b45a62358b35bbc16", size = 8897, upload-time = "2025-09-01T14:39:51.694Z" },
+]
+
+[[package]]
 name = "loguru"
 version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1547,11 +1560,12 @@ wheels = [
 
 [[package]]
 name = "pu-es"
-version = "0.25.0"
+version = "0.25.1"
 source = { virtual = "." }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "fastf1" },
+    { name = "logtail-python" },
     { name = "loguru" },
     { name = "nicegui" },
     { name = "psycopg", extra = ["binary"] },
@@ -1578,6 +1592,7 @@ lint = [
 requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.14.3" },
     { name = "fastf1", specifier = ">=3.8.1" },
+    { name = "logtail-python", specifier = ">=0.3.4" },
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "nicegui", specifier = ">=3.7.1" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.2" },
