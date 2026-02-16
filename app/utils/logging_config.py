@@ -52,6 +52,7 @@ def configure_logging(level: Union[LogLevel, str] = "INFO") -> None:
             level=loguru_level,
             backtrace=False,
             diagnose=False,
+            enqueue=True,  # Make logging async to avoid blocking the main thread
         )
 
     # Also configure FastF1 logging to be less verbose
