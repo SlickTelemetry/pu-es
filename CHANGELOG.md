@@ -1,3 +1,9 @@
+## 0.25.3 (2026-02-16)
+
+### Fix
+
+- remove better stack logging due to UI hangs
+
 ## 0.25.2 (2026-02-16)
 
 ### Fix
