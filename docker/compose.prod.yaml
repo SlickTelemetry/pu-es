@@ -387,7 +387,7 @@ services:
     image: supabase/logflare:1.30.3
     restart: unless-stopped
     # ports:
-      # - 4000:4000
+    # - 4000:4000
     healthcheck:
       test: ["CMD", "curl", "http://localhost:4000/health"]
       timeout: 5s
@@ -411,14 +411,14 @@ services:
       POSTGRES_BACKEND_URL: postgresql://logflare_admin:${ANALYTICS_DB_PASSWORD}@analytics-db:5433/logflare
       POSTGRES_BACKEND_SCHEMA: public
       LOGFLARE_FEATURE_FLAG_OVERRIDE: multibackend=true
-    # labels:
-    #   - "traefik.enable=true"
-    #   - "traefik.http.routers.logflare.rule=Host(`logflare.slicktelemetry.com`)"
-    #   - "traefik.http.routers.logflare.entrypoints=web,websecure"
-    #   - "traefik.http.routers.logflare.tls.certresolver=myresolver"
-    #   - "traefik.http.services.logflare.loadbalancer.server.port=4000"
-    #   - "traefik.http.services.logflare.loadbalancer.healthcheck.path=health"
-    #   - "traefik.http.routers.logflare.middlewares=auth"
+  # labels:
+  #   - "traefik.enable=true"
+  #   - "traefik.http.routers.logflare.rule=Host(`logflare.slicktelemetry.com`)"
+  #   - "traefik.http.routers.logflare.entrypoints=web,websecure"
+  #   - "traefik.http.routers.logflare.tls.certresolver=myresolver"
+  #   - "traefik.http.services.logflare.loadbalancer.server.port=4000"
+  #   - "traefik.http.services.logflare.loadbalancer.healthcheck.path=health"
+  #   - "traefik.http.routers.logflare.middlewares=auth"
 
   # Separate Postgres database for Logflare with pg_cron extension
   analytics-db:
@@ -515,7 +515,7 @@ services:
 
   vector:
     container_name: supabase-vector
-    image: timberio/vector:0.28.1-alpine
+    image: timberio/vector:0.53.0-alpine
     restart: unless-stopped
     volumes:
       - ./volumes/logs/vector.yml:/etc/vector/vector.yml:ro,z
