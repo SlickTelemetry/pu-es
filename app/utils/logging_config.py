@@ -14,6 +14,21 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 logger.remove(0)
 
 
+class NonBlockingLogtailHandler(LogtailHandler):
+    """
+    Logtail handler that does not block in flush().
+
+    stdlib logging.shutdown() calls flush() on every handler. The default
+    LogtailHandler.flush() blocks until the background flusher thread empties
+    the queue, which hangs the process when uvicorn runs dictConfig() at GUI
+    startup (and on Ctrl+C). Overriding flush() to no-op avoids the hang;
+    the flusher thread still sends buffered logs in the background.
+    """
+
+    def flush(self) -> None:
+        pass
+
+
 def configure_logging(level: Union[LogLevel, str] = "INFO") -> None:
     """
     Configure application-wide logging with the specified log level.
@@ -45,7 +60,9 @@ def configure_logging(level: Union[LogLevel, str] = "INFO") -> None:
     )
 
     if IS_PRODUCTION:
-        logtail_handler = LogtailHandler(source_token=LOGTAIL_SOURCE_TOKEN, host=LOGTAIL_HOST)
+        # Use NonBlockingLogtailHandler so uvicorn's dictConfig() (and atexit shutdown)
+        # don't hang when they call handler.flush().
+        logtail_handler = NonBlockingLogtailHandler(source_token=LOGTAIL_SOURCE_TOKEN, host=LOGTAIL_HOST)
         logger.add(
             logtail_handler,
             format="{message}",

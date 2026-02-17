@@ -206,7 +206,6 @@ def update_log_level(*_):
     """
 
     # Reconfigure global logging and then re-add the GUI sink at the new level
-
     configure_logging(logging_config.log_level)
 
     if app_state.loguru_handler_id is not None:
