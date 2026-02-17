@@ -1,3 +1,9 @@
+## 0.25.4 (2026-02-17)
+
+### Fix
+
+- **logging**: thread blocking issues with GUI
+
 ## 0.25.3 (2026-02-16)
 
 ### Fix
