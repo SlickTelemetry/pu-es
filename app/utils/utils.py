@@ -1364,6 +1364,11 @@ def validate_jolpica_cache_for_weekend(year: int, round_number: int) -> tuple[bo
     if not constructor_standings:
         return False, f"Constructor standings missing in jolpica cache for year {year}, round {round_number}"
 
+    # Check that round is available in jolpica laps cache
+    laps_data = read_jolpica_cache_laps(year, round_number)
+    if not laps_data:
+        return False, f"Jolpica laps cache missing for year {year}, round {round_number}"
+
     return True, ""
 
 

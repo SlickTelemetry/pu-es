@@ -136,7 +136,8 @@ def main(
             if not is_valid:
                 logger.error(f"Jolpica cache validation failed: {error_message}")
                 logger.error(
-                    "Please update the jolpica cache first using the jolpica-cache command, then retry the ingestion."
+                    "Please update the jolpica cache first using the custom-jolpica-cache-* command, \
+then retry the ingestion."
                 )
                 return
 
