@@ -1453,7 +1453,7 @@ def delete_telemetry_data_for_year(year: int) -> bool:
     Deletes all telemetry data for a given year.
 
     Args:
-        year: The year to delete data for.
+    - year: The year to delete data for.
     """
 
     conn = DatabaseConnection.get_connection()
@@ -1461,37 +1461,62 @@ def delete_telemetry_data_for_year(year: int) -> bool:
         logger.error("Database connection not available.")
         return False
 
+    logger.info(f"Deleting telemetry data for year {year} ...")
+    deletion_start_time = time.time()
     try:
         with conn.cursor() as cursor:
-            # Get driver_session_ids for the given year
+            # Delete in chunks (per session) to avoid one massive transaction for a full year.
             cursor.execute(
                 """
-                    SELECT ds.id
-                    FROM driver_sessions ds
-                    JOIN sessions s ON ds.session_id = s.id
-                    JOIN events e ON s.event_id = e.id
-                    WHERE e.year = %s
-                    """,
+                SELECT s.id
+                FROM sessions s
+                JOIN events e ON s.event_id = e.id
+                WHERE e.year = %s
+                ORDER BY s.id
+                """,
                 (year,),
             )
-            driver_session_ids = [row[0] for row in cursor.fetchall()]
+            session_ids = [row[0] for row in cursor.fetchall()]
 
-            if not driver_session_ids:
+            if not session_ids:
                 logger.warning(f"No data found for year {year}.")
                 return False
 
-            # Delete telemetry data
-            cursor.execute(
-                "DELETE FROM telemetry WHERE driver_session_id = ANY(%s)",
-                (driver_session_ids,),
-            )
-            logger.info(f"Deleted {cursor.rowcount} rows from telemetry.")
+            total_deleted = 0
+            logger.warning(f"Deleting telemetry for {len(session_ids)} sessions in year {year}...")
 
-            conn.commit()
-            logger.info(f"Successfully deleted telemetry data for year {year}.")
+            for idx, session_id in enumerate(session_ids, start=1):
+                session_delete_start_time = time.time()
+                logger.warning(f"[{idx}/{len(session_ids)}] Deleting telemetry for session {session_id}...")
+                cursor.execute(
+                    """
+                    DELETE FROM telemetry t
+                    USING driver_sessions ds
+                    WHERE t.driver_session_id = ds.id
+                      AND ds.session_id = %s
+                    """,
+                    (session_id,),
+                )
+                deleted = cursor.rowcount
+                total_deleted += deleted
+                conn.commit()
+                session_delete_duration = time.time() - session_delete_start_time
+                logger.warning(
+                    f"[{idx}/{len(session_ids)}] Deleted {deleted} telemetry rows for session {session_id}. "
+                    f"Duration: {session_delete_duration:.2f} seconds."
+                )
+
+            total_duration = time.time() - deletion_start_time
+            logger.info(
+                f"Successfully deleted {total_deleted} telemetry rows for year {year}. "
+                f"Total duration: {total_duration:.2f} seconds."
+            )
             return True
     except Exception as e:
-        logger.error(f"Error deleting telemetry data for year {year}. Error: {e}")
+        total_duration = time.time() - deletion_start_time
+        if conn is not None:
+            conn.rollback()
+        logger.error(f"Error deleting telemetry data for year {year} after {total_duration:.2f} seconds. Error: {e}")
         return False
 
 
