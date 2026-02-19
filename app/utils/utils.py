@@ -557,11 +557,16 @@ def delete_session_data(session_id: str):
 
     conn = DatabaseConnection.get_connection()
     if conn is not None:
+        deletion_start_time = time.time()
         try:
             with conn.cursor() as cursor:
                 # Fetch driver_session_id for the given session_id
                 cursor.execute("SELECT id FROM driver_sessions WHERE session_id = %s", (session_id,))
                 driver_session_ids = [row[0] for row in cursor.fetchall()]
+                logger.warning(
+                    f"Deleting session data: {len(driver_session_ids)} driver_sessions to clean."
+                )
+                conn.commit()
 
                 # Define the tables and their dependencies
                 dependent_tables = [
@@ -574,31 +579,74 @@ def delete_session_data(session_id: str):
                     ("driver_sessions", "session_id"),
                 ]
 
-                # Delete entries in dependent tables
+                # Delete entries in dependent tables, committing after each table
                 for table, column in dependent_tables:
-                    if column == "driver_session_id":
-                        for driver_session_id in driver_session_ids:
+                    table_start_time = time.time()
+                    try:
+                        if column == "driver_session_id":
+                            total_deleted = 0
+                            logger.warning(f"Deleting from {table}...")
+                            for driver_session_id in driver_session_ids:
+                                query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
+                                    sql.Identifier(table), sql.Identifier(column)
+                                )
+                                cursor.execute(query, (driver_session_id,))
+                                total_deleted += cursor.rowcount
+                            logger.warning(f"Deleted {total_deleted} rows from {table}.")
+                        else:
+                            logger.warning(f"Deleting from {table}...")
                             query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
                                 sql.Identifier(table), sql.Identifier(column)
                             )
-                            cursor.execute(query, (driver_session_id,))
-                    else:
-                        query = sql.SQL("DELETE FROM {} WHERE {} = %s").format(
-                            sql.Identifier(table), sql.Identifier(column)
+                            cursor.execute(query, (session_id,))
+                            logger.warning(f"Deleted {cursor.rowcount} rows from {table}.")
+
+                        # Commit after each table deletion
+                        conn.commit()
+                        table_duration = time.time() - table_start_time
+                        logger.warning(
+                            f"Committed deletion from {table}. Duration: {table_duration:.2f} seconds."
                         )
-                        cursor.execute(query, (session_id,))
+                    except Exception as table_error:
+                        table_duration = time.time() - table_start_time
+                        logger.error(
+                            f"Error deleting from {table} after {table_duration:.2f} seconds: {table_error}"
+                        )
+                        if conn is not None:
+                            conn.rollback()
+                        # Continue with next table even if this one failed
 
                 # Delete the session itself
-                cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
-
-                # Commit the transaction
-                conn.commit()
+                session_delete_start_time = time.time()
+                try:
+                    logger.warning("Deleting session row...")
+                    cursor.execute("DELETE FROM sessions WHERE id = %s", (session_id,))
+                    logger.warning(f"Deleted session. Rows removed: {cursor.rowcount}.")
+                    conn.commit()
+                    session_delete_duration = time.time() - session_delete_start_time
+                    total_duration = time.time() - deletion_start_time
+                    logger.warning(
+                        f"Session data deletion completed and committed. "
+                        f"Session row deletion: {session_delete_duration:.2f} seconds. "
+                        f"Total duration: {total_duration:.2f} seconds."
+                    )
+                except Exception as session_error:
+                    session_delete_duration = time.time() - session_delete_start_time
+                    total_duration = time.time() - deletion_start_time
+                    logger.error(
+                        f"Error deleting session row after {session_delete_duration:.2f} seconds "
+                        f"(total {total_duration:.2f} seconds): {session_error}"
+                    )
+                    if conn is not None:
+                        conn.rollback()
+                    raise
 
         except Exception as error:
+            total_duration = time.time() - deletion_start_time
             if conn is not None:
                 conn.rollback()
             DatabaseConnection.close_connection()
-            logger.error(f"Error: {error}")
+            logger.error(f"Error after {total_duration:.2f} seconds: {error}")
 
 
 def upsert_driver(driver_data: Driver):
