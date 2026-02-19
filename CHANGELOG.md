@@ -1,3 +1,10 @@
+## 0.25.5 (2026-02-19)
+
+### Fix
+
+- **jolpica**: PUES-124 guard against missing cache before ingestion
+- PUES-154 use correct circuit names
+
 ## 0.25.4 (2026-02-17)
 
 ### Fix
