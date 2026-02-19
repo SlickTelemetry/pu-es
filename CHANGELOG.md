@@ -1,3 +1,9 @@
+## 0.25.6 (2026-02-19)
+
+### Perf
+
+- **telemetry**: chunked deletes and commits
+
 ## 0.25.5 (2026-02-19)
 
 ### Fix
