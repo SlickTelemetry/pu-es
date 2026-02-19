@@ -285,14 +285,18 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         latitude = None
         longitude = None
 
+        circuit_name = circuit_location
         try:
-            # Get circuit data from Jolpica cache
+            # Get circuit data from Jolpica standings cache (year + event/gp)
             jolpica_circuit_data = get_jolpica_circuit_data(year, grand_prix)
-            if jolpica_circuit_data and "location" in jolpica_circuit_data:
-                latitude = jolpica_circuit_data["location"].get("lat")
-                longitude = jolpica_circuit_data["location"].get("long")
+            if jolpica_circuit_data:
+                if "circuitName" in jolpica_circuit_data and jolpica_circuit_data["circuitName"]:
+                    circuit_name = str(jolpica_circuit_data["circuitName"]).strip()
+                if "location" in jolpica_circuit_data:
+                    latitude = jolpica_circuit_data["location"].get("lat")
+                    longitude = jolpica_circuit_data["location"].get("long")
         except Exception as e:
-            logger.error(f"Failed to fetch circuit lat/long data from Jolpica cache: {e}")
+            logger.error(f"Failed to fetch circuit data from Jolpica standings cache: {e}")
 
         circuit_details = None
 
@@ -329,7 +333,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         circuit_data = Circuit(
             id=circuit_id,
             f1_key=circuit_key,
-            name=circuit_location,
+            name=circuit_name,
             country=remove_accents(str(session.event["Country"])),
             location=circuit_location,
             latitude=latitude,
@@ -342,7 +346,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         except Exception as e:
             logger.error(f"Error inserting circuit data. Error: {e}")
             return None
-        logger.info(f"Circuit data insert successful for {circuit_location}.")
+        logger.info(f"Circuit data insert successful for {circuit_name}.")
 
         return circuit_id
 
