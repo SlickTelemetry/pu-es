@@ -5,6 +5,7 @@ import uuid
 import fastf1
 import fastf1.core
 import pandas as pd
+import sentry_sdk
 from loguru import logger
 
 from app.utils.constants import (
@@ -112,7 +113,8 @@ def _get_override_ergast_id(session: fastf1.core.Session, drv: str, driver_info:
                 "driver_full_name" in entry and remove_accents(str(entry["driver_full_name"])) in candidates
             ):
                 return str(entry.get("constructor_ergast_id")) or None
-    except Exception:
+    except Exception as e:
+        sentry_sdk.capture_exception(e)
         return None
     return None
 
@@ -266,7 +268,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
                         logger.debug(f"Circuit details not available from session {session_number}. Error: {inner_e}")
             except Exception as e:
                 logger.debug(f"Circuit details loop failed. Error: {e}")
-
+                sentry_sdk.capture_exception(e)
             if circuit_details:
                 try:
                     update_table(
@@ -277,7 +279,6 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
                     logger.warning(f"Updated circuit details for existing circuit id {existing_circuit_id}.")
                 except Exception as e:
                     logger.error(f"Failed to update circuit details for circuit id {existing_circuit_id}. Error: {e}")
-
         return str(existing_circuit_id)
     else:
         logger.info(f"Inserting circuit data for {circuit_location} ...")
@@ -297,7 +298,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
                     longitude = jolpica_circuit_data["location"].get("long")
         except Exception as e:
             logger.error(f"Failed to fetch circuit data from Jolpica standings cache: {e}")
-
+            sentry_sdk.capture_exception(e)
         circuit_details = None
 
         # https://slicktelemetry.youtrack.cloud/issue/PUES-131
@@ -328,6 +329,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
                 }
             except Exception as e:
                 logger.warning(f"Error fetching circuit details for Practice 1: {e}")
+                sentry_sdk.capture_exception(e)
                 circuit_details = None
 
         circuit_data = Circuit(
@@ -1517,6 +1519,7 @@ def delete_telemetry_data_for_year(year: int) -> bool:
         if conn is not None:
             conn.rollback()
         logger.error(f"Error deleting telemetry data for year {year} after {total_duration:.2f} seconds. Error: {e}")
+        sentry_sdk.capture_exception(e)
         return False
 
 
@@ -1637,6 +1640,7 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
 
         except Exception as e:
             logger.error(f"Error fetching event schedule. Error: {e}")
+            sentry_sdk.capture_exception(e)
             return False
 
         event_schedule_list = []

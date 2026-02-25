@@ -6,6 +6,7 @@ from typing import Optional, Union
 import fastf1
 import fastf1.core
 import fastf1.logger
+import sentry_sdk
 from loguru import logger
 
 from app.utils.constants import CACHE_ONLY_SESSION_LOAD_DELAY, FASTF1_CACHE_DIR, SESSIONS_TABLE
@@ -253,6 +254,7 @@ then retry the ingestion."
                 insert_race_control_messages(session, session_id)
             except Exception as e:
                 logger.error(f"Error processing session {session.name}: {e}")
+                sentry_sdk.capture_exception(e)
                 return
 
     # Log all arguments

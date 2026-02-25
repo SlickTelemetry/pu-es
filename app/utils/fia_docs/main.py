@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import List, Optional
 
+import sentry_sdk
 from loguru import logger as log
 
 from app.models import FiaDocument
@@ -233,3 +234,4 @@ def start_polling(ingest_to_db: bool = True) -> None:
             time.sleep(FIA_DOCS_POLL_INTERVAL)
     except Exception as e:
         log.error(f"FIA polling: An error occurred during polling: {e}")
+        sentry_sdk.capture_exception(e)

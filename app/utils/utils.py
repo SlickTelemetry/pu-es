@@ -15,6 +15,7 @@ from urllib.parse import unquote, urljoin
 import fastf1
 import pandas as pd
 import requests
+import sentry_sdk
 from bs4 import BeautifulSoup
 from fastf1.ergast import Ergast
 from loguru import logger, logger as log
@@ -90,6 +91,7 @@ def delete_directory(directory_path: str):
             logger.warning(f"{directory_path} directory already deleted or does not exist.")
     except Exception as e:
         logger.error(f"Failed to delete {directory_path} directory. Reason: {e}")
+        sentry_sdk.capture_exception(e)
 
 
 def sanitize_session_name(val):
@@ -127,7 +129,8 @@ def sanitize_date(val):
             # Optionally localize naive datetime to UTC or raise an error
             dt = dt.replace(tzinfo=timezone.utc)
         return dt.isoformat()
-    except Exception:
+    except Exception as e:
+        sentry_sdk.capture_exception(e)
         return None
 
 
@@ -337,6 +340,7 @@ def _execute_sql_script(script_path: str) -> bool:
         except Exception as error:
             DatabaseConnection.close_connection()
             logger.error(f"Error: {error}")
+            sentry_sdk.capture_exception(error)
             return False
 
     return False
@@ -422,6 +426,7 @@ def db_size() -> Optional[str]:
             return None
     except Exception as e:
         logger.error(f"Failed to get database size: {e}")
+        sentry_sdk.capture_exception(e)
         return None
     finally:
         if conn is not None:
@@ -538,6 +543,7 @@ def bulk_insert_telemetry_data(telemetry_data_list: list):
                 conn.rollback()
             DatabaseConnection.close_connection()
             logger.error(f"Telemetry bulk insert failed: {e}")
+            sentry_sdk.capture_exception(e)
             raise e
 
 
@@ -563,9 +569,7 @@ def delete_session_data(session_id: str):
                 # Fetch driver_session_id for the given session_id
                 cursor.execute("SELECT id FROM driver_sessions WHERE session_id = %s", (session_id,))
                 driver_session_ids = [row[0] for row in cursor.fetchall()]
-                logger.warning(
-                    f"Deleting session data: {len(driver_session_ids)} driver_sessions to clean."
-                )
+                logger.warning(f"Deleting session data: {len(driver_session_ids)} driver_sessions to clean.")
                 conn.commit()
 
                 # Define the tables and their dependencies
@@ -604,14 +608,10 @@ def delete_session_data(session_id: str):
                         # Commit after each table deletion
                         conn.commit()
                         table_duration = time.time() - table_start_time
-                        logger.warning(
-                            f"Committed deletion from {table}. Duration: {table_duration:.2f} seconds."
-                        )
+                        logger.warning(f"Committed deletion from {table}. Duration: {table_duration:.2f} seconds.")
                     except Exception as table_error:
                         table_duration = time.time() - table_start_time
-                        logger.error(
-                            f"Error deleting from {table} after {table_duration:.2f} seconds: {table_error}"
-                        )
+                        logger.error(f"Error deleting from {table} after {table_duration:.2f} seconds: {table_error}")
                         if conn is not None:
                             conn.rollback()
                         # Continue with next table even if this one failed
@@ -647,6 +647,7 @@ def delete_session_data(session_id: str):
                 conn.rollback()
             DatabaseConnection.close_connection()
             logger.error(f"Error after {total_duration:.2f} seconds: {error}")
+            sentry_sdk.capture_exception(error)
 
 
 def upsert_driver(driver_data: Driver):
@@ -702,6 +703,7 @@ WHEN NOT MATCHED THEN
                 conn.commit()
         except Exception as error:
             logger.error(f"Error: {error}")
+            sentry_sdk.capture_exception(error)
             if conn is not None:
                 conn.rollback()
 
@@ -742,6 +744,7 @@ def find_in_table(table_name: str, limit: int = 1, **kwargs):
 
             return response.data
         except Exception as e:
+            sentry_sdk.capture_exception(e)
             raise e
 
 
@@ -764,6 +767,7 @@ def insert_into_table(table_name: str, data: Union[dict, list[dict]]):
 
             logger.debug(f"Inserted {response.count} rows into {table_name}: {response.data}")
         except Exception as e:
+            sentry_sdk.capture_exception(e)
             raise e
 
 
@@ -804,6 +808,7 @@ def upsert_into_table(
 
             logger.debug(f"Upserted {response.count} rows into {table_name}: {response.data}")
         except Exception as e:
+            sentry_sdk.capture_exception(e)
             raise e
 
 
@@ -830,6 +835,7 @@ def update_table(table_name: str, data: dict, **kwargs):
 
             logger.debug(f"Found {response.count} rows in {table_name}: {response.data}")
         except Exception as e:
+            sentry_sdk.capture_exception(e)
             raise e
 
 
@@ -1017,6 +1023,7 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
                 except Exception as e:
                     logger.error(f"Error processing constructor standings for {year} round {round}: {e}")
                     logger.error("Constructor data:", constructor_data)
+                    sentry_sdk.capture_exception(e)
 
             # Add driver standings (raw JSON format)
             if driver_data and len(driver_data) > 0:
@@ -1059,6 +1066,7 @@ def custom_jolpica_cache_standings(years: list[int] = [], rounds: Optional[list[
                 except Exception as e:
                     logger.error(f"Error processing driver standings for {year} round {round}: {e}")
                     logger.error("Driver data:", driver_data)
+                    sentry_sdk.capture_exception(e)
 
             # Merge with existing data or create new round
             if round_key in year_data:
@@ -1286,6 +1294,7 @@ def read_jolpica_cache_laps(year: int, round_number: Optional[int] = None) -> di
 
     except Exception as e:
         logger.error(f"Error reading Jolpica laps cache for year {year}: {e}")
+        sentry_sdk.capture_exception(e)
         return {}
 
 
@@ -1325,6 +1334,7 @@ def read_jolpica_cache_standings(year: int, round_number: Optional[int] = None) 
 
     except Exception as e:
         logger.error(f"Error reading Jolpica cache for year {year}: {e}")
+        sentry_sdk.capture_exception(e)
         return {}
 
 
@@ -1480,9 +1490,13 @@ def setup_hasura() -> bool:
             return True
         else:
             logger.error(f"Failed to setup hasura. {response.status_code} - {response.text}")
+            sentry_sdk.capture_message(
+                f"Failed to setup hasura. {response.status_code} - {response.text}", level="error"
+            )
             return False
     except Exception as e:
         logger.error(f"Failed to setup hasura. Error: {e}")
+        sentry_sdk.capture_exception(e)
         return False
 
 
@@ -1521,9 +1535,13 @@ def export_hasura_metadata() -> bool:
             return True
         else:
             logger.error(f"Failed to export Hasura metadata. {response.status_code} - {response.text}")
+            sentry_sdk.capture_message(
+                f"Failed to export Hasura metadata. {response.status_code} - {response.text}", level="error"
+            )
             return False
     except Exception as e:
         logger.error(f"Failed to export Hasura metadata. Error: {e}")
+        sentry_sdk.capture_exception(e)
         return False
 
 
@@ -1585,6 +1603,7 @@ def download_file(url, file_path, max_retries=3, backoff=5):
                 time.sleep(backoff)
             else:
                 log.error(f"Max retries reached. Skipping: {url}")
+                sentry_sdk.capture_message(f"Max retries reached. Skipping: {url}", level="error")
 
 
 def download_files_from_json(years):
@@ -1912,6 +1931,7 @@ def parse_local_html(local_html_path: str, event_name: str) -> List[FiaDocument]
 
     except Exception as e:
         log.error(f"Error parsing local HTML file: {e}")
+        sentry_sdk.capture_exception(e)
 
     return documents
 

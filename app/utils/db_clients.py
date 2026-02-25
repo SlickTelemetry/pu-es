@@ -1,6 +1,7 @@
 from typing import Optional
 
 import psycopg
+import sentry_sdk
 from loguru import logger
 from psycopg import Connection
 from supabase import Client, create_client
@@ -31,8 +32,11 @@ class SupabaseClient:
                     logger.debug("Supabase init successful.")
                 except Exception as e:
                     logger.error(f"Failed to init Supabase client: {e}")
+                    sentry_sdk.capture_exception(e)
             else:
                 logger.error("Supabase URL or Key is not set.")
+                sentry_sdk.capture_message("Supabase URL or Key is not set.", level="error")
+
         return cls._instance
 
 
@@ -58,8 +62,10 @@ class DatabaseConnection:
                     logger.debug("Database connection established successfully.")
                 except Exception as e:
                     logger.error(f"Failed to connect to the database: {e}")
+                    sentry_sdk.capture_exception(e)
             else:
                 logger.error("Supabase connection string is not set.")
+                sentry_sdk.capture_message("Supabase connection string is not set.", level="error")
         return cls._instance
 
     @classmethod
@@ -119,7 +125,11 @@ class DatabaseConnection:
                         return True
                     else:
                         logger.error("Database access verification failed.")
+                        sentry_sdk.capture_message("Database access verification failed.", level="error")
                         return False
             except Exception as e:
                 logger.error(f"Failed to verify database access: {e}")
+                sentry_sdk.capture_exception(e)
+                return False
+
         return False

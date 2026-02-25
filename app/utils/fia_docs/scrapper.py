@@ -5,6 +5,7 @@ from typing import Dict, List
 from urllib.parse import urljoin
 
 import requests
+import sentry_sdk
 from bs4 import BeautifulSoup
 from loguru import logger as log
 
@@ -66,6 +67,7 @@ class Scraper:
                     break
         except Exception as e:
             log.error(f"Error fetching event links: {e}")
+            sentry_sdk.capture_exception(e)
 
         log.debug(f"Found {len(event_links)} event links: {event_links}")
         return event_links
@@ -133,6 +135,7 @@ class Scraper:
 
         except Exception as e:
             log.error(f"Error fetching documents for event: {e}")
+            sentry_sdk.capture_exception(e)
 
         log.info(f"Fetched {len(documents)} documents for event: {event_name}")
         return documents
@@ -199,5 +202,5 @@ class Scraper:
             log.debug(f"FIA polling: Fetched {len(documents)} documents for current event: {event_name}")
         except Exception as e:
             log.error(f"FIA polling: Error fetching documents for current event: {e}")
-
+            sentry_sdk.capture_exception(e)
         return documents

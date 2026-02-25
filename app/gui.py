@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
+import sentry_sdk
 from loguru import logger
 from nicegui import app, binding, ui
 
@@ -85,11 +86,13 @@ class LoguruHandler(logging.Handler):
                     if "client this element belongs to has been deleted" in str(e):
                         self.log_elements.remove(log_element)
                     else:
+                        sentry_sdk.capture_exception(e)
                         raise
             log_storage.append(log_entry)
             download_logs_button.set_enabled(True)
             clear_logs_button.set_enabled(True)
-        except Exception:
+        except Exception as e:
+            sentry_sdk.capture_exception(e)
             self.handleError(record)
 
 
@@ -903,6 +906,7 @@ async def fia_poll_gui_compatible():
     except Exception as e:
         # Log error but don't use ui.notify from background task
         logger.error(f"FIA polling error: {e}")
+        sentry_sdk.capture_exception(e)
     finally:
         fia_polling_active = False
 
