@@ -5,31 +5,31 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "debug sessions",
+      "name": "debug sessions (skip telemetry)",
       "type": "debugpy",
       "request": "launch",
       "module": "app.cli",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
-      "args": ["sessions", "2024", "1", "--sessions", "5"]
+      "args": ["sessions", "2025", "1", "--sessions", "5", "-s"]
     },
     {
-      "name": "debug weekends",
+      "name": "debug weekends (skip telemetry)",
       "type": "debugpy",
       "request": "launch",
       "module": "app.cli",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
-      "args": ["weekends", "2024", "--gps", "5"]
+      "args": ["weekends", "2025", "--gps", "5", "-s"]
     },
     {
-      "name": "debug seasons",
+      "name": "debug seasons (skip telemetry)",
       "type": "debugpy",
       "request": "launch",
       "module": "app.cli",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
-      "args": ["seasons", "--years", "2024"]
+      "args": ["seasons", "--years", "2025", "-s"]
     },
     {
       "name": "debug event schedule",
@@ -38,7 +38,7 @@
       "module": "app.cli",
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
-      "args": ["event-schedule", "--years", "2020"]
+      "args": ["event-schedule", "--years", "2025"]
     }
   ]
 }

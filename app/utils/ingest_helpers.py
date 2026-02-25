@@ -1612,7 +1612,7 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
     - True if the operation is successful, False otherwise.
     """
 
-    logger.info("Inserting event schedule data ...")
+    logger.info(f"Inserting event schedule data for {years} ...")
 
     if all:
         years = list(range(MIN_YEAR, MAX_YEAR + 1))
@@ -1694,7 +1694,7 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
         except Exception as e:
             logger.error(f"Error inserting event schedule data for year {year}: {e}")
             return False
-    logger.info("Event schedule data insert successful.")
+    logger.info(f"Event schedule data insert successful for {years}.")
     return True
 
 
