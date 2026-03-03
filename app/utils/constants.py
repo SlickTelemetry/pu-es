@@ -1,5 +1,4 @@
 import os
-from datetime import datetime
 from typing import List
 
 # Ensures that environment variables are loaded from a .env file if not in a Docker environment
@@ -24,7 +23,7 @@ HASURA_GRAPHQL_ADMIN_SECRET = os.getenv("HASURA_GRAPHQL_ADMIN_SECRET")
 # Other
 TELEMETRY_DATA_UPLOAD_BATCH_SIZE = 100_000
 MIN_YEAR = 2018
-MAX_YEAR = datetime.now().year
+MAX_YEAR = 2026
 MIN_GPS = 1
 MAX_GPS = 24
 MIN_SESSIONS = 1
@@ -67,6 +66,10 @@ FIA_DOCS_USER_AGENTS: List[str] = [
 ]
 
 FIA_DOCS_URLS = [
+    {
+        "year": 2026,
+        "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2026-2072",
+    },
     {
         "year": 2025,
         "link": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14/season/season-2025-2071",
