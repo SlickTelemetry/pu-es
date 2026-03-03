@@ -1,3 +1,9 @@
+## 0.26.0 (2026-03-03)
+
+### Feat
+
+- PUES-151 support 2026 for ingestion and fia docs
+
 ## 0.25.6 (2026-02-19)
 
 ### Perf
