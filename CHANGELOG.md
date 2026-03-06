@@ -1,3 +1,9 @@
+## 0.26.1 (2026-03-06)
+
+### Refactor
+
+- **fia-docs**: PUES-126 minor updates
+
 ## 0.26.0 (2026-03-03)
 
 ### Feat
