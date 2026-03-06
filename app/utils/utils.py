@@ -563,9 +563,7 @@ def delete_session_data(session_id: str):
                 # Fetch driver_session_id for the given session_id
                 cursor.execute("SELECT id FROM driver_sessions WHERE session_id = %s", (session_id,))
                 driver_session_ids = [row[0] for row in cursor.fetchall()]
-                logger.warning(
-                    f"Deleting session data: {len(driver_session_ids)} driver_sessions to clean."
-                )
+                logger.warning(f"Deleting session data: {len(driver_session_ids)} driver_sessions to clean.")
                 conn.commit()
 
                 # Define the tables and their dependencies
@@ -604,14 +602,10 @@ def delete_session_data(session_id: str):
                         # Commit after each table deletion
                         conn.commit()
                         table_duration = time.time() - table_start_time
-                        logger.warning(
-                            f"Committed deletion from {table}. Duration: {table_duration:.2f} seconds."
-                        )
+                        logger.warning(f"Committed deletion from {table}. Duration: {table_duration:.2f} seconds.")
                     except Exception as table_error:
                         table_duration = time.time() - table_start_time
-                        logger.error(
-                            f"Error deleting from {table} after {table_duration:.2f} seconds: {table_error}"
-                        )
+                        logger.error(f"Error deleting from {table} after {table_duration:.2f} seconds: {table_error}")
                         if conn is not None:
                             conn.rollback()
                         # Continue with next table even if this one failed
@@ -1597,7 +1591,7 @@ def download_files_from_json(years):
     download_tasks = []
 
     for year in years:
-        json_path = os.path.join(get_json_output_dir(), f"fia_documents_{year}.json")
+        json_path = os.path.join(get_json_output_dir(), f"{year}.json")
         if not os.path.exists(json_path):
             log.warning(f"JSON file for year {year} not found: {json_path}")
             continue
@@ -1671,7 +1665,7 @@ def generate_and_save_json(documents: List[FiaDocument], output_dir: str, year: 
     # Ensure the output directory exists
     os.makedirs(output_dir, exist_ok=True)
 
-    output_file = os.path.join(output_dir, f"fia_documents_{year}.json")
+    output_file = os.path.join(output_dir, f"{year}.json")
 
     # Load existing data if file exists
     all_yearly_documents_data: Dict[str, List[Dict[str, Any]]] = {}

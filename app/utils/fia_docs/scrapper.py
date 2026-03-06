@@ -32,6 +32,33 @@ class Scraper:
         self.base_url: str = base_url
         self.year: int = year
 
+    def _apply_year_specific_event_name_mappings(self, event_name: str) -> str:
+        """Apply year-specific FIA document name → fastf1 name renames.
+        https://slicktelemetry.youtrack.cloud/issue/PUES-126
+        """
+
+        year_specific_mappings = {
+            2020: {
+                "Formula 1 70Th Anniversary Grand Prix": "70th Anniversary Grand Prix",
+            },
+            2021: {
+                "Mexican Grand Prix": "Mexico City Grand Prix",
+                "Brazilian Grand Prix": "Sao Paulo Grand Prix",
+                "Saudi Arabia Grand Prix": "Saudi Arabian Grand Prix",
+            },
+            2022: {
+                "Mexican Grand Prix": "Mexico City Grand Prix",
+            },
+            2026: {
+                "Grand Prix Of Australia": "Australian Grand Prix",
+            },
+        }
+        if self.year in year_specific_mappings:
+            year_mappings = year_specific_mappings[self.year]
+            if event_name in year_mappings:
+                return year_mappings[event_name]
+        return event_name
+
     def fetch_event_links(self) -> List[str]:
         """Fetch event links from the base URL.
 
@@ -92,28 +119,7 @@ class Scraper:
         documents: List[FiaDocument] = []
         raw_event_name: str = event_url.split("/")[-1].replace("%20", " ").replace("-", " ")
         event_name: str = normalize_event_name(raw_event_name)
-
-        # Apply year-specific event name renames
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-126
-        year_specific_mappings = {
-            2020: {
-                "Formula 1 70Th Anniversary Grand Prix": "70th Anniversary Grand Prix",
-            },
-            2021: {
-                "Mexican Grand Prix": "Mexico City Grand Prix",
-                "Brazilian Grand Prix": "Sao Paulo Grand Prix",
-                "Saudi Arabia Grand Prix": "Saudi Arabian Grand Prix",
-            },
-            2022: {
-                "Mexican Grand Prix": "Mexico City Grand Prix",
-            },
-        }
-
-        # Check if the normalized name matches any of the mappings for this year
-        if self.year in year_specific_mappings:
-            year_mappings = year_specific_mappings[self.year]
-            if event_name in year_mappings:
-                event_name = year_mappings[event_name]
+        event_name = self._apply_year_specific_event_name_mappings(event_name)
 
         try:
             doc_rows = soup.select(".document-row")
@@ -190,6 +196,7 @@ class Scraper:
 
             raw_event_name = event_name_tag.text.strip() if event_name_tag else "Unknown Event"
             event_name: str = normalize_event_name(raw_event_name)
+            event_name = self._apply_year_specific_event_name_mappings(event_name)
 
             doc_rows = expanded_event_wrapper.select(".document-row")
             scraped_documents = parse_document_rows(list(doc_rows), event_name)

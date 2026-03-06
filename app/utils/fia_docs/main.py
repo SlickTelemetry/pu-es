@@ -83,7 +83,7 @@ def ingest_fia_documents_to_db(years: List[int]) -> bool:
 
     success = True  # Start with True, set to False if any year fails
     for year in years:
-        json_path = os.path.join(get_json_output_dir(), f"fia_documents_{year}.json")
+        json_path = os.path.join(get_json_output_dir(), f"{year}.json")
         if not os.path.exists(json_path):
             log.warning(f"JSON file for year {year} not found: {json_path}")
             success = False
@@ -177,7 +177,7 @@ def poll_latest_fia_documents(ingest_to_db: bool = True) -> None:
         log.error(f"FIA polling: No FIA docs URL found for the current year: {current_year}.")
         return
 
-    log.debug(f"Polling documents for current year {current_year} from: {base_url}.")
+    log.info(f"Polling documents for current year {current_year} from: {base_url}.")
     scraper = Scraper(base_url=base_url, year=current_year)
     newly_scraped_documents = scraper.fetch_current_event_documents()
 

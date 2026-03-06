@@ -148,15 +148,16 @@ python -m app.cli fia-ingest --years-range "2020-2024"
 ## File Structure
 
 ### JSON Cache Files
-Documents are cached in JSON format in the `app/assets/fia_docs_json/` directory:
+FIA documents metadata is cached in JSON format in the `app/assets/fia_docs_json/` directory:
 ```
 pu-es/
 ├── app/
 │   └── assets/
 │       └── fia_docs_json/
-│           ├── fia_documents_2023.json
-│           ├── fia_documents_2024.json
-│           └── fia_documents_2025.json
+│           ├── 2023.json
+│           ├── 2024.json
+│           └── 2025.json
+│           └── ...
 ├── docker/
 └── ...
 ```
