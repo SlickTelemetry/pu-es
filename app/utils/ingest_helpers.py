@@ -413,8 +413,14 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
     driver_map = {}  # Map driver number to driver ID
     driver_session_map = {}  # Map driver number to driver_session ID
 
-    if len(drivers) > 20:
-        logger.warning("More than 20 drivers found.")
+    if session.event.EventDate.year < 2026 and len(drivers) != 20:
+        logger.warning(
+            f"{len(drivers)} drivers found in session results for year {session.event.EventDate.year}. Expected 10."  # noqa: E501
+        )
+    elif session.event.EventDate.year >= 2026 and len(drivers) != 22:
+        logger.warning(
+            f"{len(drivers)} drivers found in session results for year {session.event.EventDate.year}. Expected 11."  # noqa: E501
+        )
 
     for drv in drivers:
         # Check if DriverNumber is between 1 and 99
@@ -539,11 +545,11 @@ def insert_constructors(session: fastf1.core.Session, year: int, grand_prix: int
 
     if year < 2026 and len(constructor_ids) != 10:
         logger.warning(
-            f"Only {len(constructor_ids)} constructors found in session results for year {year}. Expected 10."  # noqa: E501
+            f"{len(constructor_ids)} constructors found in session results for year {year}. Expected 10."  # noqa: E501
         )
     elif year >= 2026 and len(constructor_ids) != 11:
         logger.warning(
-            f"Only {len(constructor_ids)} constructors found in session results for year {year}. Expected 11."  # noqa: E501
+            f"{len(constructor_ids)} constructors found in session results for year {year}. Expected 11."  # noqa: E501
         )
 
     constructor_map = {}  # Maps constructor name to constructor ID
@@ -628,8 +634,14 @@ def update_driver_sessions_with_constructor(
         logger.error("Supabase client not found.")
         return
 
-    if len(session.drivers) > 20:
-        logger.warning("More than 20 drivers found.")
+    if session.event.EventDate.year < 2026 and len(session.drivers) != 20:
+        logger.warning(
+            f"{len(session.drivers)} drivers found in session results for year {session.event.EventDate.year}. Expected 20."  # noqa: E501
+        )
+    elif session.event.EventDate.year >= 2026 and len(session.drivers) != 22:
+        logger.warning(
+            f"{len(session.drivers)} drivers found in session results for year {session.event.EventDate.year}. Expected 22."  # noqa: E501
+        )
 
     # Build driver_id -> constructor_id mapping
     driver_constructor_map = {}
@@ -777,8 +789,14 @@ def insert_results(session: fastf1.core.Session, driver_session_map: dict):
 
         return
 
-    if len(session.results) > 20:
-        logger.warning("More than 20 driver results found.")
+    if session.event.EventDate.year < 2026 and len(session.results) != 20:
+        logger.warning(
+            f"{len(session.results)} driver results found in session results for year {session.event.EventDate.year}. Expected 20."  # noqa: E501
+        )
+    elif session.event.EventDate.year >= 2026 and len(session.results) != 22:
+        logger.warning(
+            f"{len(session.results)} driver results found in session results for year {session.event.EventDate.year}. Expected 22."  # noqa: E501
+        )
 
     results_list = []
 
