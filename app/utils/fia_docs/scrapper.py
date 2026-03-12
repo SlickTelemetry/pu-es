@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from loguru import logger as log
 
 from app.models import FiaDocument
+from app.utils.constants import YEAR_SPECIFIC_MAPPINGS
 from app.utils.utils import (
     get_random_user_agent,
     merge_documents,
@@ -37,24 +38,8 @@ class Scraper:
         https://slicktelemetry.youtrack.cloud/issue/PUES-126
         """
 
-        year_specific_mappings = {
-            2020: {
-                "Formula 1 70Th Anniversary Grand Prix": "70th Anniversary Grand Prix",
-            },
-            2021: {
-                "Mexican Grand Prix": "Mexico City Grand Prix",
-                "Brazilian Grand Prix": "Sao Paulo Grand Prix",
-                "Saudi Arabia Grand Prix": "Saudi Arabian Grand Prix",
-            },
-            2022: {
-                "Mexican Grand Prix": "Mexico City Grand Prix",
-            },
-            2026: {
-                "Grand Prix Of Australia": "Australian Grand Prix",
-            },
-        }
-        if self.year in year_specific_mappings:
-            year_mappings = year_specific_mappings[self.year]
+        if self.year in YEAR_SPECIFIC_MAPPINGS:
+            year_mappings = YEAR_SPECIFIC_MAPPINGS[self.year]
             if event_name in year_mappings:
                 return year_mappings[event_name]
         return event_name

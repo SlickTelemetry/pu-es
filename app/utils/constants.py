@@ -103,3 +103,23 @@ FIA_DOCS_URLS = [
 FIA_DOCS_POLL_INTERVAL = 300  # seconds
 FIA_DOCS_JSON_OUTPUT_DIR = "app/assets/fia_docs_json"
 FIA_DOCS_OUTPUT_DIR = "fia_docs"
+
+# Apply year-specific FIA document name → fastf1 name renames
+# https://slicktelemetry.youtrack.cloud/issue/PUES-126
+YEAR_SPECIFIC_MAPPINGS = {
+    2020: {
+        "Formula 1 70Th Anniversary Grand Prix": "70th Anniversary Grand Prix",
+    },
+    2021: {
+        "Mexican Grand Prix": "Mexico City Grand Prix",
+        "Brazilian Grand Prix": "Sao Paulo Grand Prix",
+        "Saudi Arabia Grand Prix": "Saudi Arabian Grand Prix",
+    },
+    2022: {
+        "Mexican Grand Prix": "Mexico City Grand Prix",
+    },
+    2026: {
+        "Grand Prix Of Australia": "Australian Grand Prix",
+        "Grand Prix Of China": "Chinese Grand Prix",
+    },
+}
