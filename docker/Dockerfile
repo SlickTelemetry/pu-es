@@ -1,5 +1,5 @@
 # ---------- builder ----------
-FROM python:3.14.2-slim AS builder
+FROM python:3.14.3-slim AS builder
 
 WORKDIR /app
 COPY . .
@@ -14,7 +14,7 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 RUN uv sync --frozen --no-dev
 
 # ---------- runtime ----------
-FROM python:3.14.2-slim
+FROM python:3.14.3-slim
 
 WORKDIR /app
 
