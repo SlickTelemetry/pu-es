@@ -1,3 +1,9 @@
+## 0.26.2 (2026-03-15)
+
+### Fix
+
+- **standings**: PUES-158 naming difference between fastf1 and jolpica
+
 ## 0.26.1 (2026-03-06)
 
 ### Refactor
