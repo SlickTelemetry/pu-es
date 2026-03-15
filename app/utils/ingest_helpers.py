@@ -857,6 +857,12 @@ def insert_standings(year: int, grand_prix: int):
                 driver_id = driver_standing.get("driverId")
                 driver_full_name = driver_standing.get("givenName", "") + " " + driver_standing.get("familyName", "")
 
+                # Name mismatch in Jolpica standings and FastF1 for 2026
+                # (Andrea Kimi Antonelli vs Kimi Antonelli respectively)
+                # https://slicktelemetry.youtrack.cloud/issue/PUES-158
+                if year == 2026 and driver_full_name.lower() == "andrea kimi antonelli":
+                    driver_full_name = "Kimi Antonelli"
+
                 driver_standing_obj = DriverStanding(
                     id=str(uuid.uuid4()),
                     position=driver_standing.get("position"),
