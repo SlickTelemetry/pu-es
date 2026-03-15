@@ -778,7 +778,7 @@ def custom_jolpica_cache_laps(
 
     from app.utils.utils import custom_jolpica_cache_laps
 
-    result = typer.confirm("Are you sure you want to generate the custom Jolpica standings cache?", abort=True)
+    result = typer.confirm("Are you sure you want to generate the custom Jolpica laps cache?", abort=True)
     if result:
         custom_jolpica_cache_laps(years_to_process, rounds_to_process)
 
