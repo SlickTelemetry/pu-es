@@ -105,7 +105,7 @@ FIA_DOCS_JSON_OUTPUT_DIR = "app/assets/fia_docs_json"
 FIA_DOCS_OUTPUT_DIR = "fia_docs"
 
 # Apply year-specific FIA document name → fastf1 name renames
-# https://slicktelemetry.youtrack.cloud/issue/PUES-126
+# https://slicktelemetry.atlassian.net/browse/PUES-6
 YEAR_SPECIFIC_MAPPINGS = {
     2020: {
         "Formula 1 70Th Anniversary Grand Prix": "70th Anniversary Grand Prix",

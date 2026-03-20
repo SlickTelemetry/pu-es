@@ -232,7 +232,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
         existing_circuit_id = existing_circuit[0]["id"]
 
         # Insert circuit details if they are not already set
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        # https://slicktelemetry.atlassian.net/browse/PUES-33
         try:
             existing_details = existing_circuit[0].get("circuit_details")
         except Exception:
@@ -300,7 +300,7 @@ def insert_circuit_data(session: fastf1.core.Session, year: int, grand_prix: int
 
         circuit_details = None
 
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-131
+        # https://slicktelemetry.atlassian.net/browse/PUES-33
         # Special cases where Practice 1 fastest lap data is unavailable or incorrect for trackmap
         excluded_cases = {
             (2025, 20),  # Mexico City GP - XY data incorrect
@@ -434,7 +434,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
 
         driver_full_name = remove_accents(str(driver_result["FullName"]))
 
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-81
+        # https://slicktelemetry.atlassian.net/browse/PUES-95
         # Check if the deaccented name lower case is "nyck de vries" and set the full name accordingly
         if driver_full_name.lower() == "nyck de vries":
             driver_full_name = "Nyck de Vries"
@@ -476,7 +476,7 @@ def insert_drivers_and_sessions(session: fastf1.core.Session, session_id: str):
             year=session.event.EventDate.year,
         )
 
-        # https://slicktelemetry.youtrack.cloud/issue/PUES-76
+        # https://slicktelemetry.atlassian.net/browse/PUES-100
         # Don't use broadcast name and abbreviation for year 2023 gp 11 session 1
         if not (
             session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1"
@@ -525,14 +525,14 @@ def insert_constructors(session: fastf1.core.Session, year: int, grand_prix: int
     """
 
     # replace nan with "red_bull" in rows with TeamName = Red Bull Racing in session.results for 2023 round 22 session 1
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-147
+    # https://slicktelemetry.atlassian.net/browse/PUES-22
     if year == 2023 and grand_prix == 22 and session_number == 1:
         session.results.loc[session.results["TeamName"] == "Red Bull Racing", "TeamId"] = session.results.loc[
             session.results["TeamName"] == "Red Bull Racing", "TeamId"
         ].replace("nan", "red_bull")
 
     # replace nan with "aston_martin" in rows with TeamName = Aston Martin in session.results for 2025 round 24 session 1 # noqa: E501
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-147
+    # https://slicktelemetry.atlassian.net/browse/PUES-22
     if year == 2025 and grand_prix == 24 and session_number == 1:
         session.results.loc[session.results["TeamName"] == "Aston Martin", "TeamId"] = session.results.loc[
             session.results["TeamName"] == "Aston Martin", "TeamId"
@@ -859,7 +859,7 @@ def insert_standings(year: int, grand_prix: int):
 
                 # Name mismatch in Jolpica standings and FastF1 for 2026
                 # (Andrea Kimi Antonelli vs Kimi Antonelli respectively)
-                # https://slicktelemetry.youtrack.cloud/issue/PUES-158
+                # https://slicktelemetry.atlassian.net/browse/PUES-1
                 if year == 2026 and driver_full_name.lower() == "andrea kimi antonelli":
                     driver_full_name = "Kimi Antonelli"
 
@@ -1736,17 +1736,17 @@ def _filter_session_results(session: fastf1.core.Session, results: pd.DataFrame)
 
     filtered_results = results.copy()
 
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # https://slicktelemetry.atlassian.net/browse/PUES-41
     # Filter out drivers having "None None" as their full name from year 2023 gp 11 session 1
     if session.event.EventDate.year == 2023 and session.event.RoundNumber == 11 and session.name == "Practice 1":
         filtered_results = filtered_results[filtered_results["FullName"] != "None None"]
 
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-75
+    # https://slicktelemetry.atlassian.net/browse/PUES-41
     # Filter out Sergio Perez from year 2020 gp 4 session 1 using his full name
     if session.event.EventDate.year == 2020 and session.event.RoundNumber == 4 and session.name == "Practice 1":
         filtered_results = filtered_results[filtered_results["FullName"] != "Sergio Perez"]
 
-    # https://slicktelemetry.youtrack.cloud/issue/PUES-132
+    # https://slicktelemetry.atlassian.net/browse/PUES-37
     # Filter out drivers having "None None" as their full name from year 2025 gp 16 session 1
     if session.event.EventDate.year == 2025 and session.event.RoundNumber == 16 and session.name == "Practice 1":
         filtered_results = filtered_results[filtered_results["FullName"] != "None None"]

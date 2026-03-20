@@ -2,6 +2,6 @@
 #
 # (note that '\' need to be escaped).
 
-[issuetracker "YouTrack Rule"]
+[issuetracker "Jira Rule"]
   regex = "PUES-(\\d+)"
-  url = "https://slicktelemetry.youtrack.cloud/issue/PUES-$1"
+  url = "https://slicktelemetry.atlassian.net/browse/PUES-$1"

@@ -35,7 +35,7 @@ class Scraper:
 
     def _apply_year_specific_event_name_mappings(self, event_name: str) -> str:
         """Apply year-specific FIA document name → fastf1 name renames.
-        https://slicktelemetry.youtrack.cloud/issue/PUES-126
+        https://slicktelemetry.atlassian.net/browse/PUES-6
         """
 
         if self.year in YEAR_SPECIFIC_MAPPINGS:
