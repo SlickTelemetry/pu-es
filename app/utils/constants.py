@@ -118,8 +118,4 @@ YEAR_SPECIFIC_MAPPINGS = {
     2022: {
         "Mexican Grand Prix": "Mexico City Grand Prix",
     },
-    2026: {
-        "Grand Prix Of Australia": "Australian Grand Prix",
-        "Grand Prix Of China": "Chinese Grand Prix",
-    },
 }
