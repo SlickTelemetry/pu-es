@@ -607,6 +607,20 @@ def insert_constructors(session: fastf1.core.Session, year: int, grand_prix: int
     return constructor_map
 
 
+def _should_exclude_lap1(session: fastf1.core.Session) -> bool:
+    """
+    Exclude lap 1 from laps + telemetry for specific known-bad data.
+    https://slicktelemetry.atlassian.net/browse/PUES-7
+
+    Currently:
+    - Race session
+    - season/year 2024
+    - event/round 8
+    """
+
+    return session.name == "Race" and int(session.event.EventDate.year) == 2024 and int(session.event.RoundNumber) == 8
+
+
 def update_driver_sessions_with_constructor(
     session: fastf1.core.Session,
     session_id: str,
@@ -945,6 +959,8 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict) -> 
 
     laps = laps.reset_index(drop=True)
 
+    exclude_lap1 = _should_exclude_lap1(session)
+
     # Jolpica laps cache is only available for race sessions (session #5); use it when present
     # for more accurate lap times and positions, keyed by (jolpica_driver_id, lap_number).
     jolpica_lookup: dict[tuple[str, int], dict] = {}
@@ -988,21 +1004,32 @@ def insert_laps_data(session: fastf1.core.Session, driver_session_map: dict) -> 
 
     lap_data_list = []
     for _, lap in laps.iterrows():
-        lap_id = str(uuid.uuid4())
         driver_number = lap["DriverNumber"]
         driver_session_id = str(driver_session_map.get(driver_number))
 
-        # Build mapping (driver_number, lap_number) -> lap_id so telemetry rows
-        # can be linked to the correct lap without re-querying the database.
+        # Parse lap number once so we can filter out problematic laps.
+        # https://slicktelemetry.atlassian.net/browse/PUES-7
+        lap_number_int = None
         try:
             lap_number_int = int(lap["LapNumber"])
-            driver_number_int = int(driver_number)
-            lap_id_map[(driver_number_int, lap_number_int)] = lap_id
         except Exception:
-            lap_number_int = None
-            # If parsing fails, we still insert the lap but won't be able to
-            # map telemetry rows to it.
-            logger.warning(f"Unable to map lap id for driver={driver_number}, lap={lap.get('LapNumber')}")
+            # If parsing fails, we still attempt ingestion below (existing code assumes LapNumber is castable).
+            pass
+
+        if exclude_lap1 and lap_number_int == 1:
+            continue
+
+        lap_id = str(uuid.uuid4())
+
+        # Build mapping (driver_number, lap_number) -> lap_id so telemetry rows
+        # can be linked to the correct lap without re-querying the database.
+        if lap_number_int is not None:
+            try:
+                driver_number_int = int(driver_number)
+                lap_id_map[(driver_number_int, lap_number_int)] = lap_id
+            except Exception:
+                # If parsing fails, we still insert the lap but won't be able to map telemetry rows to it.
+                logger.warning(f"Unable to map lap id for driver={driver_number}, lap={lap.get('LapNumber')}")
 
         lap_time_ms = convert_to_milliseconds(lap["LapTime"])
         position_val = validate_float(lap, "Position")
@@ -1131,6 +1158,8 @@ def insert_telemetry_data_binning(session: fastf1.core.Session, driver_session_m
         logger.warning("No lap data found for any driver.")
         return
 
+    exclude_lap1 = _should_exclude_lap1(session)
+
     # Group laps by driver and fetch telemetry data for each driver in one go.
     # We then assign lap numbers and lap_ids in a vectorized way using
     # SessionTime and the per-driver lap start times.
@@ -1191,6 +1220,10 @@ def insert_telemetry_data_binning(session: fastf1.core.Session, driver_session_m
         except Exception as e:
             logger.warning(f"Failed to assign LapNumber for driver {drv} telemetry. Error: {e}")
             continue
+
+        if exclude_lap1:
+            # Exclude all telemetry rows that were mapped to lap 1.
+            tel_data = tel_data.loc[tel_data["LapNumber"].isna() | (tel_data["LapNumber"] != 1)].copy()
 
         # Map LapNumber -> lap_id using the in-memory lap_id_map
         def _map_lap_id(ln: pd._libs.missing.NAType | int | float) -> str | None:
@@ -1322,6 +1355,8 @@ def insert_telemetry_data_per_lap(session: fastf1.core.Session, driver_session_m
         logger.warning("No lap data found for any driver.")
         return
 
+    exclude_lap1 = _should_exclude_lap1(session)
+
     # Group laps by driver
     grouped = all_laps.groupby("DriverNumber")
 
@@ -1349,6 +1384,9 @@ def insert_telemetry_data_per_lap(session: fastf1.core.Session, driver_session_m
             lap_number = None
             try:
                 lap_number = int(lap_row["LapNumber"])
+
+                if exclude_lap1 and lap_number == 1:
+                    continue
 
                 # FastF1 Lap objects have get_telemetry() method directly
                 # Try to call it on the lap_row itself (which is a Lap object or Series)
