@@ -19,7 +19,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["commitizen", "ipykernel", "poethepoet", "pre-commit", "types-requests"]
+dev = [
+    "commitizen",
+    "ipykernel",
+    "poethepoet",
+    "pre-commit",
+    "types-requests",
+    "wily>=1.25.0",
+]
 lint = ["ruff", "mypy"]
 
 [tool.poe.tasks]
