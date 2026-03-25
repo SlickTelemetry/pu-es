@@ -119,3 +119,14 @@ YEAR_SPECIFIC_MAPPINGS = {
         "Mexican Grand Prix": "Mexico City Grand Prix",
     },
 }
+
+# https://slicktelemetry.atlassian.net/browse/PUES-33
+# Special cases where Practice 1 fastest lap data is unavailable or incorrect for trackmap
+EXCLUDED_CASES = {
+    (2025, 20),  # Mexico City GP - XY data incorrect
+    (2023, 11),  # Hungary GP - XY data incorrect
+    (2023, 9),  # Austrian GP - telemetry unavailable
+    (2021, 13),  # Dutch GP - XY data incorrect
+    (2021, 2),  # Emilia Romagna GP - XY data incorrect
+    (2020, 8),  # Italian GP - XY data incorrect
+}

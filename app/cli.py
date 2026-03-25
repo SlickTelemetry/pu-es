@@ -4,6 +4,7 @@ from typing import Annotated, Optional
 import typer
 
 from app import __version__
+from app.ingest import insert_event_schedule
 from app.main import main as app_main
 from app.utils.constants import (
     DEFAULT_LOG_LEVEL,
@@ -21,7 +22,6 @@ from app.utils.fia_docs.main import (
     scrape_fia_documents,
     start_polling,
 )
-from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.logging_config import configure_logging
 from app.utils.utils import delete_fastf1_cache
 
@@ -532,7 +532,7 @@ def delete_telemetry(
 
     _apply_log_level(log_level)
 
-    from app.utils.ingest_helpers import delete_telemetry_data_for_year
+    from app.ingest import delete_telemetry_data_for_year
 
     result = typer.confirm(f"Are you sure you want to delete all telemetry data for {year}?", abort=True)
     if result:

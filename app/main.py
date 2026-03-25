@@ -8,9 +8,7 @@ import fastf1.core
 import fastf1.logger
 from loguru import logger
 
-from app.utils.constants import CACHE_ONLY_SESSION_LOAD_DELAY, FASTF1_CACHE_DIR, SESSIONS_TABLE
-from app.utils.db_clients import DatabaseConnection
-from app.utils.ingest_helpers import (
+from app.ingest import (
     insert_circuit_data,
     insert_constructors,
     insert_drivers_and_sessions,
@@ -28,6 +26,8 @@ from app.utils.ingest_helpers import (
     load_session_data,
     update_driver_sessions_with_constructor,
 )
+from app.utils.constants import CACHE_ONLY_SESSION_LOAD_DELAY, FASTF1_CACHE_DIR, SESSIONS_TABLE
+from app.utils.db_clients import DatabaseConnection
 from app.utils.utils import (
     create_telemetry_indexes as utils_create_telemetry_indexes,
     db_prepare,

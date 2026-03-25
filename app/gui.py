@@ -8,6 +8,7 @@ from loguru import logger
 from nicegui import app, binding, ui
 
 from app import __version__
+from app.ingest import insert_event_schedule
 from app.main import main as app_main
 from app.utils.constants import (
     DB_SIZE_COUNT_DOWN_SECONDS,
@@ -27,7 +28,6 @@ from app.utils.fia_docs.main import (
     poll_latest_fia_documents,
     scrape_fia_documents,
 )
-from app.utils.ingest_helpers import insert_event_schedule
 from app.utils.logging_config import configure_logging
 from app.utils.utils import show_confirmation_dialog
 
@@ -326,7 +326,7 @@ async def delete_telemetry_for_year():
     Deletes telemetry data for a specific year.
     """
 
-    from app.utils.ingest_helpers import delete_telemetry_data_for_year
+    from app.ingest import delete_telemetry_data_for_year
 
     if delete_telemetry_for_year_input.validate() and delete_telemetry_for_year_input.value:
         year = int(delete_telemetry_for_year_input.value)
