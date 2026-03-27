@@ -10,13 +10,8 @@ from loguru import logger as log
 
 from app.models import FiaDocument
 from app.utils.constants import YEAR_SPECIFIC_MAPPINGS
-from app.utils.utils import (
-    get_random_user_agent,
-    merge_documents,
-    normalize_event_name,
-    parse_document_rows,
-    parse_local_html,
-)
+
+from .utils import get_random_user_agent, merge_documents, normalize_event_name, parse_document_rows, parse_local_html
 
 
 class Scraper:

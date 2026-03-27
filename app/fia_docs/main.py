@@ -3,42 +3,21 @@ import os
 import signal
 import sys
 from datetime import datetime
-from pathlib import Path
 from typing import List, Optional
 
 from loguru import logger as log
 
 from app.models import FiaDocument
-from app.utils.constants import FIA_DOCS_JSON_OUTPUT_DIR, FIA_DOCS_POLL_INTERVAL, FIA_DOCS_URLS
-from app.utils.utils import download_files_from_json, generate_and_save_json, upsert_into_table
+from app.utils.constants import FIA_DOCS_POLL_INTERVAL, FIA_DOCS_URLS
+from app.utils.utils import upsert_into_table
 
 from .scrapper import Scraper
-
-
-def get_project_root() -> Path:
-    """Get the project root directory (pu-es).
-
-    Returns:
-    - Path: The project root directory.
-    """
-
-    # Navigate up from app/utils/fia_docs to project root
-    return Path(__file__).parent.parent.parent.parent
-
-
-def get_json_output_dir() -> str:
-    """Get the absolute path to the JSON output directory at project root.
-
-    Returns:
-    - str: The absolute path to the JSON output directory.
-    """
-
-    return str(get_project_root() / FIA_DOCS_JSON_OUTPUT_DIR)
+from .utils import download_files_from_json, generate_and_save_json, get_json_output_dir
 
 
 def scrape_fia_documents(years: List[int]) -> None:
     """
-    Scrape FIA documents for the specified years and save to JSON cache.
+    Scrape FIA documents for the specified years and save to JSON metadata cache.
 
     Args:
     - years: List of years to scrape documents for
@@ -61,7 +40,7 @@ def scrape_fia_documents(years: List[int]) -> None:
 
 def download_fia_documents(years: List[int]) -> None:
     """
-    Download FIA documents from JSON cache for the specified years.
+    Download FIA documents from JSON metadata cache for the specified years.
 
     Args:
     - years: List of years to download documents for
@@ -72,7 +51,7 @@ def download_fia_documents(years: List[int]) -> None:
 
 def ingest_fia_documents_to_db(years: List[int]) -> bool:
     """
-    Ingest FIA documents from JSON cache into the database.
+    Ingest FIA documents from JSON metadata cache into the database.
 
     Args:
     - years: List of years to ingest documents for

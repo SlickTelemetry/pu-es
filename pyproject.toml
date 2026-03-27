@@ -102,7 +102,6 @@ select = ["E", "F"]
 ignore = [
     "E203", # whitespace before ':'
     "E731", # do not assign a lambda expression, use a def
-    "F401", # module imported but unused
     "F403", # 'from module import *' used; unable to detect undefined names
     "F405", # name may be undefined, or defined from star imports
 ]

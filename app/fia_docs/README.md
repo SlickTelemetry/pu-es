@@ -15,7 +15,7 @@ This guide explains how the FIA documents functionality has been integrated into
   - [Complete Workflow](#complete-workflow)
   - [Batch Processing](#batch-processing)
 - [File Structure](#file-structure)
-  - [JSON Cache Files](#json-cache-files)
+  - [JSON Metadata Cache Files](#json-metadata-cache-files)
   - [Downloaded Files](#downloaded-files)
 - [Configuration](#configuration)
   - [Supported Years](#supported-years)
@@ -34,13 +34,14 @@ The FIA documents scraper has been fully integrated into pu-es, allowing you to:
 
 ## Architecture
 
-The integration maintains the original fia-docs code structure under `app/utils/fia_docs/`:
+The integration maintains the original fia-docs code structure under `app/fia_docs/`:
 
 ```
-app/utils/fia_docs/
+app/fia_docs/
 ├── __init__.py
 ├── scrapper.py       # Web scraping logic
 └── main.py           # Main integration functions
+└── utils.py          # Utility functions
 ```
 
 **Important**: All output directories (`app/assets/fia_docs_json/` and `fia_docs/`) are created relative to the **project root** (pu-es directory), not relative to the current working directory. This ensures consistent file locations regardless of where the CLI commands are run from.
@@ -66,9 +67,9 @@ CREATE TABLE "fia_documents" (
 
 ## Data Flow
 
-1. **Scraping**: Documents are scraped from FIA website and saved to JSON cache
-2. **Downloading**: Document files are downloaded from URLs in JSON cache
-3. **Database Ingestion**: Document metadata is ingested from JSON cache to database
+1. **Scraping**: Documents are scraped from FIA website and saved to JSON metadata cache
+2. **Downloading**: Document files are downloaded from URLs in JSON metadata cache
+3. **Database Ingestion**: Document metadata is ingested from JSON metadata cache to database
 4. **Polling**: Continuous monitoring for new documents (optional)
 
 ## CLI Commands
@@ -76,7 +77,7 @@ CREATE TABLE "fia_documents" (
 New CLI commands have been added under the "FIA Documents" panel:
 
 ### `fia-scrape`
-Scrape FIA documents for specified years and save to JSON cache.
+Scrape FIA documents for specified years and save to JSON metadata cache.
 
 ```bash
 # Scrape documents for specific years
@@ -87,7 +88,7 @@ python -m app.cli fia-scrape --years-range "2020-2022"
 ```
 
 ### `fia-download`
-Download FIA document files from JSON cache.
+Download FIA document files from JSON metadata cache.
 
 ```bash
 # Download documents for specific years
@@ -98,7 +99,7 @@ python -m app.cli fia-download --years-range "2020-2022"
 ```
 
 ### `fia-ingest`
-Ingest FIA document metadata from JSON cache into the database.
+Ingest FIA document metadata from JSON metadata cache into the database.
 
 ```bash
 # Ingest documents for specific years
@@ -129,7 +130,7 @@ python -m app.cli fia-poll
    python -m app.cli fia-download --years "2024"
    ```
 
-3. **Ingest metadata into database**:
+3. **Ingest JSON metadata into database**:
    ```bash
    python -m app.cli fia-ingest --years "2024"
    ```
@@ -147,7 +148,7 @@ python -m app.cli fia-ingest --years-range "2020-2024"
 
 ## File Structure
 
-### JSON Cache Files
+### JSON Metadata Cache Files
 FIA documents metadata is cached in JSON format in the `app/assets/fia_docs_json/` directory:
 ```
 pu-es/

@@ -4,6 +4,12 @@ from typing import Annotated, Optional
 import typer
 
 from app import __version__
+from app.fia_docs.main import (
+    download_fia_documents,
+    ingest_fia_documents_to_db,
+    scrape_fia_documents,
+    start_polling,
+)
 from app.ingest import insert_event_schedule
 from app.main import main as app_main
 from app.utils.constants import (
@@ -15,12 +21,6 @@ from app.utils.constants import (
     MIN_SESSIONS,
     MIN_YEAR,
     VALID_LOG_LEVELS,
-)
-from app.utils.fia_docs.main import (
-    download_fia_documents,
-    ingest_fia_documents_to_db,
-    scrape_fia_documents,
-    start_polling,
 )
 from app.utils.logging_config import configure_logging
 from app.utils.utils import delete_fastf1_cache
