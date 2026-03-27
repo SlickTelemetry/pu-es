@@ -684,7 +684,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.48.13
+    image: hasura/graphql-engine:v2.48.14
     restart: unless-stopped
     ports:
       - "54323:8080"
@@ -743,7 +743,7 @@ services:
 
   traefik:
     container_name: traefik
-    image: traefik:v3.6.11
+    image: traefik:v3.6.12
     restart: unless-stopped
     ports:
       - "80:80"
