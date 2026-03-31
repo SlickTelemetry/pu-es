@@ -1,3 +1,15 @@
+## 0.26.3 (2026-03-31)
+
+### Fix
+
+- **race-control-messages**: add missing `lap` field
+- PUES-119 enforce LF for kong entrypoint script
+
+### Refactor
+
+- split fia-docs helpers from utils for maintainability
+- split ingest helpers for maintainability
+
 ## 0.26.2 (2026-03-15)
 
 ### Fix
