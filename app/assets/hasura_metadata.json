@@ -1,5 +1,5 @@
 {
-  "resource_version": 38,
+  "resource_version": 3,
   "metadata": {
     "version": 3,
     "sources": [
@@ -564,6 +564,7 @@
                   "columns": [
                     "category",
                     "flag",
+                    "lap",
                     "message",
                     "racing_number",
                     "scope",

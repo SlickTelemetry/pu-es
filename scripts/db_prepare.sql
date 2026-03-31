@@ -307,6 +307,7 @@ CREATE TABLE "race_control_messages" (
   "scope" TEXT,
   "sector" NUMERIC,
   "racing_number" TEXT,
+  "lap" INTEGER,
   "session_id" TEXT
 );
 ALTER TABLE "race_control_messages" ENABLE ROW LEVEL SECURITY;

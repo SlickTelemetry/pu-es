@@ -170,6 +170,7 @@ class RaceControlMessage(BaseModel):
     scope: Optional[str]
     sector: Optional[float]
     racing_number: Optional[str]
+    lap: Optional[int]
     session_id: str
 
 

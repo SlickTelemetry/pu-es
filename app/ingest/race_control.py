@@ -40,6 +40,7 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
             scope=message.get("Scope", None),
             sector=validate_float(message, "Sector"),
             racing_number=message.get("RacingNumber", None),
+            lap=message.get("Lap", None),
             session_id=session_id,
         )
         race_control_messages_list.append(race_control_message.model_dump())
