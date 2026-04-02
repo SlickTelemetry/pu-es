@@ -3,8 +3,9 @@
 # Smoke test for self-hosted Supabase - verifies core functionality end-to-end.
 #
 # Usage:
-#   sh test-self-hosted.sh              # Uses http://localhost:8000
-#   sh test-self-hosted.sh <base_url>   # Custom URL
+#   sh test-self-hosted.sh              # Dev: http://localhost:${KONG_HTTP_PORT}
+#                                      # Prod: ${SUPABASE_PUBLIC_URL} from .env.docker.prod
+#   sh test-self-hosted.sh <base_url>   # Custom URL (overrides defaults)
 #
 # Prerequisites:
 #   - Running self-hosted Supabase instance
@@ -20,15 +21,15 @@ trap 'rm -f $cleanup_files' EXIT
 # Detect docker directory relative to this script so it works from any CWD
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DOCKER_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+DEV_COMPOSE="$DOCKER_DIR/compose.dev.yaml"
 
-BASE_URL="${1:-http://localhost:8000}"
-
-# Detect if we're in dev (compose.dev.yaml present) or prod
-if [ -f "$DOCKER_DIR/compose.dev.yaml" ]; then
+if [ -f "$DEV_COMPOSE" ]; then
+    IS_DEV=1
     ENV_FILE="$DOCKER_DIR/.env.docker"
-    COMPOSE_FILE="$DOCKER_DIR/compose.dev.yaml"
+    COMPOSE_FILE="$DEV_COMPOSE"
     echo "Detected development environment"
 else
+    IS_DEV=0
     ENV_FILE="$DOCKER_DIR/.env.docker.prod"
     COMPOSE_FILE="$DOCKER_DIR/compose.prod.yaml"
     echo "Detected production environment"
@@ -37,6 +38,21 @@ fi
 if [ ! -f "$ENV_FILE" ]; then
     echo "Error: env file not found at $ENV_FILE. Run from the project directory."
     exit 1
+fi
+
+if [ -n "$1" ]; then
+    BASE_URL="$1"
+elif [ "$IS_DEV" -eq 1 ]; then
+    KONG_HTTP_PORT=$(grep '^KONG_HTTP_PORT=' "$ENV_FILE" | cut -d= -f2-)
+    KONG_HTTP_PORT="${KONG_HTTP_PORT:-8000}"
+    BASE_URL="http://localhost:${KONG_HTTP_PORT}"
+else
+    SUPABASE_PUBLIC_URL=$(grep '^SUPABASE_PUBLIC_URL=' "$ENV_FILE" | cut -d= -f2-)
+    BASE_URL=$(printf '%s' "$SUPABASE_PUBLIC_URL" | sed 's|/*$||')
+    if [ -z "$BASE_URL" ]; then
+        echo "Error: SUPABASE_PUBLIC_URL is not set in $ENV_FILE (required for prod tests when Kong has no host port)."
+        exit 1
+    fi
 fi
 
 if ! command -v jq >/dev/null 2>&1; then

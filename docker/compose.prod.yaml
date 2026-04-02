@@ -38,12 +38,13 @@ services:
       - "traefik.http.routers.nicegui.tls.certresolver=myresolver"
       - "traefik.http.services.nicegui.loadbalancer.server.port=54321"
       - "traefik.http.services.nicegui.loadbalancer.healthcheck.path=health"
-      - "traefik.http.routers.nicegui.middlewares=auth"
+      - "traefik.http.routers.nicegui.middlewares=auth,remove-server-header"
       # Health check router without authentication
       - "traefik.http.routers.nicegui-health.rule=Host(`nicegui.slicktelemetry.com`) && PathPrefix(`/health`)"
       - "traefik.http.routers.nicegui-health.entrypoints=web,websecure"
       - "traefik.http.routers.nicegui-health.tls.certresolver=myresolver"
       - "traefik.http.routers.nicegui-health.service=nicegui"
+      - "traefik.http.routers.nicegui-health.middlewares=remove-server-header"
       - "traefik.http.routers.nicegui-health.priority=100"
 
   # Supabase
@@ -119,9 +120,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    ports:
-      - ${KONG_HTTP_PORT}:8000/tcp
-      - ${KONG_HTTPS_PORT}:8443/tcp
+    # Keep Kong internal-only; expose externally through Traefik.
+    # ports:
+    #   - ${KONG_HTTP_PORT}:8000/tcp
+    #   - ${KONG_HTTPS_PORT}:8443/tcp
     volumes:
       # https://github.com/supabase/supabase/issues/12661
       - ./volumes/api/kong.yml:/home/kong/temp.yml:ro,z
@@ -132,6 +134,7 @@ services:
     environment:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+      KONG_PORT_MAPS: "443:8000,443:8443"
       # https://github.com/supabase/cli/issues/14
       KONG_DNS_ORDER: LAST,A,CNAME
       KONG_DNS_NOT_FOUND_TTL: 1
@@ -153,6 +156,7 @@ services:
       - "traefik.http.routers.supabase.rule=Host(`supabase.slicktelemetry.com`)"
       - "traefik.http.routers.supabase.entrypoints=web,websecure"
       - "traefik.http.routers.supabase.tls.certresolver=myresolver"
+      - "traefik.http.routers.supabase.middlewares=remove-server-header"
       - "traefik.http.services.supabase.loadbalancer.server.port=8000"
 
   auth:
@@ -259,6 +263,14 @@ services:
   # GOTRUE_MFA_PHONE_ENROLL_ENABLED: ${MFA_PHONE_ENROLL_ENABLED}
   # GOTRUE_MFA_PHONE_VERIFY_ENABLED: ${MFA_PHONE_VERIFY_ENABLED}
   # GOTRUE_MFA_MAX_ENROLLED_FACTORS: ${MFA_MAX_ENROLLED_FACTORS}
+
+  # SAML SSO
+  # GOTRUE_SAML_ENABLED: ${SAML_ENABLED}
+  # GOTRUE_SAML_PRIVATE_KEY: ${SAML_PRIVATE_KEY}
+  # GOTRUE_SAML_ALLOW_ENCRYPTED_ASSERTIONS: ${SAML_ALLOW_ENCRYPTED_ASSERTIONS}
+  # GOTRUE_SAML_RELAY_STATE_VALIDITY_PERIOD: ${SAML_RELAY_STATE_VALIDITY_PERIOD}
+  # GOTRUE_SAML_EXTERNAL_URL: ${SAML_EXTERNAL_URL}
+  # GOTRUE_SAML_RATE_LIMIT_ASSERTION: ${SAML_RATE_LIMIT_ASSERTION}
 
   # Uncomment to enable custom access token hook.
   # See: https://supabase.com/docs/guides/auth/auth-hooks for
@@ -684,7 +696,7 @@ services:
 
   graphql-engine:
     container_name: hasura-gqle
-    image: hasura/graphql-engine:v2.48.14
+    image: hasura/graphql-engine:v2.48.15
     restart: unless-stopped
     ports:
       - "54323:8080"
@@ -717,13 +729,13 @@ services:
     # HASURA_GRAPHQL_METADATA_DEFAULTS: '{"backend_configs":{"dataconnector":{"athena":{"uri":"http://data-connector-agent:8081/api/v1/athena"},"mariadb":{"uri":"http://data-connector-agent:8081/api/v1/mariadb"},"mysql8":{"uri":"http://data-connector-agent:8081/api/v1/mysql"},"oracle":{"uri":"http://data-connector-agent:8081/api/v1/oracle"},"snowflake":{"uri":"http://data-connector-agent:8081/api/v1/snowflake"}}}}'
     labels:
       - "traefik.enable=true"
-      # Middleware: disable introspection on Hasura's GraphQL path
+      # Middlewares: disable introspection on Hasura's GraphQL path
       - "traefik.http.middlewares.disable-gql-introspection.plugin.traefik-plugin-disable-graphql-introspection.GraphQLPath=/v1/graphql"
       # Default router: plugins ON (rate limits and blocks introspection)
       - "traefik.http.routers.api.rule=Host(`api.slicktelemetry.com`)"
       - "traefik.http.routers.api.entrypoints=web,websecure"
       - "traefik.http.routers.api.tls.certresolver=myresolver"
-      - "traefik.http.routers.api.middlewares=api-ratelimit,disable-gql-introspection"
+      - "traefik.http.routers.api.middlewares=api-ratelimit,disable-gql-introspection,remove-server-header"
       - "traefik.http.services.api.loadbalancer.server.port=8080"
       - "traefik.http.services.api.loadbalancer.healthcheck.path=healthz"
       # Default router: Rate limit: ~50 req/s with burst 100 per client IP
@@ -734,6 +746,7 @@ services:
       - "traefik.http.routers.api-admin.rule=Host(`api.slicktelemetry.com`) && Header(`x-hasura-role`,`admin`) && HeaderRegexp(`x-hasura-admin-secret`, `.+`)"
       - "traefik.http.routers.api-admin.entrypoints=web,websecure"
       - "traefik.http.routers.api-admin.tls.certresolver=myresolver"
+      - "traefik.http.routers.api-admin.middlewares=remove-server-header"
       - "traefik.http.routers.api-admin.service=api"
       - "traefik.http.routers.api-admin.priority=100"
 
@@ -783,8 +796,9 @@ services:
       - "traefik.http.routers.traefik.entrypoints=web,websecure"
       - "traefik.http.routers.traefik.tls.certresolver=myresolver"
       - "traefik.http.routers.traefik.service=api@internal"
-      - "traefik.http.routers.traefik.middlewares=auth"
+      - "traefik.http.routers.traefik.middlewares=auth,remove-server-header"
       - "traefik.http.middlewares.auth.basicauth.users=${TRAEFIK_BASIC_AUTH}"
+      - "traefik.http.middlewares.remove-server-header.headers.customresponseheaders.Server="
 
 volumes:
   db:
