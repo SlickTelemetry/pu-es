@@ -7,7 +7,7 @@ import pandas as pd
 from loguru import logger
 
 from app.utils.constants import TELEMETRY_DATA_UPLOAD_BATCH_SIZE
-from app.utils.utils import bulk_insert_telemetry_data, convert_to_milliseconds
+from app.utils.utils import bulk_insert_telemetry_data, convert_to_milliseconds, format_duration_dhms
 
 from .common import _should_exclude_lap1
 
@@ -202,7 +202,7 @@ def insert_telemetry_data_binning(
 
     logger.info("Telemetry data insert successful.")
     time_taken = time.time() - start_time
-    logger.info(f"Telemetry data inserted in {time_taken:.2f} seconds")
+    logger.info(f"Telemetry data inserted in {format_duration_dhms(time_taken)}")
 
 
 def insert_telemetry_data_per_lap(
@@ -371,7 +371,7 @@ def insert_telemetry_data_per_lap(
 
     logger.info("Telemetry data insert successful.")
     time_taken = time.time() - start_time
-    logger.info(f"Telemetry data inserted ({total_rows} rows) in {time_taken:.2f} seconds")
+    logger.info(f"Telemetry data inserted ({total_rows} rows) in {format_duration_dhms(time_taken)}")
 
 
 __all__ = ["insert_telemetry_data_binning", "insert_telemetry_data_per_lap"]

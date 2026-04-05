@@ -5,6 +5,7 @@ import time
 from loguru import logger
 
 from app.utils.db_clients import DatabaseConnection
+from app.utils.utils import format_duration_dhms
 
 
 def delete_telemetry_data_for_year(year: int) -> bool:
@@ -59,20 +60,22 @@ def delete_telemetry_data_for_year(year: int) -> bool:
                 session_delete_duration = time.time() - session_delete_start_time
                 logger.warning(
                     f"[{idx}/{len(session_ids)}] Deleted {deleted} telemetry rows for session {session_id}. "
-                    f"Duration: {session_delete_duration:.2f} seconds."
+                    f"Duration: {format_duration_dhms(session_delete_duration)}."
                 )
 
             total_duration = time.time() - deletion_start_time
             logger.info(
                 f"Successfully deleted {total_deleted} telemetry rows for year {year}. "
-                f"Total duration: {total_duration:.2f} seconds."
+                f"Total duration: {format_duration_dhms(total_duration)}."
             )
             return True
     except Exception as e:
         total_duration = time.time() - deletion_start_time
         if conn is not None:
             conn.rollback()
-        logger.error(f"Error deleting telemetry data for year {year} after {total_duration:.2f} seconds. Error: {e}")
+        logger.error(
+            f"Error deleting telemetry data for year {year} after {format_duration_dhms(total_duration)}. Error: {e}"
+        )
         return False
 
 

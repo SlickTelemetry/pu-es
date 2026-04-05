@@ -34,6 +34,7 @@ from app.utils.utils import (
     delete_session_data,
     drop_telemetry_indexes as utils_drop_telemetry_indexes,
     find_in_table,
+    format_duration_dhms,
     sanitize_date,
     validate_jolpica_cache_for_weekend,
 )
@@ -325,7 +326,8 @@ then retry the ingestion."
     data_population_end_time = time.time()
     data_population_duration = data_population_end_time - data_population_start_time
     logger.info(
-        f"{'Cache' if cache_only else 'Data'} population complete. Duration: {data_population_duration:.2f} seconds."
+        f"{'Cache' if cache_only else 'Data'} population complete. "
+        f"Duration: {format_duration_dhms(data_population_duration)}."
     )
 
     # Create telemetry indexes
@@ -338,12 +340,14 @@ then retry the ingestion."
             # End telemetry indexing timing
             telemetry_indexing_end_time = time.time()
             telemetry_indexing_duration = telemetry_indexing_end_time - telemetry_indexing_start_time
-            logger.info(f"Telemetry table indexing complete. Duration: {telemetry_indexing_duration:.2f} seconds.")
+            logger.info(
+                f"Telemetry table indexing complete. Duration: {format_duration_dhms(telemetry_indexing_duration)}."
+            )
         else:
             logger.error("Error creating telemetry indexes.")
 
     total_time_end = time.time()
     total_time = total_time_end - total_time_start
-    logger.info(f"Total time: {total_time:.2f} seconds.")
+    logger.info(f"Total time: {format_duration_dhms(total_time)}.")
 
     return True

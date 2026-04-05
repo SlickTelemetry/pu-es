@@ -225,6 +225,27 @@ def safe_str(value):
     return str(value)
 
 
+def format_duration_dhms(total_seconds: float) -> str:
+    """Format a duration for ingestion logs: days, hours, minutes, seconds (omit zero units)."""
+
+    days, remainder = divmod(total_seconds, 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    parts = []
+    if days:
+        parts.append(f"{int(days)}d")
+    if hours:
+        parts.append(f"{int(hours)}h")
+    if minutes:
+        parts.append(f"{int(minutes)}m")
+    if seconds:
+        sec_str = f"{seconds:.2f}" if seconds != int(seconds) else f"{int(seconds)}"
+        parts.append(f"{sec_str}s")
+
+    return " ".join(parts) if parts else "0 seconds"
+
+
 # endregion general utilities
 
 
@@ -523,10 +544,14 @@ def delete_session_data(session_id: str):
                         # Commit after each table deletion
                         conn.commit()
                         table_duration = time.time() - table_start_time
-                        logger.warning(f"Committed deletion from {table}. Duration: {table_duration:.2f} seconds.")
+                        logger.warning(
+                            f"Committed deletion from {table}. Duration: {format_duration_dhms(table_duration)}."
+                        )
                     except Exception as table_error:
                         table_duration = time.time() - table_start_time
-                        logger.error(f"Error deleting from {table} after {table_duration:.2f} seconds: {table_error}")
+                        logger.error(
+                            f"Error deleting from {table} after {format_duration_dhms(table_duration)}: {table_error}"
+                        )
                         if conn is not None:
                             conn.rollback()
                         # Continue with next table even if this one failed
@@ -542,15 +567,15 @@ def delete_session_data(session_id: str):
                     total_duration = time.time() - deletion_start_time
                     logger.warning(
                         f"Session data deletion completed and committed. "
-                        f"Session row deletion: {session_delete_duration:.2f} seconds. "
-                        f"Total duration: {total_duration:.2f} seconds."
+                        f"Session row deletion: {format_duration_dhms(session_delete_duration)}. "
+                        f"Total duration: {format_duration_dhms(total_duration)}."
                     )
                 except Exception as session_error:
                     session_delete_duration = time.time() - session_delete_start_time
                     total_duration = time.time() - deletion_start_time
                     logger.error(
-                        f"Error deleting session row after {session_delete_duration:.2f} seconds "
-                        f"(total {total_duration:.2f} seconds): {session_error}"
+                        f"Error deleting session row after {format_duration_dhms(session_delete_duration)} "
+                        f"(total {format_duration_dhms(total_duration)}): {session_error}"
                     )
                     if conn is not None:
                         conn.rollback()
@@ -561,7 +586,7 @@ def delete_session_data(session_id: str):
             if conn is not None:
                 conn.rollback()
             DatabaseConnection.close_connection()
-            logger.error(f"Error after {total_duration:.2f} seconds: {error}")
+            logger.error(f"Error after {format_duration_dhms(total_duration)}: {error}")
 
 
 def upsert_driver(driver_data: Driver):
