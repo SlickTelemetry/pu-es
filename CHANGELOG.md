@@ -1,3 +1,9 @@
+## 0.26.4 (2026-04-05)
+
+### Refactor
+
+- pretty printing of seconds to dhms
+
 ## 0.26.3 (2026-03-31)
 
 ### Fix
