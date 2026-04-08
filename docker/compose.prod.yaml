@@ -53,7 +53,7 @@ services:
 
   studio:
     container_name: supabase-studio
-    image: supabase/studio:2026.03.16-sha-5528817
+    image: supabase/studio:2026.04.08-sha-205cbe7
     restart: unless-stopped
     volumes:
       - ./volumes/snippets:/app/snippets:Z
@@ -296,7 +296,7 @@ services:
 
   rest:
     container_name: supabase-rest
-    image: postgrest/postgrest:v14.6
+    image: postgrest/postgrest:v14.8
     restart: unless-stopped
     depends_on:
       db:
@@ -362,7 +362,7 @@ services:
 
   storage:
     container_name: supabase-storage
-    image: supabase/storage-api:v1.44.2
+    image: supabase/storage-api:v1.48.26
     restart: unless-stopped
     volumes:
       - /mnt/db-data/storage:/var/lib/storage:z
@@ -442,7 +442,7 @@ services:
 
   meta:
     container_name: supabase-meta
-    image: supabase/postgres-meta:v0.95.2
+    image: supabase/postgres-meta:v0.96.3
     restart: unless-stopped
     depends_on:
       db:
@@ -485,7 +485,7 @@ services:
 
   analytics:
     container_name: supabase-analytics
-    image: supabase/logflare:1.31.2
+    image: supabase/logflare:1.36.1
     restart: unless-stopped
     # ports:
     # - 4000:4000
@@ -570,7 +570,7 @@ services:
 
   db:
     container_name: supabase-db
-    image: supabase/postgres:15.8.1.085
+    image: supabase/postgres:17.6.1.084
     restart: unless-stopped
     volumes:
       - ./volumes/db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:Z
@@ -756,7 +756,7 @@ services:
 
   traefik:
     container_name: traefik
-    image: traefik:v3.6.12
+    image: traefik:v3.6.13
     restart: unless-stopped
     ports:
       - "80:80"
