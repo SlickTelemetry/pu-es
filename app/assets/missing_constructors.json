@@ -1,4 +1,34 @@
 {
+  "2026": {
+    "1": {
+      "Qualifying": [
+        {
+          "driver_number": "55",
+          "driver_full_name": "Carlos Sainz",
+          "constructor_ergast_id": "williams"
+        },
+        {
+          "driver_number": "18",
+          "driver_full_name": "Lance Stroll",
+          "constructor_ergast_id": "aston_martin"
+        },
+        {
+          "driver_number": "3",
+          "driver_full_name": "Max Verstappen",
+          "constructor_ergast_id": "red_bull"
+        }
+      ]
+    },
+    "3": {
+      "Practice 1": [
+        {
+          "driver_number": "34",
+          "driver_full_name": "Jak Crawford",
+          "constructor_ergast_id": "aston_martin"
+        }
+      ]
+    }
+},
   "2025": {
     "2": {
       "Sprint Qualifying": [
