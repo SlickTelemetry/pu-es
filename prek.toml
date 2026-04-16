@@ -1,0 +1,42 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+[[repos]]
+repo = "https://github.com/commitizen-tools/commitizen"
+rev = "v4.13.10"
+hooks = [
+  {
+    id = "commitizen",
+    stages = ["commit-msg"]
+  }
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "run-ruff",
+    name = "Run ruff",
+    entry = "uv run poe ruff",
+    language = "system",
+    pass_filenames = false,
+    stages = [
+      "pre-commit",
+      "pre-push"
+    ],
+    files = "^(app/|uv.lock)"
+  },
+  {
+    id = "run-typings",
+    name = "Run typings",
+    entry = "uv run poe typings",
+    language = "system",
+    pass_filenames = false,
+    stages = [
+      "pre-commit",
+      "pre-push"
+    ],
+    files = "^(app/|uv.lock)"
+  }
+]

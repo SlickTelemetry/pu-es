@@ -23,15 +23,14 @@ dev = [
     "commitizen",
     "ipykernel",
     "poethepoet",
-    "pre-commit",
+    "prek",
     "types-requests",
-    "wily>=1.25.0",
+    "wily",
 ]
 lint = ["ruff", "mypy"]
 
 [tool.poe.tasks]
-git-hooks-setup = "pre-commit install --overwrite --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
-git-hooks-update = "pre-commit autoupdate"
+git-hooks-setup = "prek install --overwrite --hook-type commit-msg --hook-type pre-push --hook-type pre-commit"
 sanity-check = ["ruff", "typings"]
 ruff = "ruff check --fix app"
 typings = "mypy app"
@@ -87,6 +86,7 @@ exclude = [
     "node_modules",
     "site-packages",
     "venv",
+    "prek.toml",
 ]
 line-length = 120
 extend-include = ["*.ipynb"]
