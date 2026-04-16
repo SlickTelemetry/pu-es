@@ -89,7 +89,6 @@ exclude = [
     "venv",
 ]
 line-length = 120
-target-version = "py312"
 extend-include = ["*.ipynb"]
 
 [tool.ruff.format]
