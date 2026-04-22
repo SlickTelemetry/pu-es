@@ -37,9 +37,11 @@ DOCKER_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 # Detect if we're in dev (compose.dev.yaml present) or prod (compose.prod.yaml expected)
 if [ -f "$DOCKER_DIR/compose.dev.yaml" ]; then
     ENV_FILE="$DOCKER_DIR/.env.docker"
+    COMPOSE_FILE="$DOCKER_DIR/compose.dev.yaml"
     echo "Detected development environment"
 else
     ENV_FILE="$DOCKER_DIR/.env.docker.prod"
+    COMPOSE_FILE="$DOCKER_DIR/compose.prod.yaml"
     echo "Detected production environment"
 fi
 
@@ -156,14 +158,11 @@ echo ""
 echo "SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
 echo "SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY}"
 echo ""
-echo "ANON_KEY_ASYMMETRIC=${ANON_KEY_ASYMMETRIC}"
-echo "SERVICE_ROLE_KEY_ASYMMETRIC=${SERVICE_ROLE_KEY_ASYMMETRIC}"
-echo ""
 echo "JWT_KEYS=${JWT_KEYS}"
 echo ""
 echo "JWT_JWKS=${JWT_JWKS}"
 echo ""
-echo "To enable asymmetric key support, uncomment these lines in compose.*.yaml:"
+echo "To enable asymmetric key pair, the following should be enabled in compose.*.yaml:"
 echo ""
 echo "  Auth:     GOTRUE_JWT_KEYS: \${JWT_KEYS:-[]}"
 echo "  Realtime: API_JWT_JWKS: \${JWT_JWKS:-{\"keys\":[]}}"
@@ -199,3 +198,25 @@ for var in SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY ANON_KEY_ASYMMETRIC SERV
         echo "${var}=${val}" >> "$ENV_FILE"
     fi
 done
+
+# Uncomment new auth configuration in docker-compose.yml
+echo "Updating $COMPOSE_FILE..."
+if [ ! -f $COMPOSE_FILE ]; then
+    echo "Error: docker-compose.yml not found in $(pwd)"
+    exit 1
+fi
+
+# Always fall through to the grep check
+sed -i.old \
+    -e '/^[ ]*#GOTRUE_JWT_KEYS:/ s/#//' \
+    -e '/^[ ]*#API_JWT_JWKS:/ s/#//' \
+    -e '/^[ ]*#JWT_JWKS:/ s/#//' \
+    $COMPOSE_FILE || true
+
+if grep -q '^[ ]*GOTRUE_JWT_KEYS:' $COMPOSE_FILE && \
+   grep -q '^[ ]*API_JWT_JWKS:' $COMPOSE_FILE && \
+   grep -q '^[ ]*JWT_JWKS:' $COMPOSE_FILE; then
+    echo "Done."
+else
+    echo "Warning: could not edit $COMPOSE_FILE. Uncomment auth configuration manually."
+fi
