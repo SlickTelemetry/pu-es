@@ -1,3 +1,9 @@
+## 0.27.0 (2026-04-22)
+
+### Feat
+
+- **docker**: PUES-123 migrate from kong to envoy
+
 ## 0.26.5 (2026-04-09)
 
 ### Fix
