@@ -75,8 +75,8 @@ check_logs db \
 check_logs auth \
     'db worker started'
 
-check_logs kong \
-    'init.lua.*declarative config loaded'
+check_logs api-gw \
+    'all dependencies initialized. starting workers'
 
 check_logs rest \
     'Schema cache loaded in.*milliseconds'

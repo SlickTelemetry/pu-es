@@ -1,5 +1,4 @@
 # required in order for supabase-kong to work
-docker/volumes/api/kong.yml
 docker/volumes/logs/vector.yml
 
 # hasura metadata

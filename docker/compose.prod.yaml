@@ -109,50 +109,42 @@ services:
       SNIPPETS_MANAGEMENT_FOLDER: /app/snippets
       EDGE_FUNCTIONS_MANAGEMENT_FOLDER: /app/edge-functions
 
-  kong:
-    container_name: supabase-kong
-    image: kong/kong:3.9.1
+  # Envoy API gateway
+  api-gw:
+    container_name: supabase-envoy
+    image: envoyproxy/envoy:v1.37.2
     restart: unless-stopped
-    networks:
-      default:
-        aliases:
-          - api-gw
-    healthcheck:
-      test: ["CMD", "kong", "health"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    # Keep Kong internal-only; expose externally through Traefik.
-    # ports:
-    #   - ${KONG_HTTP_PORT}:8000/tcp
-    #   - ${KONG_HTTPS_PORT}:8443/tcp
+    ports:
+      - ${KONG_HTTP_PORT}:8000/tcp
     volumes:
-      # https://github.com/supabase/supabase/issues/12661
-      - ./volumes/api/kong.yml:/home/kong/temp.yml:ro,z
-      - ./volumes/api/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro,z
+      - ./volumes/api/envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - ./volumes/api/cds.yaml:/etc/envoy/cds.yaml:ro
+      - ./volumes/api/lds.template.yaml:/etc/envoy/lds.template.yaml:ro
+      - ./volumes/api/docker-entrypoint.sh:/docker-entrypoint.sh:ro
     depends_on:
       studio:
         condition: service_healthy
     environment:
-      KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
-      KONG_PORT_MAPS: "443:8000,443:8443"
-      # https://github.com/supabase/cli/issues/14
-      KONG_DNS_ORDER: LAST,A,CNAME
-      KONG_DNS_NOT_FOUND_TTL: 1
-      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth,request-termination,ip-restriction,post-function
-      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
-      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
-      KONG_PROXY_ACCESS_LOG: /dev/stdout combined
-      SUPABASE_ANON_KEY: ${ANON_KEY}
-      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
       SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
       ANON_KEY_ASYMMETRIC: ${ANON_KEY_ASYMMETRIC:-}
       SERVICE_ROLE_KEY_ASYMMETRIC: ${SERVICE_ROLE_KEY_ASYMMETRIC:-}
-      SUPABASE_DASHBOARD_USERNAME: ${SUPABASE_DASHBOARD_USERNAME}
-      SUPABASE_DASHBOARD_PASSWORD: ${SUPABASE_DASHBOARD_PASSWORD}
-    entrypoint: /home/kong/kong-entrypoint.sh
+      DASHBOARD_USERNAME: ${SUPABASE_DASHBOARD_USERNAME}
+      DASHBOARD_PASSWORD: ${SUPABASE_DASHBOARD_PASSWORD}
+    entrypoint: ["/bin/sh", "/docker-entrypoint.sh"]
+    healthcheck:
+      # Using a TCP port check because this image does not include curl or wget.
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8000'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      default:
+        aliases:
+          - kong
+          - envoy
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.supabase.rule=Host(`supabase.slicktelemetry.com`)"
@@ -474,7 +466,7 @@ services:
       - ./volumes/functions:/home/deno/functions:Z
       - deno-cache:/root/.cache/deno
     depends_on:
-      kong:
+      api-gw:
         condition: service_healthy
     environment:
       # Legacy symmetric HS256 key

@@ -1,1 +1,1 @@
-/docker/volumes/api/kong-entrypoint.sh text eol=lf
+/docker/volumes/api/docker-entrypoint.sh text eol=lf
