@@ -1,3 +1,9 @@
+## 0.27.2 (2026-04-23)
+
+### Fix
+
+- **gui**: single h/v scrollbar for log element
+
 ## 0.27.1 (2026-04-23)
 
 ### Refactor
