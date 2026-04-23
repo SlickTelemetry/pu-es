@@ -1,3 +1,9 @@
+## 0.27.1 (2026-04-23)
+
+### Refactor
+
+- **schedule**: incorrect logging location of years list
+
 ## 0.27.0 (2026-04-22)
 
 ### Feat
