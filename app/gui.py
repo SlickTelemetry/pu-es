@@ -1376,7 +1376,7 @@ with ui.row().classes("items-center w-full"):
         on_click=lambda: ui.download.content("\n".join(log_storage), "logs.txt"),
     ).classes("rounded")
 with ui.column().classes("w-full"):
-    log_element = ui.log().classes("w-full h-96 border overflow-auto")
+    log_element = ui.log().classes("h-96 border")
     loguru_handler.log_elements.append(log_element)
     log_element.on("destroy", lambda le=log_element: loguru_handler.log_elements.remove(le))
 
