@@ -28,10 +28,9 @@ def insert_event_schedule(years: list[int], all: bool) -> bool:
     - True if the operation is successful, False otherwise.
     """
 
-    logger.info(f"Inserting event schedule data for {years} ...")
-
     if all:
         years = list(range(MIN_YEAR, MAX_YEAR + 1))
+    logger.info(f"Inserting event schedule data for {years} ...")
 
     for year in years:
         # Check if schedule data already exists for this year
