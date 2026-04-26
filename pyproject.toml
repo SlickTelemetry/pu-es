@@ -10,12 +10,12 @@ dependencies = [
     "fastf1>=3.8.2",
     "logtail-python>=0.3.4",
     "loguru>=0.7.3",
-    "nicegui>=3.10.0",
+    "nicegui>=3.11.1",
     "psycopg[binary]>=3.3.3",
     "python-dotenv>=1.2.2",
     "requests>=2.33.1",
-    "supabase>=2.28.3",
-    "typer>=0.24.1",
+    "supabase>=2.29.0",
+    "typer>=0.24.2",
 ]
 
 [dependency-groups]
