@@ -7,15 +7,15 @@ readme = "README.md"
 requires-python = "==3.14.3"
 dependencies = [
     "beautifulsoup4>=4.14.3",
-    "fastf1>=3.8.2",
+    "fastf1>=3.8.3",
     "logtail-python>=0.3.4",
     "loguru>=0.7.3",
     "nicegui>=3.11.1",
-    "psycopg[binary]>=3.3.3",
+    "psycopg[binary]>=3.3.4",
     "python-dotenv>=1.2.2",
     "requests>=2.33.1",
     "supabase>=2.29.0",
-    "typer>=0.24.2",
+    "typer>=0.25.1",
 ]
 
 [dependency-groups]
