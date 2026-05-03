@@ -53,7 +53,7 @@ services:
 
   studio:
     container_name: supabase-studio
-    image: supabase/studio:2026.04.08-sha-205cbe7
+    image: supabase/studio:2026.04.27-sha-5f60601
     restart: unless-stopped
     volumes:
       - ./volumes/snippets:/app/snippets:Z
@@ -757,7 +757,7 @@ services:
 
   traefik:
     container_name: traefik
-    image: traefik:v3.6.14
+    image: traefik:v3.6.15
     restart: unless-stopped
     ports:
       - "80:80"
