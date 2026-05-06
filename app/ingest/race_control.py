@@ -6,7 +6,7 @@ import fastf1.core
 from loguru import logger
 
 from app.models import RaceControlMessage
-from app.utils.utils import insert_into_table, sanitize_date, validate_float
+from app.utils.utils import insert_into_table, safe_int, sanitize_date, validate_float
 
 
 def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
@@ -40,7 +40,7 @@ def insert_race_control_messages(session: fastf1.core.Session, session_id: str):
             scope=message.get("Scope", None),
             sector=validate_float(message, "Sector"),
             racing_number=message.get("RacingNumber", None),
-            lap=message.get("Lap", None),
+            lap=safe_int(message.get("Lap", None)),
             session_id=session_id,
         )
         race_control_messages_list.append(race_control_message.model_dump())
