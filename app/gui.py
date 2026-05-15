@@ -32,7 +32,7 @@ from app.utils.logging_config import configure_logging
 from app.utils.utils import show_confirmation_dialog
 
 # Store logs in a list for download
-log_storage = []
+log_storage: list[str] = []
 
 # Store the polling task for cancellation
 fia_polling_task = None
